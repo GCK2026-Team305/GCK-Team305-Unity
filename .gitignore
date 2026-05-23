@@ -110,3 +110,6 @@ InitTestScene*.unity*
 
 /[Aa]ssets/*
 !/[Aa]ssets/Project/
+
+ProjectSettings/Packages/com.unity.testtools.codecoverage/Settings.json
+.vsconfig
