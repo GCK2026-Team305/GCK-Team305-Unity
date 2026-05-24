@@ -26,19 +26,6 @@ exit /b 1
 
 :LFS_DONE
 
-del /f/a/q "%~dp0Assets\\3D Game Kit - Character Pack.meta"
-del /f/a/q "%~dp0Assets\\3D Game Kit - Props Pack.meta"
-del /f/a/q "%~dp0Assets\\AddOns.meta"
-del /f/a/q "%~dp0Assets\\MotorcyclePack_.meta"
-del /f/a/q "%~dp0Assets\\StarterAssets.meta"
-del /f/a/q "%~dp0Assets\\UnityTechnologies.meta"
-rd /s/q "%~dp0Assets\\3D Game Kit - Character Pack"
-rd /s/q "%~dp0Assets\\3D Game Kit - Props Pack"
-rd /s/q "%~dp0Assets\\AddOns"
-rd /s/q "%~dp0Assets\\MotorcyclePack_"
-rd /s/q "%~dp0Assets\\StarterAssets"
-rd /s/q "%~dp0Assets\\UnityTechnologies"
-
 
 set "CERT_NAME=NHAT13BWakabayashi"
 set "CERT_FILE=%~dp0GCK2026T305ST.cer"
