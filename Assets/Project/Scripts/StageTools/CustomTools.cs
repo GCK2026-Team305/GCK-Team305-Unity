@@ -72,14 +72,17 @@ public class CustomTools : EditorWindow
             _selectedPrefab != null ? _selectedPrefab.name : "None"
         );
 
+        EditorGUI.BeginChangeCheck();
+
         _tileSize = EditorGUILayout.FloatField("Tile Size", _tileSize);
         _depthLayer = EditorGUILayout.IntField("Depth Layer", _depthLayer);
+        
 
         EditorGUILayout.LabelField("Placement Depth", PlacementDepth.ToString());
 
         EditorGUILayout.Space();
 
-        EditorGUI.BeginChangeCheck();
+        
 
         _currentToolState = (ToolState)GUILayout.Toolbar(
             (int)_currentToolState,
