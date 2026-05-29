@@ -76,13 +76,23 @@ public class CustomTools : EditorWindow
 
         _tileSize = EditorGUILayout.FloatField("Tile Size", _tileSize);
         _depthLayer = EditorGUILayout.IntField("Depth Layer", _depthLayer);
-        
+
+        if (EditorGUI.EndChangeCheck())
+        {
+            if (_tileSize <= 0f)
+            {
+                _tileSize = 0.01f;
+            }
+
+            SceneView.RepaintAll();
+            Repaint();
+        }
 
         EditorGUILayout.LabelField("Placement Depth", PlacementDepth.ToString());
 
         EditorGUILayout.Space();
 
-        
+        EditorGUI.BeginChangeCheck();
 
         _currentToolState = (ToolState)GUILayout.Toolbar(
             (int)_currentToolState,
@@ -94,6 +104,7 @@ public class CustomTools : EditorWindow
             _isDragging = false;
             GUIUtility.hotControl = 0;
             SceneView.RepaintAll();
+            Repaint();
         }
 
         if (GUILayout.Button("Delete Selected Tiles"))
@@ -159,6 +170,10 @@ public class CustomTools : EditorWindow
             if (GUILayout.Button((slotIndex + 1).ToString(), buttonStyle, GUILayout.Width(28)))
             {
                 _selectedHotbarIndex = slotIndex;
+                _selectedPrefab = _hotbarPrefabs[_selectedHotbarIndex];
+
+                Repaint();
+                SceneView.RepaintAll();
             }
         }
 
@@ -175,6 +190,9 @@ public class CustomTools : EditorWindow
         {
             _hotbarPrefabs[_selectedHotbarIndex] = newPrefab;
             _selectedPrefab = newPrefab;
+
+            Repaint();
+            SceneView.RepaintAll();
         }
     }
 
@@ -212,6 +230,7 @@ public class CustomTools : EditorWindow
         }
 
         sceneView.Repaint();
+        Repaint();
     }
 
     private void OnSceneGUI(SceneView sceneView)
