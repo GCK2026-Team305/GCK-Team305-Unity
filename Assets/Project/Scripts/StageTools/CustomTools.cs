@@ -15,8 +15,13 @@ public class CustomTools : EditorWindow
     private Vector2Int _dragStartTile;
 
     private const int HOTBAR_SLOT_COUNT = 8;
+    private const int GRID_TILE_RANGE = 100;
+    private const int MAX_PLACE_OBJECT_COUNT = 50;
+
     private readonly GameObject[] _hotbarPrefabs = new GameObject[HOTBAR_SLOT_COUNT];
     private int _selectedHotbarIndex = 0;
+
+    private Vector2Int _gridOriginTile = Vector2Int.zero;
 
     private const string PLACED_OBJECT_PREFIX = "StageToolObj_";
 
@@ -53,7 +58,7 @@ public class CustomTools : EditorWindow
     private void OnEnable()
     {
         SceneView.duringSceneGui += OnSceneGUI;
-        SetSceneView2D(ViewType.Top);
+        SceneView.RepaintAll();
     }
 
     private void OnDisable()
@@ -89,6 +94,9 @@ public class CustomTools : EditorWindow
         }
 
         EditorGUILayout.LabelField("Placement Depth", PlacementDepth.ToString());
+        EditorGUILayout.LabelField("Grid Origin", _gridOriginTile.ToString());
+        EditorGUILayout.LabelField("Selected Tiles", _selectedTiles.Count.ToString());
+        EditorGUILayout.LabelField("Max Place Count", MAX_PLACE_OBJECT_COUNT.ToString());
 
         EditorGUILayout.Space();
 
@@ -242,24 +250,37 @@ public class CustomTools : EditorWindow
             return;
         }
 
-        _sceneControlId = GUIUtility.GetControlID(FocusType.Passive);
-
         Event currentEvent = Event.current;
+
+        DrawGrid();
+        DrawSelectedTiles();
+
+        if (IsSceneViewNavigationEvent(currentEvent))
+        {
+            _isDragging = false;
+            GUIUtility.hotControl = 0;
+            return;
+        }
+
+        _sceneControlId = GUIUtility.GetControlID(FocusType.Passive);
 
         if (currentEvent.type == EventType.Layout)
         {
             HandleUtility.AddDefaultControl(_sceneControlId);
         }
 
-        DrawGrid();
-        DrawSelectedTiles();
-
         if (currentEvent.type == EventType.ScrollWheel && HasShift(currentEvent))
         {
             float scrollDelta = GetScrollDelta(currentEvent);
-
             ChangeHotbarByScroll(scrollDelta);
 
+            currentEvent.Use();
+            Repaint();
+            sceneView.Repaint();
+        }
+
+        if (currentEvent.type == EventType.KeyDown && TryMoveGridByKey(currentEvent.keyCode))
+        {
             currentEvent.Use();
             Repaint();
             sceneView.Repaint();
@@ -272,11 +293,29 @@ public class CustomTools : EditorWindow
             sceneView.Repaint();
         }
 
+        if (currentEvent.type == EventType.KeyDown && currentEvent.keyCode == KeyCode.Escape)
+        {
+            _selectedTiles.Clear();
+            _isDragging = false;
+            GUIUtility.hotControl = 0;
+
+            currentEvent.Use();
+            sceneView.Repaint();
+        }
+
         if (currentEvent.type == EventType.MouseDown && currentEvent.button == 0)
         {
-            GUIUtility.hotControl = _sceneControlId;
+            if (!TryGetMouseTile(currentEvent.mousePosition, out _dragStartTile))
+            {
+                _isDragging = false;
+                GUIUtility.hotControl = 0;
 
-            _dragStartTile = GetMouseTile(currentEvent.mousePosition);
+                currentEvent.Use();
+                sceneView.Repaint();
+                return;
+            }
+
+            GUIUtility.hotControl = _sceneControlId;
             _isDragging = true;
 
             _selectedTiles.Clear();
@@ -292,6 +331,7 @@ public class CustomTools : EditorWindow
             GUIUtility.hotControl == _sceneControlId)
         {
             Vector2Int currentTile = GetMouseTile(currentEvent.mousePosition);
+            currentTile = ClampTileToGridRange(currentTile);
 
             _selectedTiles.Clear();
             AddTileRange(_dragStartTile, currentTile);
@@ -311,20 +351,29 @@ public class CustomTools : EditorWindow
             sceneView.Repaint();
         }
 
-        if (currentEvent.type == EventType.MouseDown && currentEvent.button == 1)
-        {
-            _selectedTiles.Clear();
-
-            currentEvent.Use();
-            sceneView.Repaint();
-        }
-
         if (currentEvent.type == EventType.KeyDown &&
             (currentEvent.keyCode == KeyCode.Return || currentEvent.keyCode == KeyCode.Space))
         {
             PlaceSelectedTiles();
             currentEvent.Use();
         }
+    }
+
+    private bool IsSceneViewNavigationEvent(Event currentEvent)
+    {
+        if (currentEvent.alt)
+        {
+            return true;
+        }
+
+        if (currentEvent.type == EventType.MouseDown ||
+            currentEvent.type == EventType.MouseDrag ||
+            currentEvent.type == EventType.MouseUp)
+        {
+            return currentEvent.button == 1 || currentEvent.button == 2;
+        }
+
+        return false;
     }
 
     private bool HasShift(Event currentEvent)
@@ -363,6 +412,40 @@ public class CustomTools : EditorWindow
         }
 
         _selectedPrefab = _hotbarPrefabs[_selectedHotbarIndex];
+    }
+
+    private bool TryMoveGridByKey(KeyCode keyCode)
+    {
+        Vector2Int moveDirection = Vector2Int.zero;
+
+        switch (keyCode)
+        {
+            case KeyCode.W:
+                moveDirection = Vector2Int.up;
+                break;
+
+            case KeyCode.S:
+                moveDirection = Vector2Int.down;
+                break;
+
+            case KeyCode.A:
+                moveDirection = Vector2Int.left;
+                break;
+
+            case KeyCode.D:
+                moveDirection = Vector2Int.right;
+                break;
+        }
+
+        if (moveDirection == Vector2Int.zero)
+        {
+            return false;
+        }
+
+        _gridOriginTile += moveDirection;
+        _selectedTiles.Clear();
+
+        return true;
     }
 
     private bool TrySelectHotbarByKey(KeyCode keyCode)
@@ -413,6 +496,38 @@ public class CustomTools : EditorWindow
         _selectedPrefab = _hotbarPrefabs[_selectedHotbarIndex];
 
         return true;
+    }
+
+    private bool TryGetMouseTile(Vector2 mousePosition, out Vector2Int tilePosition)
+    {
+        tilePosition = GetMouseTile(mousePosition);
+        return IsTileInGridRange(tilePosition);
+    }
+
+    private bool IsTileInGridRange(Vector2Int tilePosition)
+    {
+        int minX = _gridOriginTile.x - GRID_TILE_RANGE;
+        int maxX = _gridOriginTile.x + GRID_TILE_RANGE;
+        int minY = _gridOriginTile.y - GRID_TILE_RANGE;
+        int maxY = _gridOriginTile.y + GRID_TILE_RANGE;
+
+        return tilePosition.x >= minX &&
+               tilePosition.x < maxX &&
+               tilePosition.y >= minY &&
+               tilePosition.y < maxY;
+    }
+
+    private Vector2Int ClampTileToGridRange(Vector2Int tilePosition)
+    {
+        int minX = _gridOriginTile.x - GRID_TILE_RANGE;
+        int maxX = _gridOriginTile.x + GRID_TILE_RANGE - 1;
+        int minY = _gridOriginTile.y - GRID_TILE_RANGE;
+        int maxY = _gridOriginTile.y + GRID_TILE_RANGE - 1;
+
+        return new Vector2Int(
+            Mathf.Clamp(tilePosition.x, minX, maxX),
+            Mathf.Clamp(tilePosition.y, minY, maxY)
+        );
     }
 
     private Vector2Int GetMouseTile(Vector2 mousePosition)
@@ -498,6 +613,9 @@ public class CustomTools : EditorWindow
 
     private void AddTileRange(Vector2Int startTile, Vector2Int endTile)
     {
+        startTile = ClampTileToGridRange(startTile);
+        endTile = ClampTileToGridRange(endTile);
+
         int minX = Mathf.Min(startTile.x, endTile.x);
         int maxX = Mathf.Max(startTile.x, endTile.x);
         int minY = Mathf.Min(startTile.y, endTile.y);
@@ -507,7 +625,12 @@ public class CustomTools : EditorWindow
         {
             for (int tileY = minY; tileY <= maxY; tileY++)
             {
-                _selectedTiles.Add(new Vector2Int(tileX, tileY));
+                Vector2Int tilePosition = new Vector2Int(tileX, tileY);
+
+                if (IsTileInGridRange(tilePosition))
+                {
+                    _selectedTiles.Add(tilePosition);
+                }
             }
         }
     }
@@ -516,8 +639,16 @@ public class CustomTools : EditorWindow
     {
         if (_selectedPrefab == null) return;
 
+        int placedCount = 0;
+
         foreach (Vector2Int tilePosition in _selectedTiles)
         {
+            if (placedCount >= MAX_PLACE_OBJECT_COUNT)
+            {
+                ShowNotification(new GUIContent("àÍìxÇ…îzíuÇ≈Ç´ÇÈÇÃÇÕç≈ëÂ50å¬Ç‹Ç≈Ç≈Ç∑"));
+                break;
+            }
+
             Vector3 worldPosition = TileToWorldCenter(tilePosition);
 
             GameObject placedObject = (GameObject)PrefabUtility.InstantiatePrefab(_selectedPrefab);
@@ -525,6 +656,8 @@ public class CustomTools : EditorWindow
             placedObject.name = PLACED_OBJECT_PREFIX + _selectedPrefab.name;
 
             Undo.RegisterCreatedObjectUndo(placedObject, "Place Prefab On Tile");
+
+            placedCount++;
         }
     }
 
@@ -554,18 +687,24 @@ public class CustomTools : EditorWindow
     {
         Handles.color = new Color(1f, 1f, 1f, 0.25f);
 
-        int gridRange = 100;
+        int minX = _gridOriginTile.x - GRID_TILE_RANGE;
+        int maxX = _gridOriginTile.x + GRID_TILE_RANGE;
+        int minY = _gridOriginTile.y - GRID_TILE_RANGE;
+        int maxY = _gridOriginTile.y + GRID_TILE_RANGE;
 
-        for (int gridIndex = -gridRange; gridIndex <= gridRange; gridIndex++)
+        for (int tileX = minX; tileX <= maxX; tileX++)
         {
             Handles.DrawLine(
-                TilePlaneToWorld(gridIndex, -gridRange),
-                TilePlaneToWorld(gridIndex, gridRange)
+                TilePlaneToWorld(tileX, minY),
+                TilePlaneToWorld(tileX, maxY)
             );
+        }
 
+        for (int tileY = minY; tileY <= maxY; tileY++)
+        {
             Handles.DrawLine(
-                TilePlaneToWorld(-gridRange, gridIndex),
-                TilePlaneToWorld(gridRange, gridIndex)
+                TilePlaneToWorld(minX, tileY),
+                TilePlaneToWorld(maxX, tileY)
             );
         }
     }
