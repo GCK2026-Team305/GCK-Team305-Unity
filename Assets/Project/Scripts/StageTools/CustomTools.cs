@@ -1,30 +1,74 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Splines;
 
 public class CustomTools : EditorWindow
 {
+    // 現在配置するPrefab
     private GameObject _selectedPrefab;
+
+    // 1タイルのワールドサイズ
     private float _tileSize = 1f;
+
+    // 配置する奥行きレイヤー
     private int _depthLayer = 0;
 
+    // タイル選択に使うSpline
+    private SplineContainer _selectedSplineContainer;
+
+    // Splineを分割して読む回数
+    private int _splineSampleCount = 300;
+
+    // Splineから広げる選択幅
+    private int _splineWidth = 1;
+
+    // 選択中のタイル一覧
     private readonly HashSet<Vector2Int> _selectedTiles = new HashSet<Vector2Int>();
 
+    // SceneViewの操作を受け取るためのID
     private int _sceneControlId;
+
+    // ドラッグ選択中かどうか
     private bool _isDragging;
+
+    // ドラッグ開始位置のタイル
     private Vector2Int _dragStartTile;
 
+    // ホットバーの数
     private const int HOTBAR_SLOT_COUNT = 8;
+
+    // グリッドの表示範囲
     private const int GRID_TILE_RANGE = 100;
+
+    // 個別配置の最大数
     private const int MAX_PLACE_OBJECT_COUNT = 50;
 
+    // この数以上なら結合メッシュで配置する
+    private const int COMBINE_MESH_THRESHOLD = 50;
+
+    // ホットバーに登録したPrefab一覧
     private readonly GameObject[] _hotbarPrefabs = new GameObject[HOTBAR_SLOT_COUNT];
+
+    // 選択中のホットバー番号
     private int _selectedHotbarIndex = 0;
 
+    // 現在のグリッド中心
     private Vector2Int _gridOriginTile = Vector2Int.zero;
 
+    // WASDで動かすグリッドのずれ
+    private Vector2Int _gridOffsetTile = Vector2Int.zero;
+
+    // 個別配置したオブジェクト名の先頭文字
     private const string PLACED_OBJECT_PREFIX = "StageToolObj_";
 
+    // 結合配置したオブジェクト名の先頭文字
+    private const string COMBINED_OBJECT_PREFIX = "StageToolCombined_";
+
+    // 配置オブジェクトをまとめる親の名前
+    private const string PLACED_OBJECT_PARENT_NAME = "StageTool_PlacedObjects";
+
+    // 編集する向き
     private enum ViewType
     {
         Top,
@@ -36,6 +80,7 @@ public class CustomTools : EditorWindow
 
     private ViewType _currentViewType = ViewType.Top;
 
+    // ツールの状態
     private enum ToolState
     {
         TileSelect,
@@ -44,6 +89,7 @@ public class CustomTools : EditorWindow
 
     private ToolState _currentToolState = ToolState.TileSelect;
 
+    // 現在の奥行き位置
     private float PlacementDepth
     {
         get { return _depthLayer * _tileSize; }
@@ -95,8 +141,21 @@ public class CustomTools : EditorWindow
 
         EditorGUILayout.LabelField("Placement Depth", PlacementDepth.ToString());
         EditorGUILayout.LabelField("Grid Origin", _gridOriginTile.ToString());
+        EditorGUILayout.LabelField("Grid Offset", _gridOffsetTile.ToString());
         EditorGUILayout.LabelField("Selected Tiles", _selectedTiles.Count.ToString());
-        EditorGUILayout.LabelField("Max Place Count", MAX_PLACE_OBJECT_COUNT.ToString());
+        EditorGUILayout.LabelField("Combine Threshold", COMBINE_MESH_THRESHOLD.ToString());
+
+        if (GUILayout.Button("Reset Grid Offset"))
+        {
+            _gridOffsetTile = Vector2Int.zero;
+            _selectedTiles.Clear();
+            SceneView.RepaintAll();
+            Repaint();
+        }
+
+        EditorGUILayout.Space();
+
+        DrawSplineSelectionGUI();
 
         EditorGUILayout.Space();
 
@@ -159,6 +218,7 @@ public class CustomTools : EditorWindow
         }
     }
 
+    // ホットバーを表示してPrefabを登録する
     private void DrawHotbar()
     {
         EditorGUILayout.LabelField("Prefab Hotbar");
@@ -204,6 +264,38 @@ public class CustomTools : EditorWindow
         }
     }
 
+    // Splineからタイルを選択するUIを表示する
+    private void DrawSplineSelectionGUI()
+    {
+        EditorGUILayout.LabelField("Spline Selection");
+
+        _selectedSplineContainer = (SplineContainer)EditorGUILayout.ObjectField(
+            "Spline Container",
+            _selectedSplineContainer,
+            typeof(SplineContainer),
+            true
+        );
+
+        _splineSampleCount = EditorGUILayout.IntField("Spline Samples", _splineSampleCount);
+        _splineWidth = EditorGUILayout.IntField("Spline Width", _splineWidth);
+
+        if (_splineSampleCount < 2)
+        {
+            _splineSampleCount = 2;
+        }
+
+        if (_splineWidth < 1)
+        {
+            _splineWidth = 1;
+        }
+
+        if (GUILayout.Button("Select Tiles From Spline"))
+        {
+            SelectTilesFromSpline();
+        }
+    }
+
+    // SceneViewを指定した向きにする
     private void SetSceneView2D(ViewType viewType)
     {
         _currentViewType = viewType;
@@ -241,8 +333,11 @@ public class CustomTools : EditorWindow
         Repaint();
     }
 
+    // SceneView上の表示と入力を処理する
     private void OnSceneGUI(SceneView sceneView)
     {
+        UpdateGridOriginFromSceneView(sceneView);
+
         if (_currentToolState != ToolState.TileSelect)
         {
             DrawGrid();
@@ -359,6 +454,16 @@ public class CustomTools : EditorWindow
         }
     }
 
+    // SceneViewの中心からグリッド中心を決める
+    private void UpdateGridOriginFromSceneView(SceneView sceneView)
+    {
+        if (sceneView == null) return;
+
+        Vector2Int sceneCenterTile = WorldToTile(sceneView.pivot);
+        _gridOriginTile = sceneCenterTile + _gridOffsetTile;
+    }
+
+    // SceneViewの視点操作に使う入力かどうか
     private bool IsSceneViewNavigationEvent(Event currentEvent)
     {
         if (currentEvent.alt)
@@ -381,6 +486,7 @@ public class CustomTools : EditorWindow
         return (currentEvent.modifiers & EventModifiers.Shift) != 0;
     }
 
+    // スクロール量を取得する
     private float GetScrollDelta(Event currentEvent)
     {
         if (Mathf.Abs(currentEvent.delta.y) >= Mathf.Abs(currentEvent.delta.x))
@@ -391,6 +497,7 @@ public class CustomTools : EditorWindow
         return currentEvent.delta.x;
     }
 
+    // スクロールでホットバーを切り替える
     private void ChangeHotbarByScroll(float scrollDelta)
     {
         if (scrollDelta > 0f)
@@ -414,6 +521,7 @@ public class CustomTools : EditorWindow
         _selectedPrefab = _hotbarPrefabs[_selectedHotbarIndex];
     }
 
+    // WASDでグリッドのずれを変える
     private bool TryMoveGridByKey(KeyCode keyCode)
     {
         Vector2Int moveDirection = Vector2Int.zero;
@@ -442,12 +550,13 @@ public class CustomTools : EditorWindow
             return false;
         }
 
-        _gridOriginTile += moveDirection;
+        _gridOffsetTile += moveDirection;
         _selectedTiles.Clear();
 
         return true;
     }
 
+    // 数字キーでホットバーを切り替える
     private bool TrySelectHotbarByKey(KeyCode keyCode)
     {
         int hotbarIndex = -1;
@@ -498,12 +607,105 @@ public class CustomTools : EditorWindow
         return true;
     }
 
+    // Splineの通る場所をタイル選択に変換する
+    private void SelectTilesFromSpline()
+    {
+        if (_selectedSplineContainer == null) return;
+
+        _selectedTiles.Clear();
+
+        Vector2Int? previousTile = null;
+
+        for (int sampleIndex = 0; sampleIndex <= _splineSampleCount; sampleIndex++)
+        {
+            float t = sampleIndex / (float)_splineSampleCount;
+            Vector3 worldPosition = _selectedSplineContainer.EvaluatePosition(t);
+
+            Vector2Int currentTile = WorldToTile(worldPosition);
+
+            if (previousTile.HasValue)
+            {
+                AddTileLineWithWidth(previousTile.Value, currentTile, _splineWidth);
+            }
+            else
+            {
+                AddTileWithWidth(currentTile, _splineWidth);
+            }
+
+            previousTile = currentTile;
+        }
+
+        SceneView.RepaintAll();
+        Repaint();
+    }
+
+    // タイル間を線でつなげて幅をつける
+    private void AddTileLineWithWidth(Vector2Int startTile, Vector2Int endTile, int width)
+    {
+        int deltaX = Mathf.Abs(endTile.x - startTile.x);
+        int deltaY = Mathf.Abs(endTile.y - startTile.y);
+
+        int stepX = startTile.x < endTile.x ? 1 : -1;
+        int stepY = startTile.y < endTile.y ? 1 : -1;
+
+        int error = deltaX - deltaY;
+
+        Vector2Int currentTile = startTile;
+
+        while (true)
+        {
+            AddTileWithWidth(currentTile, width);
+
+            if (currentTile == endTile)
+            {
+                break;
+            }
+
+            int doubledError = error * 2;
+
+            if (doubledError > -deltaY)
+            {
+                error -= deltaY;
+                currentTile.x += stepX;
+            }
+
+            if (doubledError < deltaX)
+            {
+                error += deltaX;
+                currentTile.y += stepY;
+            }
+        }
+    }
+
+    // 中心タイルの周囲を幅つきで追加する
+    private void AddTileWithWidth(Vector2Int centerTile, int width)
+    {
+        int radius = Mathf.Max(0, width - 1);
+
+        for (int offsetX = -radius; offsetX <= radius; offsetX++)
+        {
+            for (int offsetY = -radius; offsetY <= radius; offsetY++)
+            {
+                Vector2Int tilePosition = new Vector2Int(
+                    centerTile.x + offsetX,
+                    centerTile.y + offsetY
+                );
+
+                if (IsTileInGridRange(tilePosition))
+                {
+                    _selectedTiles.Add(tilePosition);
+                }
+            }
+        }
+    }
+
     private bool TryGetMouseTile(Vector2 mousePosition, out Vector2Int tilePosition)
     {
         tilePosition = GetMouseTile(mousePosition);
         return IsTileInGridRange(tilePosition);
     }
 
+    // 表示中のグリッド範囲内かどうか
     private bool IsTileInGridRange(Vector2Int tilePosition)
     {
         int minX = _gridOriginTile.x - GRID_TILE_RANGE;
@@ -517,6 +719,7 @@ public class CustomTools : EditorWindow
                tilePosition.y < maxY;
     }
 
+    // タイル座標を表示中のグリッド内に収める
     private Vector2Int ClampTileToGridRange(Vector2Int tilePosition)
     {
         int minX = _gridOriginTile.x - GRID_TILE_RANGE;
@@ -530,6 +733,7 @@ public class CustomTools : EditorWindow
         );
     }
 
+    // マウス位置をタイル座標に変換する
     private Vector2Int GetMouseTile(Vector2 mousePosition)
     {
         Vector3 worldPosition = GetMouseWorldPosition(mousePosition);
@@ -560,6 +764,7 @@ public class CustomTools : EditorWindow
         return Vector2Int.zero;
     }
 
+    // マウス位置から編集平面上のワールド座標を取得する
     private Vector3 GetMouseWorldPosition(Vector2 mousePosition)
     {
         Ray ray = HandleUtility.GUIPointToWorldRay(mousePosition);
@@ -573,6 +778,7 @@ public class CustomTools : EditorWindow
         return Vector3.zero;
     }
 
+    // 編集平面の向きを取得する
     private Vector3 GetPlaneNormal()
     {
         switch (_currentViewType)
@@ -592,6 +798,7 @@ public class CustomTools : EditorWindow
         return Vector3.up;
     }
 
+    // 編集平面の位置を取得する
     private Vector3 GetPlanePoint()
     {
         switch (_currentViewType)
@@ -611,6 +818,7 @@ public class CustomTools : EditorWindow
         return Vector3.zero;
     }
 
+    // ドラッグ範囲のタイルを選択する
     private void AddTileRange(Vector2Int startTile, Vector2Int endTile)
     {
         startTile = ClampTileToGridRange(startTile);
@@ -635,23 +843,38 @@ public class CustomTools : EditorWindow
         }
     }
 
+    // 選択タイルにPrefabを配置する
     private void PlaceSelectedTiles()
     {
         if (_selectedPrefab == null) return;
 
+        if (_selectedTiles.Count >= COMBINE_MESH_THRESHOLD)
+        {
+            PlaceSelectedTilesAsCombinedMesh();
+            return;
+        }
+
+        PlaceSelectedTilesAsIndividualObjects();
+    }
+
+    // Prefabを個別に配置する
+    private void PlaceSelectedTilesAsIndividualObjects()
+    {
         int placedCount = 0;
+        Transform parentTransform = GetOrCreatePlacedObjectParent();
 
         foreach (Vector2Int tilePosition in _selectedTiles)
         {
             if (placedCount >= MAX_PLACE_OBJECT_COUNT)
             {
-                ShowNotification(new GUIContent("一度に配置できるのは最大50個までです"));
+                ShowNotification(new GUIContent("Max place object count reached."));
                 break;
             }
 
             Vector3 worldPosition = TileToWorldCenter(tilePosition);
 
             GameObject placedObject = (GameObject)PrefabUtility.InstantiatePrefab(_selectedPrefab);
+            placedObject.transform.SetParent(parentTransform);
             placedObject.transform.position = worldPosition;
             placedObject.name = PLACED_OBJECT_PREFIX + _selectedPrefab.name;
 
@@ -661,6 +884,74 @@ public class CustomTools : EditorWindow
         }
     }
 
+    // 複数のPrefabメッシュを1つにまとめて配置する
+    private void PlaceSelectedTilesAsCombinedMesh()
+    {
+        MeshFilter prefabMeshFilter = _selectedPrefab.GetComponent<MeshFilter>();
+        MeshRenderer prefabMeshRenderer = _selectedPrefab.GetComponent<MeshRenderer>();
+
+        if (prefabMeshFilter == null || prefabMeshRenderer == null || prefabMeshFilter.sharedMesh == null)
+        {
+            ShowNotification(new GUIContent("Selected Prefab cannot be combined. MeshFilter and MeshRenderer are required."));
+            PlaceSelectedTilesAsIndividualObjects();
+            return;
+        }
+
+        Transform parentTransform = GetOrCreatePlacedObjectParent();
+
+        List<CombineInstance> combineInstances = new List<CombineInstance>();
+
+        foreach (Vector2Int tilePosition in _selectedTiles)
+        {
+            Vector3 worldPosition = TileToWorldCenter(tilePosition);
+
+            Matrix4x4 worldMatrix = Matrix4x4.TRS(
+                worldPosition,
+                _selectedPrefab.transform.rotation,
+                _selectedPrefab.transform.localScale
+            );
+
+            CombineInstance combineInstance = new CombineInstance
+            {
+                mesh = prefabMeshFilter.sharedMesh,
+                transform = parentTransform.worldToLocalMatrix * worldMatrix
+            };
+
+            combineInstances.Add(combineInstance);
+        }
+
+        Mesh combinedMesh = new Mesh();
+        combinedMesh.name = COMBINED_OBJECT_PREFIX + _selectedPrefab.name + "_Mesh";
+        combinedMesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        combinedMesh.CombineMeshes(combineInstances.ToArray(), true, true);
+
+        GameObject combinedObject = new GameObject(COMBINED_OBJECT_PREFIX + _selectedPrefab.name);
+        combinedObject.transform.SetParent(parentTransform, false);
+
+        MeshFilter combinedMeshFilter = combinedObject.AddComponent<MeshFilter>();
+        MeshRenderer combinedMeshRenderer = combinedObject.AddComponent<MeshRenderer>();
+
+        combinedMeshFilter.sharedMesh = combinedMesh;
+        combinedMeshRenderer.sharedMaterials = prefabMeshRenderer.sharedMaterials;
+
+        Undo.RegisterCreatedObjectUndo(combinedObject, "Place Combined Mesh");
+    }
+
+    // 配置オブジェクト用の親を取得する
+    private Transform GetOrCreatePlacedObjectParent()
+    {
+        GameObject parentObject = GameObject.Find(PLACED_OBJECT_PARENT_NAME);
+
+        if (parentObject == null)
+        {
+            parentObject = new GameObject(PLACED_OBJECT_PARENT_NAME);
+            Undo.RegisterCreatedObjectUndo(parentObject, "Create Stage Tool Parent");
+        }
+
+        return parentObject.transform;
+    }
+
+    // タイル座標をワールド座標に変換する
     private Vector3 TileToWorldCenter(Vector2Int tilePosition)
     {
         float tileAxisA = tilePosition.x * _tileSize + _tileSize * 0.5f;
@@ -683,6 +974,7 @@ public class CustomTools : EditorWindow
         return Vector3.zero;
     }
 
+    // グリッド線を描画する
     private void DrawGrid()
     {
         Handles.color = new Color(1f, 1f, 1f, 0.25f);
@@ -709,6 +1001,7 @@ public class CustomTools : EditorWindow
         }
     }
 
+    // 選択中タイルを描画する
     private void DrawSelectedTiles()
     {
         foreach (Vector2Int tilePosition in _selectedTiles)
@@ -729,6 +1022,7 @@ public class CustomTools : EditorWindow
         }
     }
 
+    // タイル平面座標をワールド座標に変換する
     private Vector3 TilePlaneToWorld(float tileX, float tileY)
     {
         float tileAxisA = tileX * _tileSize;
@@ -756,6 +1050,7 @@ public class CustomTools : EditorWindow
         return Vector3.zero;
     }
 
+    // 選択中タイルにある配置済みオブジェクトを削除する
     private void DeleteSelectedTiles()
     {
         GameObject[] sceneObjects = UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None);
@@ -777,6 +1072,7 @@ public class CustomTools : EditorWindow
         SceneView.RepaintAll();
     }
 
+    // ワールド座標をタイル座標に変換する
     private Vector2Int WorldToTile(Vector3 worldPosition)
     {
         switch (_currentViewType)
@@ -805,12 +1101,14 @@ public class CustomTools : EditorWindow
         return Vector2Int.zero;
     }
 
+    // 現在の奥行きと同じ場所かどうか
     private bool IsSameDepth(Vector3 worldPosition)
     {
         float depth = GetDepthValue(worldPosition);
         return Mathf.Abs(depth - PlacementDepth) < 0.001f;
     }
 
+    // 現在の向きに応じた奥行き値を取得する
     private float GetDepthValue(Vector3 worldPosition)
     {
         switch (_currentViewType)
