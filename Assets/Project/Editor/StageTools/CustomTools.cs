@@ -878,6 +878,11 @@ public class CustomTools : EditorWindow
             placedObject.transform.position = worldPosition;
             placedObject.name = PLACED_OBJECT_PREFIX + _selectedPrefab.name;
 
+            StagePlacedObjectInfo info = placedObject.AddComponent<StagePlacedObjectInfo>();
+            info.prefabPath = AssetDatabase.GetAssetPath(_selectedPrefab);
+            info.isCombinedMesh = false;
+            info.tilePositions.Add(tilePosition);
+
             Undo.RegisterCreatedObjectUndo(placedObject, "Place Prefab On Tile");
 
             placedCount++;
@@ -933,6 +938,11 @@ public class CustomTools : EditorWindow
 
         combinedMeshFilter.sharedMesh = combinedMesh;
         combinedMeshRenderer.sharedMaterials = prefabMeshRenderer.sharedMaterials;
+
+        StagePlacedObjectInfo info = combinedObject.AddComponent<StagePlacedObjectInfo>();
+        info.prefabPath = AssetDatabase.GetAssetPath(_selectedPrefab);
+        info.isCombinedMesh = true;
+        info.tilePositions.AddRange(_selectedTiles);
 
         Undo.RegisterCreatedObjectUndo(combinedObject, "Place Combined Mesh");
     }
