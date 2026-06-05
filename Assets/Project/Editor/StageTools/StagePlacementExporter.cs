@@ -76,7 +76,7 @@ public class StagePlacementExporter : EditorWindow
         string safeStageName = string.IsNullOrEmpty(_stageName) ? DEFAULT_STAGE_NAME : _stageName;
         string savePath = Path.Combine(_exportFolder, safeStageName + ".json");
 
-        string json = JsonUtility.ToJson(file, true);
+        string json = JsonUtility.ToJson(file, false);
         File.WriteAllText(savePath, json, Encoding.UTF8);
 
         AssetDatabase.Refresh();
