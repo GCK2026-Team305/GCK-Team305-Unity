@@ -1,0 +1,39 @@
+using UnityEngine;
+
+public class SpeedAura : MonoBehaviour
+{
+    [SerializeField] private Transform _aura;
+    [SerializeField] private Transform _target;
+
+    [SerializeField] private float _aura_minScale = 1.0f;
+    [SerializeField] private float _aura_maxScale = 3.0f;
+    [SerializeField] private float _aura_maxSpeed = 10.0f;
+    [SerializeField] private float _aura_smooth = 8.0f;
+
+    private Vector3 _aura_baseScale;
+    private Vector3 _aura_previousPosition;
+
+    void Start()
+    {
+        _aura_baseScale = _aura.localScale;
+        _aura_previousPosition = _target.position;
+    }
+
+    void Update()
+    {
+        Vector3 currentPosition = _target.position;
+
+        float playerSpeed = (currentPosition - _aura_previousPosition).magnitude / Time.deltaTime;
+        float speedRate = Mathf.Clamp01(playerSpeed / _aura_maxSpeed);
+
+        float scale = Mathf.Lerp(_aura_minScale, _aura_maxScale, speedRate);
+
+        _aura.localScale = Vector3.Lerp(
+            _aura.localScale,
+            _aura_baseScale * scale,
+            Time.deltaTime * _aura_smooth
+        );
+
+        _aura_previousPosition = currentPosition;
+    }
+}
