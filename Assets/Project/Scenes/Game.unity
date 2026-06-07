@@ -3539,6 +3539,7 @@ GameObject:
   - component: {fileID: 4696088714375243772}
   - component: {fileID: 4696088714375243771}
   - component: {fileID: 826603585}
+  - component: {fileID: 4696088714375243773}
   m_Layer: 6
   m_Name: SuperMotors_8_
   m_TagString: Untagged
@@ -3594,6 +3595,23 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.55, y: 0.55, z: 1.05}
   m_Center: {x: 0, y: 0.38, z: 0.02}
+--- !u!114 &4696088714375243773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4696088714375243770}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0af7611e4ae7f1e45845459de8673012, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  BoostKey: 32
+  MaxBoostStack: 3
+  CurrentBoostStack: 3
+  BoostPower: 8
+  StackRecoveryTime: 3
 --- !u!23 &4698817129982554080
 MeshRenderer:
   m_ObjectHideFlags: 0
