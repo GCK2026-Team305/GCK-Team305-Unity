@@ -1370,6 +1370,63 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1367636890}
   m_CullTransparentMesh: 1
+--- !u!1001 &1559483624
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2461648828500544922}
+    m_Modifications:
+    - target: {fileID: 483881203704125829, guid: f52ad11881e2d9c4d969c05772cb911f, type: 3}
+      propertyPath: m_Name
+      value: Player_Aura
+      objectReference: {fileID: 0}
+    - target: {fileID: 1083741586733102101, guid: f52ad11881e2d9c4d969c05772cb911f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1083741586733102101, guid: f52ad11881e2d9c4d969c05772cb911f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.367
+      objectReference: {fileID: 0}
+    - target: {fileID: 1083741586733102101, guid: f52ad11881e2d9c4d969c05772cb911f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.354
+      objectReference: {fileID: 0}
+    - target: {fileID: 1083741586733102101, guid: f52ad11881e2d9c4d969c05772cb911f, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1083741586733102101, guid: f52ad11881e2d9c4d969c05772cb911f, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1083741586733102101, guid: f52ad11881e2d9c4d969c05772cb911f, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1083741586733102101, guid: f52ad11881e2d9c4d969c05772cb911f, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1083741586733102101, guid: f52ad11881e2d9c4d969c05772cb911f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1083741586733102101, guid: f52ad11881e2d9c4d969c05772cb911f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1083741586733102101, guid: f52ad11881e2d9c4d969c05772cb911f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f52ad11881e2d9c4d969c05772cb911f, type: 3}
 --- !u!1 &1592700687
 GameObject:
   m_ObjectHideFlags: 0
@@ -1669,6 +1726,11 @@ RectTransform:
 Transform:
   m_CorrespondingSourceObject: {fileID: 8379900264220769560, guid: 09aade0ecefd01e4b8f7661acf64f5c2, type: 3}
   m_PrefabInstance: {fileID: 8345070700268369567}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1739353665 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1083741586733102101, guid: f52ad11881e2d9c4d969c05772cb911f, type: 3}
+  m_PrefabInstance: {fileID: 1559483624}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1753065454 stripped
 GameObject:
@@ -3001,6 +3063,7 @@ Transform:
   - {fileID: 7902470148317062359}
   - {fileID: 8822827231240842111}
   - {fileID: 8276860127288772503}
+  - {fileID: 1739353665}
   - {fileID: 1788499327}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -3539,6 +3602,7 @@ GameObject:
   - component: {fileID: 4696088714375243772}
   - component: {fileID: 4696088714375243771}
   - component: {fileID: 826603585}
+  - component: {fileID: 4696088714375243773}
   m_Layer: 6
   m_Name: SuperMotors_8_
   m_TagString: Untagged
@@ -3594,6 +3658,24 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.55, y: 0.55, z: 1.05}
   m_Center: {x: 0, y: 0.38, z: 0.02}
+--- !u!114 &4696088714375243773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4696088714375243770}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9625c85b5e394a549aeeb65a5542c074, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _aura: {fileID: 1739353665}
+  _aura_target: {fileID: 2461648828500544922}
+  _aura_minScale: 0
+  _aura_maxScale: 3
+  _aura_maxSpeed: 30
+  _aura_smooth: 8
 --- !u!23 &4698817129982554080
 MeshRenderer:
   m_ObjectHideFlags: 0
