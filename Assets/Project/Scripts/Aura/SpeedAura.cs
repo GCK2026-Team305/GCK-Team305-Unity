@@ -28,9 +28,15 @@ public class SpeedAura : MonoBehaviour
 
         float scale = Mathf.Lerp(_aura_minScale, _aura_maxScale, speedRate);
 
+        Vector3 targetScale = new Vector3(
+            _aura_baseScale.x * scale,
+            _aura_baseScale.y * scale,
+            _aura_baseScale.z
+        );
+
         _aura.localScale = Vector3.Lerp(
             _aura.localScale,
-            _aura_baseScale * scale,
+            targetScale,
             Time.deltaTime * _aura_smooth
         );
 
