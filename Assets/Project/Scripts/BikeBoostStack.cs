@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
@@ -11,6 +12,8 @@ public class BikeBoostStack : MonoBehaviour
     public float BoostPower = 8f;        // ブーストのパワー
     public float StackRecoveryTime = 3f; // スタック回復間隔
 
+    public event Action<int> OnBoostStackChanged; // UIに変更を知らせるイベント
+
     Rigidbody rb;
     float recoveryTimer; // 経過時間
 
@@ -19,6 +22,12 @@ public class BikeBoostStack : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         // 最大スタック数を制限
         CurrentBoostStack = Mathf.Clamp(CurrentBoostStack, 0, MaxBoostStack); 
+    }
+
+    void Start()
+    {
+        // ゲーム開始時にUIへ初期スタック数を通知する
+        OnBoostStackChanged?.Invoke(CurrentBoostStack);
     }
 
     void Update()
@@ -42,6 +51,9 @@ public class BikeBoostStack : MonoBehaviour
         CurrentBoostStack--;
         // 加速処理
         rb.AddForce(transform.forward * BoostPower, ForceMode.VelocityChange);
+
+        // スタックが減ったことをUIに通知
+        OnBoostStackChanged?.Invoke(CurrentBoostStack);
     }
 
     void RecoverStack()
@@ -60,6 +72,8 @@ public class BikeBoostStack : MonoBehaviour
         {
             CurrentBoostStack++;
             recoveryTimer = 0f;
+
+            OnBoostStackChanged?.Invoke(CurrentBoostStack); // スタックが回復したことをUIに通知
         }
     }
 }
