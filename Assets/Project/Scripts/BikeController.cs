@@ -43,6 +43,8 @@ public class BikeController : MonoBehaviour
     readonly List<Transform> leanTargets = new List<Transform>();
     readonly List<Quaternion> leanBaseRotations = new List<Quaternion>();
 
+    public float CurrentSpeedMps => rb != null ? rb.linearVelocity.magnitude : 0f;
+
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
