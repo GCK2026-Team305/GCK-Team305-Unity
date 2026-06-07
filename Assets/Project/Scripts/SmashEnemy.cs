@@ -28,11 +28,18 @@ public class SmashEnemy : MonoBehaviour
 
             Rigidbody rb = this.gameObject.GetComponent<Rigidbody>();
             float power = .7f;
-            float speed = collider.gameObject.GetComponent<Rigidbody>().linearVelocity.magnitude;
+            float speed = 3.5f;
+            if (collider.GetComponent<Rigidbody>())
+            {
+                speed = collider.gameObject.GetComponent<Rigidbody>().linearVelocity.magnitude;
+            }
 
             if (speed < 3.5f)
             {
-                collider.gameObject.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
+                if (collider.GetComponent<Rigidbody>())
+                {
+                    collider.gameObject.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
+                }
             }
             else
             {
