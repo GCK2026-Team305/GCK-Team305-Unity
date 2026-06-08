@@ -7,6 +7,7 @@ TagManager:
   - CinemachineTarget
   - Enemy
   - PlayerAura
+  - OutArea
   layers:
   - Default
   - TransparentFX
@@ -18,7 +19,7 @@ TagManager:
   - Wheels
   - Vehicle
   - Enemy
-  - 
+  - Outside
   - 
   - 
   - 
