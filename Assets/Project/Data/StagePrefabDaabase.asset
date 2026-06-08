@@ -12,16 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29d8ff86a5023c54f9525f44fd2419c9, type: 3}
   m_Name: StagePrefabDaabase
   m_EditorClassIdentifier: 
-  entries:
-  - prefabName: Cube
-    prefabPath: Assets/Cube.prefab
-    prefab: {fileID: 8117603537172068641, guid: 9ca39d261433eb24799c719763e91a60, type: 3}
-  - prefabName: Cube
-    prefabPath: Assets/Rock_3.prefab
-    prefab: {fileID: 1729252258986902241, guid: bc94696dc4fab1748b7e5a833d7e44d2, type: 3}
-  - prefabName: Cube
-    prefabPath: Assets/Rock_4.prefab
-    prefab: {fileID: 8834543756849466073, guid: 5c46a455c99741d4b8b59821d2942010, type: 3}
-  - prefabName: Cube
-    prefabPath: Assets/Rock_Large_1.prefab
-    prefab: {fileID: 8603337709654687018, guid: b8f0c13d5cea3e0499ec47fe0320d4b4, type: 3}
+  entries: []
