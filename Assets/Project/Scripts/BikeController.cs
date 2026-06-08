@@ -92,6 +92,12 @@ public class BikeController : MonoBehaviour
     }
     public void FixedUpdate()
     {
+        if (transform.position.y < -100)
+        {
+            transform.position = new Vector3(0f, 5f, 0f);
+            GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
+            GetComponent<Rigidbody>().angularVelocity = Vector3.zero;
+        }
         float throttleInput = useDebugInput ? debugInput.y : Input.GetAxisRaw("Vertical");
         if (Mathf.Abs(throttleInput) < inputDeadzone)
         {
