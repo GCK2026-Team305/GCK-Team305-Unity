@@ -19,7 +19,7 @@ public class Bullt : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
+
     }
 
     private void FixedUpdate()
@@ -27,9 +27,9 @@ public class Bullt : MonoBehaviour
         rb.AddForce(0.0f, 0.0f, -_bullet_spped);
     }
 
-    private void OnCollisionEnter(Collision collision)
+    private void OnTriggerEnter(Collider collision)
     {
-        if(collision.gameObject.CompareTag("Player"))
+        if (collision.gameObject.CompareTag("Player"))
         {
             Destroy(gameObject);
         }

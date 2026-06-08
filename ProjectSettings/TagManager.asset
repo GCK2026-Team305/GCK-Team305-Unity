@@ -6,6 +6,7 @@ TagManager:
   tags:
   - CinemachineTarget
   - Enemy
+  - PlayerAura
   layers:
   - Default
   - TransparentFX

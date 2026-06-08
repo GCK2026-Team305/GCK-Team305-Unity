@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class SmashEnemy : MonoBehaviour
 {
+    [SerializeField] float smashThreshold = 3.5f;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -18,27 +19,38 @@ public class SmashEnemy : MonoBehaviour
 
     private void OnTriggerEnter(Collider collider)
     {
-        if (collider.gameObject.CompareTag("Player") || collider.gameObject.CompareTag("Enemy"))
+        GameObject collObj = collider.gameObject;
+        if (collObj.CompareTag("PlayerAura"))
+        {
+            collObj = collObj.transform.parent.gameObject;
+        }
+        if (collObj.CompareTag("Player") || collObj.CompareTag("Enemy"))
         {
             Vector3 enemypos = gameObject.GetComponent<Transform>().position;
-            Vector3 playerpos = collider.gameObject.GetComponent<Transform>().position;
+            Vector3 playerpos = collObj.GetComponent<Transform>().position;
 
             Vector3 dir = (enemypos - playerpos).normalized;
 
 
             Rigidbody rb = this.gameObject.GetComponent<Rigidbody>();
             float power = .7f;
-            float speed = 3.5f;
-            if (collider.GetComponent<Rigidbody>())
+            float speed = smashThreshold;
+            Rigidbody colRb;
+            if (collObj.TryGetComponent<Rigidbody>(out colRb))
             {
-                speed = collider.gameObject.GetComponent<Rigidbody>().linearVelocity.magnitude;
+                speed = colRb.linearVelocity.magnitude;
+                Debug.Log(speed);
+            }
+            else
+            {
+                Debug.Log(collObj.name);
             }
 
-            if (speed < 3.5f)
+            if (speed < smashThreshold)
             {
-                if (collider.GetComponent<Rigidbody>())
+                if (collObj.GetComponent<Rigidbody>())
                 {
-                    collider.gameObject.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
+                    collObj.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
                 }
             }
             else
