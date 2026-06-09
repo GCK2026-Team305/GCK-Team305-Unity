@@ -1,94 +1,66 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class BikeController : MonoBehaviour
 {
-    public List<AxleInfo> axleInfos;
-    public float maxMotorTorque;
-    public float maxSteeringAngle;
-    public float maxBrakeTorque = 500f;
-    public bool overrideCenterOfMass;
-    public Vector3 centerOfMassOffset = new Vector3(0f, -0.5f, -0.2f);
-    public float inputDeadzone = 0.1f;
-    public float steeringAtSpeedReduction = 0.015f;
-    public float lowSpeedSteeringMultiplier = 1.6f;
-    public float highSpeedSteeringMultiplier = 0.9f;
-    public float maxSteeringSpeed = 28f;
-    public float reverseSpeedThreshold = 1.5f;
-    public float reverseTorqueMultiplier = 0.7f;
-    public float steeringResponse = 60f;
-    public float steeringReturnRate = 35f;
-    public float steeringEaseInSpeed = 5f;
-    public float steeringEaseOutSpeed = 30f;
-    public float minimumYawRate = 0.55f;
-    public float maximumYawRate = 0.22f;
-    public float yawRateResponse = 5f;
-    public float minimumSteeringScale = 0.8f;
-    public float maxLeanAngle = 18f;
-    public float leanSmoothSpeed = 8f;
-    public float leanSpeedStart = 2f;
-    public float leanSpeedEnd = 22f;
-    public Transform visualRoot;
-    public bool useDebugInput;
-    public Vector2 debugInput;
-    public bool logTransformChanges;
-    public float transformLogInterval = 0.2f;
-    public bool logInputValues;
+    [Serializable]
+    struct AxleInfo
+    {
+        public WheelCollider wheel;
+        public bool motor;
+    }
 
+    [Header("─ Configurations ────────────────────────────────────────────────────")]
+    [Space(3)]
+    [SerializeField] float maxLeanAngle = 20f;
+    [SerializeField] float maxSpeed = 50f;
+    [SerializeField] float maxMotorTorque = 300f;
+    [SerializeField] float maxBrakeTorque = 600f;
+    [Space(5)]
+    [SerializeField] float leanAngleAddition = 5f;
+    [Space(5)]
+    [SerializeField] float reverseTorqueMultiplier = .7f;
+    [SerializeField] float hardBrakeMultiplier = 6000f;
+    [Space(5)]
+    [SerializeField] float reverseSpeedThreshold = 1.5f;
+    [SerializeField] float maneuverabilitySpeedThureshold = 5f;
+    [Space(5)]
+    [SerializeField] float inputDeadzone = .1f;
+    [Space(5)]
+    [Header("─ Input Actions ─────────────────────────────────────────────────────")]
+    [Space(3)]
+    [SerializeField] InputAction throttle;
+    [SerializeField] InputAction lean;
+    [SerializeField] InputAction hardBrake;
+    [Space(5)]
+    [Header("─ Axle Bindings ─────────────────────────────────────────────────────")]
+    [Space(3)]
+    [SerializeField] List<AxleInfo> axles;
     Rigidbody rb;
-    float currentSteeringAngle;
-    float currentLeanAngle;
-    float nextTransformLogTime;
-    readonly List<Transform> leanTargets = new List<Transform>();
-    readonly List<Quaternion> leanBaseRotations = new List<Quaternion>();
 
     public float CurrentSpeedMps => rb != null ? rb.linearVelocity.magnitude : 0f;
 
     void Awake()
     {
+        throttle.Enable();
+        lean.Enable();
+        hardBrake.Enable();
         rb = GetComponent<Rigidbody>();
-        rb.centerOfMass = centerOfMassOffset;
-        rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
-        rb.maxAngularVelocity = 5f;
+        rb.maxAngularVelocity = 1f;
+        rb.maxLinearVelocity = maxSpeed;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-
-        leanTargets.Clear();
-        leanBaseRotations.Clear();
-        if (visualRoot != null)
-        {
-            leanTargets.Add(visualRoot);
-            leanBaseRotations.Add(visualRoot.localRotation);
-        }
-        else
-        {
-            foreach (Transform child in transform)
-            {
-                if (child.GetComponent<WheelCollider>() != null)
-                {
-                    continue;
-                }
-
-                leanTargets.Add(child);
-                leanBaseRotations.Add(child.localRotation);
-                break;
-            }
-        }
     }
 
-    public void ApplyLocalPositionToVisuals(WheelCollider collider)
+    void OnDestroy()
     {
-        if (collider.transform.childCount == 0)
-        {
-            return;
-        }
-        Transform visualWheel = collider.transform.GetChild(0);
-        Vector3 position;
-        Quaternion rotation;
-        collider.GetWorldPose(out position, out rotation);
-        visualWheel.transform.position = position;
-        visualWheel.transform.rotation = rotation;
+        throttle.Disable();
+        lean.Disable();
+        hardBrake.Disable();
     }
     public void FixedUpdate()
     {
@@ -98,13 +70,13 @@ public class BikeController : MonoBehaviour
             GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
             GetComponent<Rigidbody>().angularVelocity = Vector3.zero;
         }
-        float throttleInput = useDebugInput ? debugInput.y : Input.GetAxisRaw("Vertical");
+        float throttleInput = throttle.ReadValue<float>();
         if (Mathf.Abs(throttleInput) < inputDeadzone)
         {
             throttleInput = 0f;
         }
 
-        float steeringInput = useDebugInput ? debugInput.x : Input.GetAxisRaw("Horizontal");
+        float steeringInput = lean.ReadValue<float>();
         if (Mathf.Abs(steeringInput) < inputDeadzone)
         {
             steeringInput = 0f;
@@ -129,101 +101,45 @@ public class BikeController : MonoBehaviour
                 brake = maxBrakeTorque * -throttleInput;
             }
         }
-
-        float speedT = Mathf.InverseLerp(steeringEaseInSpeed, steeringEaseOutSpeed, speed);
-        speedT = Mathf.SmoothStep(0f, 1f, speedT);
-
-        float steeringScale = Mathf.Lerp(lowSpeedSteeringMultiplier, highSpeedSteeringMultiplier, speedT);
-        steeringScale = Mathf.Max(steeringScale, minimumSteeringScale);
-        float targetSteering = maxSteeringAngle * steeringInput * steeringScale;
-        float steeringRate = Mathf.Abs(steeringInput) > 0f ? steeringResponse : steeringReturnRate;
-        currentSteeringAngle = Mathf.MoveTowards(
-            currentSteeringAngle,
-            targetSteering,
-            steeringRate * Time.fixedDeltaTime
-        );
-
-        float leanSpeedT = Mathf.InverseLerp(leanSpeedStart, leanSpeedEnd, speed);
-        leanSpeedT = Mathf.SmoothStep(0f, 1f, leanSpeedT);
-        float targetLeanAngle = -currentSteeringAngle * (maxLeanAngle / Mathf.Max(0.001f, maxSteeringAngle)) * leanSpeedT;
-        currentLeanAngle = Mathf.MoveTowards(
-            currentLeanAngle,
-            targetLeanAngle,
-            leanSmoothSpeed * Time.fixedDeltaTime
-        );
-
-        for (int i = 0; i < leanTargets.Count; i++)
+        if (hardBrake.IsPressed())
         {
-            if (leanTargets[i] == null)
+            brake = maxBrakeTorque * hardBrakeMultiplier;
+            motor = maxMotorTorque * -hardBrakeMultiplier;
+            if (rb.linearVelocity.magnitude > 2f)
             {
-                continue;
-            }
-
-            leanTargets[i].localRotation = leanBaseRotations[i] * Quaternion.Euler(0f, 0f, currentLeanAngle);
-        }
-
-        foreach (AxleInfo axleInfo in axleInfos)
-        {
-            if (axleInfo.Wheel == null)
-            {
-                continue;
-            }
-
-            if (axleInfo.steering)
-            {
-                axleInfo.Wheel.steerAngle = currentSteeringAngle;
+                rb.AddRelativeForce(new Vector3(0f, 0f, -1f) * hardBrakeMultiplier, ForceMode.Acceleration);
             }
             else
             {
-                axleInfo.Wheel.steerAngle = 0f;
-            }
+                rb.AddRelativeForce(new Vector3(0f, 0f, 1f) * hardBrakeMultiplier, ForceMode.Acceleration);
 
-            if (axleInfo.motor)
+            }
+        }
+        foreach (AxleInfo axle in axles)
+        {
+            if (axle.wheel == null)
+                continue;
+            if (axle.motor)
             {
-                axleInfo.Wheel.motorTorque = motor;
-                axleInfo.Wheel.brakeTorque = brake;
+                axle.wheel.motorTorque = motor;
+                axle.wheel.brakeTorque = brake;
             }
             else
             {
-                axleInfo.Wheel.motorTorque = 0f;
-                axleInfo.Wheel.brakeTorque = 0f;
+                axle.wheel.motorTorque = 0;
+                axle.wheel.brakeTorque = 0;
             }
-
-            ApplyLocalPositionToVisuals(axleInfo.Wheel);
         }
+        float maneuverability = Mathf.Min(rb.linearVelocity.magnitude, maneuverabilitySpeedThureshold) / maneuverabilitySpeedThureshold;
 
-        if (steeringInput != 0f)
-        {
-            float desiredYawRate = steeringInput * Mathf.Lerp(minimumYawRate, maximumYawRate, speedT);
-            float yawError = desiredYawRate - rb.angularVelocity.y;
-            rb.AddRelativeTorque(new Vector3(0f, yawError * yawRateResponse, 0f), ForceMode.Acceleration);
-        }
-
-        if (logTransformChanges && Time.time >= nextTransformLogTime)
-        {
-            Vector3 position = transform.position;
-            Vector3 euler = transform.eulerAngles;
-            Vector3 velocity = rb.linearVelocity;
-            Vector3 angularVelocity = rb.angularVelocity;
-            string message =
-                $"[BikeTransform] t={Time.time:0.00} pos=({position.x:0.000},{position.y:0.000},{position.z:0.000}) " +
-                $"rot=({euler.x:0.0},{euler.y:0.0},{euler.z:0.0}) vel=({velocity.x:0.000},{velocity.y:0.000},{velocity.z:0.000}) " +
-                $"angVel=({angularVelocity.x:0.000},{angularVelocity.y:0.000},{angularVelocity.z:0.000}) steer={currentSteeringAngle:0.0}";
-
-            if (logInputValues)
-            {
-                message += $" input=({steeringInput:0.00},{throttleInput:0.00})";
-            }
-
-            Debug.Log(message);
-            nextTransformLogTime = Time.time + transformLogInterval;
-        }
+        float rot = transform.rotation.eulerAngles.z;
+        if (rot > 180f) rot -= 360f;
+        float target = -steeringInput * maxLeanAngle;
+        float angleDiff = target - rot;
+        float leaning = angleDiff * leanAngleAddition;
+        Debug.Log($"rot: {rot}, leaning: {leaning}, target: {target}, gap: {angleDiff}");
+        // rb.AddTorque(new Vector3(0f, steeringInput * maxLeanAngle * maneuverability, 0f), ForceMode.Acceleration);
+        // rb.AddRelativeTorque(new Vector3(0f, 0f, leaning), ForceMode.Acceleration);
+        rb.AddRelativeTorque(new Vector3(0f, steeringInput * maxLeanAngle * maneuverability, 0f), ForceMode.Acceleration);
     }
-}
-[System.Serializable]
-public class AxleInfo
-{
-    public WheelCollider Wheel;
-    public bool motor;
-    public bool steering;
 }
