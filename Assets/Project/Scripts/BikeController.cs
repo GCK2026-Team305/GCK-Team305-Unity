@@ -18,9 +18,10 @@ public class BikeController : MonoBehaviour
     [Header("─ Configurations ────────────────────────────────────────────────────")]
     [Space(3)]
     [SerializeField] float maxLeanAngle = 20f;
-    [SerializeField] float maxSpeed = 50f;
+    [SerializeField] float maxSpeed = 180f;
     [SerializeField] float maxMotorTorque = 300f;
     [SerializeField] float maxBrakeTorque = 600f;
+    [SerializeField] float boostTargetSpeed = 100f;
     [Space(5)]
     [SerializeField] float leanAngleAddition = 5f;
     [Space(5)]
@@ -45,7 +46,7 @@ public class BikeController : MonoBehaviour
     [Header("─ DEBUG ─────────────────────────────────────────────────────────")]
     [Space(3)]
     [SerializeField, ReadOnly] Rigidbody rb;
-    [SerializeField, ReadOnly] int initBoosted = 0;
+    [SerializeField, ReadOnly] bool initBoosted = false;
     [SerializeField, ReadOnly] WheelCollider mWheel;
     [SerializeField, ReadOnly] ViewLogger vl;
 
@@ -58,7 +59,7 @@ public class BikeController : MonoBehaviour
         hardBrake.Enable();
         rb = GetComponent<Rigidbody>();
         rb.maxAngularVelocity = 1f;
-        rb.maxLinearVelocity = maxSpeed;
+        rb.maxLinearVelocity = maxSpeed / 3.6f;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         mWheel = axles.Find(a => a.motor).wheel;
@@ -73,20 +74,16 @@ public class BikeController : MonoBehaviour
     }
     public void FixedUpdate()
     {
-        if (mWheel.isGrounded && initBoosted < 100)
-        {
-            mWheel.motorTorque = maxMotorTorque * 80f;
-            vl.Log($"init Boost: {mWheel.motorTorque}", Time.fixedDeltaTime / 3f);
-            initBoosted++;
-        }
 
         if (transform.position.y < -100)
         {
             transform.position = new Vector3(0f, 5f, 0f);
             GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
             GetComponent<Rigidbody>().angularVelocity = Vector3.zero;
+            initBoosted = false;
         }
-        float throttleInput = 1f;
+        float throttleInput = 0f;
+        vl.Log($"ブレーキ状態: {hardBrake.IsPressed()}, アクセル: {throttleInput}", Time.fixedDeltaTime / 5f);
         if (Mathf.Abs(throttleInput) < inputDeadzone)
         {
             throttleInput = 0f;
@@ -121,7 +118,7 @@ public class BikeController : MonoBehaviour
         {
             brake = maxBrakeTorque * hardBrakeMultiplier;
             motor = maxMotorTorque * -hardBrakeMultiplier;
-            if (rb.linearVelocity.magnitude > 0f)
+            if (rb.linearVelocity.z > 0f)
             {
                 rb.AddRelativeForce(new Vector3(0f, 0f, -1f) * hardBrakeMultiplier, ForceMode.Acceleration);
             }
@@ -131,6 +128,26 @@ public class BikeController : MonoBehaviour
 
             }
         }
+        if (speed < boostTargetSpeed)
+        {
+            if (!initBoosted)
+            {
+                if (mWheel.isGrounded)
+                {
+                    motor = maxMotorTorque * 80f;
+                    brake = 0f;
+                    rb.AddRelativeForce(Vector3.forward * 20f, ForceMode.Acceleration);
+                    vl.Log($"init Boost: {mWheel.motorTorque}", Time.fixedDeltaTime / 3f);
+                }
+
+            }
+
+        }
+        else
+        {
+            initBoosted = true;
+        }
+
         foreach (AxleInfo axle in axles)
         {
             if (axle.wheel == null)
