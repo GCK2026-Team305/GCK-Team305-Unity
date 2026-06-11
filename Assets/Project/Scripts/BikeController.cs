@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using EditorAttributes;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -33,20 +34,26 @@ public class BikeController : MonoBehaviour
     [Space(5)]
     [Header("─ Input Actions ─────────────────────────────────────────────────────")]
     [Space(3)]
-    [SerializeField] InputAction throttle;
+    // [SerializeField] InputAction throttle;
     [SerializeField] InputAction lean;
     [SerializeField] InputAction hardBrake;
     [Space(5)]
     [Header("─ Axle Bindings ─────────────────────────────────────────────────────")]
     [Space(3)]
     [SerializeField] List<AxleInfo> axles;
-    Rigidbody rb;
+    [Space(5)]
+    [Header("─ DEBUG ─────────────────────────────────────────────────────────")]
+    [Space(3)]
+    [SerializeField, ReadOnly] Rigidbody rb;
+    [SerializeField, ReadOnly] int initBoosted = 0;
+    [SerializeField, ReadOnly] WheelCollider mWheel;
+    [SerializeField, ReadOnly] ViewLogger vl;
 
     public float CurrentSpeedMps => rb != null ? rb.linearVelocity.magnitude : 0f;
 
     void Awake()
     {
-        throttle.Enable();
+        // throttle.Enable();
         lean.Enable();
         hardBrake.Enable();
         rb = GetComponent<Rigidbody>();
@@ -54,23 +61,32 @@ public class BikeController : MonoBehaviour
         rb.maxLinearVelocity = maxSpeed;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        mWheel = axles.Find(a => a.motor).wheel;
+        vl = GameObject.Find("GameManager").GetComponent<ViewLogger>();
     }
 
     void OnDestroy()
     {
-        throttle.Disable();
+        // throttle.Disable();
         lean.Disable();
         hardBrake.Disable();
     }
     public void FixedUpdate()
     {
+        if (mWheel.isGrounded && initBoosted < 100)
+        {
+            mWheel.motorTorque = maxMotorTorque * 80f;
+            vl.Log($"init Boost: {mWheel.motorTorque}", Time.fixedDeltaTime / 3f);
+            initBoosted++;
+        }
+
         if (transform.position.y < -100)
         {
             transform.position = new Vector3(0f, 5f, 0f);
             GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
             GetComponent<Rigidbody>().angularVelocity = Vector3.zero;
         }
-        float throttleInput = throttle.ReadValue<float>();
+        float throttleInput = 1f;
         if (Mathf.Abs(throttleInput) < inputDeadzone)
         {
             throttleInput = 0f;
@@ -105,7 +121,7 @@ public class BikeController : MonoBehaviour
         {
             brake = maxBrakeTorque * hardBrakeMultiplier;
             motor = maxMotorTorque * -hardBrakeMultiplier;
-            if (rb.linearVelocity.magnitude > 2f)
+            if (rb.linearVelocity.magnitude > 0f)
             {
                 rb.AddRelativeForce(new Vector3(0f, 0f, -1f) * hardBrakeMultiplier, ForceMode.Acceleration);
             }
@@ -137,7 +153,7 @@ public class BikeController : MonoBehaviour
         float target = -steeringInput * maxLeanAngle;
         float angleDiff = target - rot;
         float leaning = angleDiff * leanAngleAddition;
-        Debug.Log($"rot: {rot}, leaning: {leaning}, target: {target}, gap: {angleDiff}");
+        vl.Log($"rot: {rot}, leaning: {leaning}, target: {target}, gap: {angleDiff}", Time.fixedDeltaTime / 3f);
         // rb.AddTorque(new Vector3(0f, steeringInput * maxLeanAngle * maneuverability, 0f), ForceMode.Acceleration);
         // rb.AddRelativeTorque(new Vector3(0f, 0f, leaning), ForceMode.Acceleration);
         rb.AddRelativeTorque(new Vector3(0f, steeringInput * maxLeanAngle * maneuverability, 0f), ForceMode.Acceleration);
@@ -146,6 +162,11 @@ public class BikeController : MonoBehaviour
         if (!RWheel.isGrounded)
         {
             rb.AddRelativeTorque(Vector3.left * 5f, ForceMode.Acceleration);
+        }
+        WheelCollider FWheel = axles.Find(a => a.wheel.gameObject.name == "FColl").wheel;
+        if (!FWheel.isGrounded)
+        {
+            rb.AddRelativeTorque(Vector3.right * 5f, ForceMode.Acceleration);
         }
     }
 }

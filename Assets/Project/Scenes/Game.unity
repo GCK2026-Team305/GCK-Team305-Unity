@@ -922,39 +922,6 @@ MonoBehaviour:
   reverseSpeedThreshold: 1.5
   maneuverabilitySpeedThureshold: 5
   inputDeadzone: 0.1
-  throttle:
-    m_Name: Throttle
-    m_Type: 0
-    m_ExpectedControlType: 
-    m_Id: d8d8e820-94b0-4951-86a7-f7cb1df91823
-    m_Processors: 
-    m_Interactions: 
-    m_SingletonActionBindings:
-    - m_Name: 1D Axis
-      m_Id: 2e1a9c11-26bd-4ccd-a64b-9e526ddf2768
-      m_Path: 1DAxis
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Throttle
-      m_Flags: 4
-    - m_Name: negative
-      m_Id: 7db207c2-137b-4582-ae56-367a6ac14fc0
-      m_Path: <Keyboard>/s
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Throttle
-      m_Flags: 8
-    - m_Name: positive
-      m_Id: 7f8faa20-7d51-425e-9232-b3c4d0a5111e
-      m_Path: <Keyboard>/w
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Throttle
-      m_Flags: 8
-    m_Flags: 0
   lean:
     m_Name: Lean
     m_Type: 0
@@ -1005,7 +972,15 @@ MonoBehaviour:
       m_Action: Hard Brake
       m_Flags: 0
     m_Flags: 0
-  axles: []
+  axles:
+  - wheel: {fileID: 1027547331}
+    motor: 0
+  - wheel: {fileID: 52170536}
+    motor: 1
+  rb: {fileID: 0}
+  initBoosted: 0
+  mWheel: {fileID: 0}
+  vl: {fileID: 0}
 --- !u!1 &852514445
 GameObject:
   m_ObjectHideFlags: 0
@@ -1621,7 +1596,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8944336655422409503, guid: f6d148d888ffbf54b9afe9936dfaec1f, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2.1509407
+      value: 5.294941
       objectReference: {fileID: 0}
     - target: {fileID: 8944336655422409503, guid: f6d148d888ffbf54b9afe9936dfaec1f, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1911,6 +1886,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1542281337}
   - component: {fileID: 1542281336}
+  - component: {fileID: 1542281338}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -1945,6 +1921,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1542281338
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1542281335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01ab0af704e74b641a2df3994493912f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  available: 0
+  layout: {fileID: 0}
+  logfont: {fileID: 12800000, guid: e3265ab4bf004d28a9537516768c1c75, type: 3}
+  logsize: 14
 --- !u!1 &1592700687
 GameObject:
   m_ObjectHideFlags: 0
@@ -2017,7 +2009,7 @@ Transform:
   m_GameObject: {fileID: 1592700687}
   serializedVersion: 2
   m_LocalRotation: {x: 0.08191911, y: 0, z: 0, w: 0.99663895}
-  m_LocalPosition: {x: -0.8, y: 2.1509407, z: -6.6760187}
+  m_LocalPosition: {x: -0.8, y: 5.294941, z: -6.6760187}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3637,7 +3629,7 @@ Transform:
   m_GameObject: {fileID: 4696088714375243770}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.046, z: 0}
+  m_LocalPosition: {x: 0, y: 3.19, z: 0}
   m_LocalScale: {x: 1.3988136, y: 1.3988136, z: 1.3988136}
   m_ConstrainProportionsScale: 1
   m_Children:
