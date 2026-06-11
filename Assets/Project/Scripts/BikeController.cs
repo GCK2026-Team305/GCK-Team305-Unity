@@ -141,5 +141,11 @@ public class BikeController : MonoBehaviour
         // rb.AddTorque(new Vector3(0f, steeringInput * maxLeanAngle * maneuverability, 0f), ForceMode.Acceleration);
         // rb.AddRelativeTorque(new Vector3(0f, 0f, leaning), ForceMode.Acceleration);
         rb.AddRelativeTorque(new Vector3(0f, steeringInput * maxLeanAngle * maneuverability, 0f), ForceMode.Acceleration);
+
+        WheelCollider RWheel = axles.Find(a => a.wheel.gameObject.name == "RColl").wheel;
+        if (!RWheel.isGrounded)
+        {
+            rb.AddRelativeTorque(Vector3.left * 5f, ForceMode.Acceleration);
+        }
     }
 }
