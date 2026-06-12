@@ -5,50 +5,60 @@ using EditorAttributes;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Void = EditorAttributes.Void;
 
 public class BikeController : MonoBehaviour
 {
     [Serializable]
     struct AxleInfo
     {
-        public WheelCollider wheel;
+        [SerializeField, PropertyDropdown] public WheelCollider wheel;
         public bool motor;
     }
+    [Line(lineThickness: 1f)]
+    [Space(10)]
 
-    [Header("─ Configurations ────────────────────────────────────────────────────")]
-    [Space(3)]
-    [SerializeField] float maxLeanAngle = 20f;
-    [SerializeField] float maxSpeed = 180f;
-    [SerializeField] float maxMotorTorque = 300f;
-    [SerializeField] float maxBrakeTorque = 600f;
-    [SerializeField] float boostTargetSpeed = 100f;
+    // ====== TABS ====== //
+    [TabGroup(nameof(コンフィグ), nameof(入力設定), nameof(車軸割り当て), nameof(DEBUG))]
+    [SerializeField] private Void ___groupHolder;
+    [VerticalGroup(nameof(maxLeanAngle), nameof(maxSpeed), nameof(maxMotorTorque), nameof(maxBrakeTorque), nameof(boostTargetSpeed), nameof(leanAngleAddition), nameof(reverseTorqueMultiplier), nameof(hardBrakeMultiplier), nameof(reverseSpeedThreshold), nameof(maneuverabilitySpeedThureshold), nameof(inputDeadzone))]
+    [SerializeField, HideInInspector, Rename("コンフィグ")] private Void コンフィグ;
+    [VerticalGroup(nameof(lean), nameof(hardBrake))]
+    [SerializeField, HideInInspector, Rename("入力設定")] private Void 入力設定;
+    [VerticalGroup(nameof(axles))]
+    [SerializeField, HideInInspector, Rename("車軸割り当て")] private Void 車軸割り当て;
+    [VerticalGroup(nameof(___debugMessageHolder), nameof(rb), nameof(initBoosted), nameof(mWheel), nameof(vl))]
+    [SerializeField, HideInInspector, Rename("DEBUG")] private Void DEBUG;
+
+
+    //===== Variables =====//
+    //----- Configurations -----//
+    [HideProperty, SerializeField, Suffix("deg"), Wrap(0f, 360f), Rename("最大傾き角度")] float maxLeanAngle = 20f;
+    [HideProperty, SerializeField, Suffix("km/h"), Clamp(0f, 25565f), Rename("最高速度")] float maxSpeed = 180f;
+    [HideProperty, SerializeField, Suffix("rpm"), Rename("最大モータートルク")] float maxMotorTorque = 300f;
+    [HideProperty, SerializeField, Suffix("N·m"), Rename("最大ブレーキトルク")] float maxBrakeTorque = 600f;
+    [HideProperty, SerializeField, Suffix("km/h"), Clamp(0f, 25565f), Rename("ブースト目標速度")] float boostTargetSpeed = 100f;
     [Space(5)]
-    [SerializeField] float leanAngleAddition = 5f;
+    [HideProperty, SerializeField, Wrap(0f, 360f), Suffix("deg/Frame"), Rename("傾き角度最大増分")] float leanAngleAddition = 5f;
     [Space(5)]
-    [SerializeField] float reverseTorqueMultiplier = .7f;
-    [SerializeField] float hardBrakeMultiplier = 6000f;
+    [HideProperty, SerializeField, Clamp(0f, 100f), Rename("逆走トルク倍率")] float reverseTorqueMultiplier = .7f;
+    [HideProperty, SerializeField, Rename("ハードブレーキ倍率")] float hardBrakeMultiplier = 6000f;
     [Space(5)]
-    [SerializeField] float reverseSpeedThreshold = 1.5f;
-    [SerializeField] float maneuverabilitySpeedThureshold = 5f;
+    [HideProperty, SerializeField, Suffix("km/h"), Clamp(0f, 25565f), Rename("逆走速度しきい値")] float reverseSpeedThreshold = 1.5f;
+    [HideProperty, SerializeField, Suffix("km/h"), Clamp(0f, 25565f), Rename("操縦性速度しきい値")] float maneuverabilitySpeedThureshold = 5f;
     [Space(5)]
-    [SerializeField] float inputDeadzone = .1f;
-    [Space(5)]
-    [Header("─ Input Actions ─────────────────────────────────────────────────────")]
-    [Space(3)]
-    // [SerializeField] InputAction throttle;
-    [SerializeField] InputAction lean;
-    [SerializeField] InputAction hardBrake;
-    [Space(5)]
-    [Header("─ Axle Bindings ─────────────────────────────────────────────────────")]
-    [Space(3)]
-    [SerializeField] List<AxleInfo> axles;
-    [Space(5)]
-    [Header("─ DEBUG ─────────────────────────────────────────────────────────")]
-    [Space(3)]
-    [SerializeField, ReadOnly] Rigidbody rb;
-    [SerializeField, ReadOnly] bool initBoosted = false;
-    [SerializeField, ReadOnly] WheelCollider mWheel;
-    [SerializeField, ReadOnly] ViewLogger vl;
+    [HideProperty, SerializeField, Clamp(0f, 1f), Rename("入力デッドゾーン")] float inputDeadzone = .1f;
+    //----- InputActions -----//
+    [HideProperty, SerializeField, Rename("リーン")] InputAction lean;
+    [HideProperty, SerializeField, Rename("ハードブレーキ")] InputAction hardBrake;
+    //----- AxleBindings -----//
+    [HideProperty, SerializeField, Rename("車軸")] List<AxleInfo> axles;
+    //----- DEBUGS -----//
+    [SerializeField, HideProperty, HelpBox("デバッグ用に変数の割り当て状態と値を確認するエリアです.", MessageMode.Warning)] Void ___debugMessageHolder;
+    [HideProperty, SerializeField, ReadOnly] Rigidbody rb;
+    [HideProperty, SerializeField, ReadOnly] bool initBoosted = false;
+    [HideProperty, SerializeField, ReadOnly] WheelCollider mWheel;
+    [HideProperty, SerializeField, ReadOnly] ViewLogger vl;
 
     public float CurrentSpeedMps => rb != null ? rb.linearVelocity.magnitude : 0f;
 
@@ -128,7 +138,7 @@ public class BikeController : MonoBehaviour
 
             }
         }
-        if (speed < boostTargetSpeed)
+        if (speed < boostTargetSpeed / 3.6f)
         {
             if (!initBoosted)
             {
@@ -137,7 +147,7 @@ public class BikeController : MonoBehaviour
                     motor = maxMotorTorque * 80f;
                     brake = 0f;
                     rb.AddRelativeForce(Vector3.forward * 20f, ForceMode.Acceleration);
-                    vl.Log($"init Boost: {mWheel.motorTorque}", Time.fixedDeltaTime / 3f);
+                    vl.Log($"init Boost: {speed * 3.6f} / {boostTargetSpeed}", Time.fixedDeltaTime / 3f);
                 }
 
             }
