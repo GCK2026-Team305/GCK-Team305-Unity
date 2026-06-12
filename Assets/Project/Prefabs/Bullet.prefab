@@ -30,7 +30,7 @@ Transform:
   m_GameObject: {fileID: 1495023940236055423}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.7690476, y: 1.2475436, z: 3.3833172}
+  m_LocalPosition: {x: 0, y: 1.2475436, z: 0}
   m_LocalScale: {x: 0.49095, y: 0.49095, z: 0.49095}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -122,8 +122,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c3c5adcaac5bbc41a3e9389724ac4dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _bullet_spped: 20
-  _bullet_time: 10
+  _bulletSpped: 20
+  _bulletTime: 10
+  _useRatio: 1
+  _slowdownSpeed: 0
+  _slowdownRatio: 5
 --- !u!54 &1147967482272211831
 Rigidbody:
   m_ObjectHideFlags: 0
