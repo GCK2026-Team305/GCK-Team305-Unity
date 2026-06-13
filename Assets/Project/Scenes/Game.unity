@@ -913,10 +913,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxLeanAngle: 18
-  maxSpeed: 25565
-  maxMotorTorque: 360
+  maxSpeed: 600
+  maxMotorTorque: 300
   maxBrakeTorque: 500
-  boostTargetSpeed: 25565
+  boostTargetSpeed: 150
   leanAngleAddition: 1
   reverseTorqueMultiplier: 0.7
   hardBrakeMultiplier: 60
@@ -1937,7 +1937,7 @@ MonoBehaviour:
   available: 0
   layout: {fileID: 0}
   logfont: {fileID: 12800000, guid: e3265ab4bf004d28a9537516768c1c75, type: 3}
-  logsize: 14
+  logsize: 18
 --- !u!1 &1592700687
 GameObject:
   m_ObjectHideFlags: 0
@@ -2830,13 +2830,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1788499326}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.70710695, y: -0, z: -0, w: 0.7071066}
-  m_LocalPosition: {x: -0.07761683, y: 9.69, z: -0.00029201218}
+  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 10, z: 0}
   m_LocalScale: {x: 0.7148915, y: 0.7148915, z: 0.7148915}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2461648828500544922}
-  m_LocalEulerAnglesHint: {x: 89.98, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
 --- !u!114 &1788499328
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2916,7 +2916,7 @@ Camera:
   far clip plane: 1000
   field of view: 51.3
   orthographic: 1
-  orthographic size: 17.61
+  orthographic size: 18
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
@@ -4169,10 +4169,10 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4696088714375243770}
   serializedVersion: 4
-  m_Mass: 600
+  m_Mass: 800
   m_Drag: 0
   m_AngularDrag: 400
-  m_CenterOfMass: {x: 0, y: 0.21, z: 0}
+  m_CenterOfMass: {x: 0, y: -0.5, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
   m_IncludeLayers:
@@ -4181,12 +4181,12 @@ Rigidbody:
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_ImplicitCom: 1
+  m_ImplicitCom: 0
   m_ImplicitTensor: 1
   m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 0
-  m_Constraints: 80
+  m_Constraints: 0
   m_CollisionDetection: 0
 --- !u!65 &4696088714375243772
 BoxCollider:
@@ -4239,10 +4239,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _aura: {fileID: 682888098}
-  _aura_target: {fileID: 2461648828500544922}
   _aura_minScale: 0
   _aura_maxScale: 3
-  _aura_maxSpeed: 30
+  _aura_startSpeedKmh: 100
+  _aura_maxSpeedKmh: 300
   _aura_smooth: 8
 --- !u!23 &4698817129982554080
 MeshRenderer:
