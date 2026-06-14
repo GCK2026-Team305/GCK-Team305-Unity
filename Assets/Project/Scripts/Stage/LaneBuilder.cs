@@ -11,6 +11,7 @@ public class LaneBuilder : MonoBehaviour
     }
     [SerializeField] PlaceMethod method;
     [SerializeField] float renderPartRadius = partSize * 5;
+    [SerializeField] Transform _partsGenerateTarget;
     [SerializeField] List<GameObject> parts;
     [SerializeField, ReadOnly] Vector3 firstPartPos = Vector3.zero;
     [SerializeField, ReadOnly] Vector3 placePos = Vector3.zero;
@@ -40,9 +41,11 @@ public class LaneBuilder : MonoBehaviour
     void Update()
     {
         Vector3 plPos = GameObject.FindGameObjectWithTag("Player").transform.position;
-        transform.position = new Vector3(plPos.x, 0f, (int)(plPos.z / partSize) * partSize);
-        foreach (GameObject part in placedParts)
+        transform.position = new Vector3(0f, 0f, (int)(plPos.z / partSize) * partSize);
+        for (int i = 0; i < placedParts.Count; ++i)
         {
+            if (placedParts[i] == null) continue;
+            GameObject part = placedParts[i];
             if (Mathf.Abs(transform.position.z - part.transform.position.z) > renderPartRadius)
             {
                 placedParts.Remove(part);
@@ -76,9 +79,9 @@ public class LaneBuilder : MonoBehaviour
     }
     void PlacePart(int idx)
     {
-        GameObject part = Instantiate(parts[idx], placePos, Quaternion.identity);
+        GameObject part = Instantiate(parts[idx], placePos, Quaternion.identity, _partsGenerateTarget);
         part.tag = "StagePart";
-        GameObject rev = Instantiate(parts[idx], placePos, Quaternion.identity);
+        GameObject rev = Instantiate(parts[idx], placePos, Quaternion.identity, _partsGenerateTarget);
         rev.tag = "StagePart";
         rev.transform.localScale = new Vector3(-1f, 1f, 1f);
         placedParts.Add(part);

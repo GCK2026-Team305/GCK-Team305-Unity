@@ -92,8 +92,8 @@ public class BikeController : MonoBehaviour
             GetComponent<Rigidbody>().angularVelocity = Vector3.zero;
             initBoosted = false;
         }
-        float throttleInput = 0f;
-        vl.Log($"ブレーキ状態: {hardBrake.IsPressed()}, アクセル: {throttleInput}", Time.fixedDeltaTime / 5f);
+        float throttleInput = 1f;
+        vl.Log($"ブレーキ状態: {hardBrake.IsPressed()}, アクセル: {throttleInput}", 0f);
         if (Mathf.Abs(throttleInput) < inputDeadzone)
         {
             throttleInput = 0f;
@@ -111,7 +111,8 @@ public class BikeController : MonoBehaviour
 
         if (throttleInput > 0f)
         {
-            motor = maxMotorTorque * throttleInput;
+            motor = (maxMotorTorque * speed) * throttleInput;
+            vl.Log($"motor: {motor}", 0);
         }
         else if (throttleInput < 0f)
         {
@@ -137,6 +138,11 @@ public class BikeController : MonoBehaviour
                 rb.AddRelativeForce(new Vector3(0f, 0f, 1f) * hardBrakeMultiplier, ForceMode.Acceleration);
 
             }
+            if (rb.linearVelocity.magnitude < 3)
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+            }
         }
         if (speed < boostTargetSpeed / 3.6f)
         {
@@ -147,7 +153,7 @@ public class BikeController : MonoBehaviour
                     motor = maxMotorTorque * 80f;
                     brake = 0f;
                     rb.AddRelativeForce(Vector3.forward * 20f, ForceMode.Acceleration);
-                    vl.Log($"init Boost: {speed * 3.6f} / {boostTargetSpeed}", Time.fixedDeltaTime / 3f);
+                    vl.Log($"init Boost: {speed * 3.6f} / {boostTargetSpeed}", 0);
                 }
 
             }
@@ -157,6 +163,24 @@ public class BikeController : MonoBehaviour
         {
             initBoosted = true;
         }
+
+        float maneuverability = Mathf.Min(rb.linearVelocity.magnitude, maneuverabilitySpeedThureshold) / maneuverabilitySpeedThureshold;
+
+        float rot = transform.rotation.eulerAngles.z;
+        if (rot > 180f) rot -= 360f;
+        float target = -steeringInput * maxLeanAngle;
+        float angleDiff = target - rot;
+        float leaning = angleDiff * leanAngleAddition;
+        vl.Log($"leanInput: {steeringInput}", 0);
+        float torqueY = steeringInput * maxLeanAngle * maneuverability;
+        vl.Log($"TorqueY: {torqueY}, rot: {rot}, leaning: {leaning}, target: {target}, gap: {angleDiff}", 0);
+        // rb.AddTorque(new Vector3(0f, steeringInput * maxLeanAngle * maneuverability, 0f), ForceMode.Acceleration);
+        // rb.AddRelativeTorque(new Vector3(0f, 0f, leaning), ForceMode.Acceleration);
+        // rb.AddTorque(new Vector3(0f, steeringInput * maxLeanAngle * maneuverability, 0f), ForceMode.Acceleration);
+        // rb.AddRelativeTorque(Vector3.forward * leaning, ForceMode.VelocityChange);
+        // rb.AddRelativeForce(Vector3.right * leaning, ForceMode.Force);
+        rb.AddTorque(Vector3.up * torqueY * 10, ForceMode.Impulse);
+
 
         foreach (AxleInfo axle in axles)
         {
@@ -171,20 +195,9 @@ public class BikeController : MonoBehaviour
             {
                 axle.wheel.motorTorque = 0;
                 axle.wheel.brakeTorque = 0;
+
             }
         }
-        float maneuverability = Mathf.Min(rb.linearVelocity.magnitude, maneuverabilitySpeedThureshold) / maneuverabilitySpeedThureshold;
-
-        float rot = transform.rotation.eulerAngles.z;
-        if (rot > 180f) rot -= 360f;
-        float target = -steeringInput * maxLeanAngle;
-        float angleDiff = target - rot;
-        float leaning = angleDiff * leanAngleAddition;
-        vl.Log($"rot: {rot}, leaning: {leaning}, target: {target}, gap: {angleDiff}", Time.fixedDeltaTime / 3f);
-        // rb.AddTorque(new Vector3(0f, steeringInput * maxLeanAngle * maneuverability, 0f), ForceMode.Acceleration);
-        // rb.AddRelativeTorque(new Vector3(0f, 0f, leaning), ForceMode.Acceleration);
-        rb.AddRelativeTorque(new Vector3(0f, steeringInput * maxLeanAngle * maneuverability, 0f), ForceMode.Acceleration);
-
         WheelCollider RWheel = axles.Find(a => a.wheel.gameObject.name == "RColl").wheel;
         if (!RWheel.isGrounded)
         {
@@ -195,5 +208,6 @@ public class BikeController : MonoBehaviour
         {
             rb.AddRelativeTorque(Vector3.right * 5f, ForceMode.Acceleration);
         }
+        vl.Log($"Wheel Grounding: F={FWheel.isGrounded}, R={RWheel.isGrounded}", 0);
     }
 }
