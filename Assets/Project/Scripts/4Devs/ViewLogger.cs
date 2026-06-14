@@ -46,7 +46,7 @@ public class ViewLogger : MonoBehaviour
         vlg.childScaleWidth = false;
         vlg.childScaleHeight = false;
         vlg.childControlWidth = false;
-        vlg.childControlHeight = false;
+        vlg.childControlHeight = true;
         vlg.childForceExpandHeight = false;
         vlg.childForceExpandWidth = false;
         vlg.childAlignment = TextAnchor.UpperLeft;
@@ -54,7 +54,6 @@ public class ViewLogger : MonoBehaviour
         vlg.padding.right = 10;
         vlg.padding.top = 10;
         vlg.padding.bottom = 10;
-        vlg.spacing = -18;
         layout = loglayout.transform;
         available = true;
     }
