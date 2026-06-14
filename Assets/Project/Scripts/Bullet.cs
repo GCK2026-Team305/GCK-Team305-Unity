@@ -37,14 +37,18 @@ public class Bullet : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Player"))
         {
-            Rigidbody playerRig = collision.gameObject.GetComponent<Rigidbody>();
-            if (_useRatio)
+            BikeBoostStack boostStack = collision.gameObject.GetComponent<BikeBoostStack>();
+            if (!boostStack.IsInvincible && boostStack)
             {
-                playerRig.linearVelocity -= Vector3.forward * (playerRig.linearVelocity.z * (_slowdownRatio * .01f));
-            }
-            else
-            {
-                playerRig.linearVelocity -= Vector3.forward * (_slowdownSpeed * .28f);
+                Rigidbody playerRig = collision.gameObject.GetComponent<Rigidbody>();
+                if (_useRatio)
+                {
+                    playerRig.linearVelocity -= Vector3.forward * (playerRig.linearVelocity.z * (_slowdownRatio * .01f));
+                }
+                else
+                {
+                    playerRig.linearVelocity -= Vector3.forward * (_slowdownSpeed * .28f);
+                }
             }
             Destroy(gameObject);
         }
