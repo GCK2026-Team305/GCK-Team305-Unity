@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using EditorAttributes;
+using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -19,21 +20,29 @@ public class BikeController : MonoBehaviour
     [Space(10)]
 
     // ====== TABS ====== //
-    [TabGroup(nameof(コンフィグ), nameof(入力設定), nameof(車軸割り当て), nameof(DEBUG))]
+    [TabGroup(nameof(コンフィグ), nameof(コンポーネント割り当て), nameof(入力設定), nameof(車軸割り当て), nameof(DEBUG))]
     [SerializeField] private Void ___groupHolder;
-    [VerticalGroup(nameof(maxLeanAngle), nameof(maxSpeed), nameof(maxMotorTorque), nameof(maxBrakeTorque), nameof(boostTargetSpeed), nameof(leanAngleAddition), nameof(reverseTorqueMultiplier), nameof(hardBrakeMultiplier), nameof(reverseSpeedThreshold), nameof(maneuverabilitySpeedThureshold), nameof(inputDeadzone))]
+
+    [VerticalGroup(nameof(maxLeanAngle), nameof(_leanAnimSec), nameof(maxSpeed), nameof(maxMotorTorque), nameof(maxBrakeTorque), nameof(boostTargetSpeed), nameof(leanAngleAddition), nameof(reverseTorqueMultiplier), nameof(hardBrakeMultiplier), nameof(reverseSpeedThreshold), nameof(maneuverabilitySpeedThureshold), nameof(inputDeadzone))]
     [SerializeField, HideInInspector, Rename("コンフィグ")] private Void コンフィグ;
+
+    [VerticalGroup(nameof(_bikeTransform), nameof(_leanTimerObj))]
+    [SerializeField, HideInInspector] private Void コンポーネント割り当て;
+
     [VerticalGroup(nameof(lean), nameof(hardBrake))]
     [SerializeField, HideInInspector, Rename("入力設定")] private Void 入力設定;
+
     [VerticalGroup(nameof(axles))]
     [SerializeField, HideInInspector, Rename("車軸割り当て")] private Void 車軸割り当て;
-    [VerticalGroup(nameof(___debugMessageHolder), nameof(rb), nameof(initBoosted), nameof(mWheel), nameof(vl))]
+
+    [VerticalGroup(nameof(___debugMessageHolder), nameof(rb), nameof(initBoosted), nameof(mWheel), nameof(vl), nameof(_isSteering), nameof(_steeringTimer), nameof(_centeringFromAngle))]
     [SerializeField, HideInInspector, Rename("DEBUG")] private Void DEBUG;
 
 
     //===== Variables =====//
     //----- Configurations -----//
     [HideProperty, SerializeField, Suffix("deg"), Wrap(0f, 360f), Rename("最大傾き角度")] float maxLeanAngle = 20f;
+    [HideProperty, SerializeField, Suffix("秒"), Wrap(0f, 2f), Rename("傾きアニメーション時間")] float _leanAnimSec = .4f;
     [HideProperty, SerializeField, Suffix("km/h"), Clamp(0f, 25565f), Rename("最高速度")] float maxSpeed = 180f;
     [HideProperty, SerializeField, Suffix("rpm"), Rename("最大モータートルク")] float maxMotorTorque = 300f;
     [HideProperty, SerializeField, Suffix("N·m"), Rename("最大ブレーキトルク")] float maxBrakeTorque = 600f;
@@ -43,22 +52,29 @@ public class BikeController : MonoBehaviour
     [Space(5)]
     [HideProperty, SerializeField, Clamp(0f, 100f), Rename("逆走トルク倍率")] float reverseTorqueMultiplier = .7f;
     [HideProperty, SerializeField, Rename("ハードブレーキ倍率")] float hardBrakeMultiplier = 6000f;
+    [HideProperty, SerializeField, Clamp(0f, 1f), Rename("左右移動減速倍率")] float _steeringSlowdownMultiplier = 0.9f;
     [Space(5)]
     [HideProperty, SerializeField, Suffix("km/h"), Clamp(0f, 25565f), Rename("逆走速度しきい値")] float reverseSpeedThreshold = 1.5f;
     [HideProperty, SerializeField, Suffix("km/h"), Clamp(0f, 25565f), Rename("操縦性速度しきい値")] float maneuverabilitySpeedThureshold = 5f;
     [Space(5)]
     [HideProperty, SerializeField, Clamp(0f, 1f), Rename("入力デッドゾーン")] float inputDeadzone = .1f;
+    //----- ComponentBindings -----//
+    [HideProperty, SerializeField, Rename("バイクメッシュ Transform")] Transform _bikeTransform;
+    [HideProperty, SerializeField, Rename("アニメーションタイマー管理用 GameObject")] GameObject _leanTimerObj;
     //----- InputActions -----//
     [HideProperty, SerializeField, Rename("リーン")] InputAction lean;
     [HideProperty, SerializeField, Rename("ハードブレーキ")] InputAction hardBrake;
     //----- AxleBindings -----//
     [HideProperty, SerializeField, Rename("車軸")] List<AxleInfo> axles;
     //----- DEBUGS -----//
-    [SerializeField, HideProperty, HelpBox("デバッグ用に変数の割り当て状態と値を確認するエリアです.", MessageMode.Warning)] Void ___debugMessageHolder;
+    [SerializeField, HideProperty, HelpBox("デバッグ用に変数の割り当て状態と値を確認するエリアです.", MessageMode.Log)] Void ___debugMessageHolder;
     [HideProperty, SerializeField, ReadOnly] Rigidbody rb;
     [HideProperty, SerializeField, ReadOnly] bool initBoosted = false;
     [HideProperty, SerializeField, ReadOnly] WheelCollider mWheel;
     [HideProperty, SerializeField, ReadOnly] ViewLogger vl;
+    [HideProperty, SerializeField, ReadOnly] bool _isSteering = false;
+    [HideProperty, SerializeField, ReadOnly] Timer _steeringTimer;
+    [HideProperty, SerializeField, ReadOnly] float _centeringFromAngle;
 
     public float CurrentSpeedMps => rb != null ? rb.linearVelocity.magnitude : 0f;
 
@@ -174,12 +190,39 @@ public class BikeController : MonoBehaviour
         vl.Log($"leanInput: {steeringInput}", 0);
         float torqueY = steeringInput * maxLeanAngle * maneuverability;
         vl.Log($"TorqueY: {torqueY}, rot: {rot}, leaning: {leaning}, target: {target}, gap: {angleDiff}", 0);
-        // rb.AddTorque(new Vector3(0f, steeringInput * maxLeanAngle * maneuverability, 0f), ForceMode.Acceleration);
-        // rb.AddRelativeTorque(new Vector3(0f, 0f, leaning), ForceMode.Acceleration);
-        // rb.AddTorque(new Vector3(0f, steeringInput * maxLeanAngle * maneuverability, 0f), ForceMode.Acceleration);
-        // rb.AddRelativeTorque(Vector3.forward * leaning, ForceMode.VelocityChange);
-        // rb.AddRelativeForce(Vector3.right * leaning, ForceMode.Force);
-        rb.AddTorque(Vector3.up * torqueY * 10, ForceMode.Impulse);
+
+        rb.AddRelativeForce(Vector3.right * torqueY, ForceMode.Acceleration);
+
+        int inputDir = steeringInput > 0 ? 1 : (steeringInput < 0 ? -1 : 0);
+        bool isInputting = inputDir != 0;
+
+        if (isInputting != _isSteering)
+        {
+            _isSteering = isInputting;
+            _centeringFromAngle = _bikeTransform.localEulerAngles.z;
+            if (_centeringFromAngle > 180) _centeringFromAngle -= 360;
+
+            if (_steeringTimer != null)
+                Destroy(_steeringTimer);
+
+            float duration = Mathf.Abs(_centeringFromAngle) / maxLeanAngle * _leanAnimSec;
+            if (isInputting) duration += _leanAnimSec;
+
+            _steeringTimer = _leanTimerObj.AddComponent<Timer>().Initialize(duration);
+            _steeringTimer.StartTimer();
+        }
+
+        if (!isInputting)
+        {
+            Vector3 vel = rb.linearVelocity;
+            vel.x *= _steeringSlowdownMultiplier;
+            rb.linearVelocity = vel;
+        }
+
+        float prg = (_steeringTimer == null) ? 1f : _steeringTimer.Progress;
+        float targetAngle = -steeringInput * maxLeanAngle;
+        _bikeTransform.localEulerAngles = Vector3.forward * Mathf.Lerp(_centeringFromAngle, targetAngle, prg);
+
 
 
         foreach (AxleInfo axle in axles)
@@ -195,7 +238,6 @@ public class BikeController : MonoBehaviour
             {
                 axle.wheel.motorTorque = 0;
                 axle.wheel.brakeTorque = 0;
-
             }
         }
         WheelCollider RWheel = axles.Find(a => a.wheel.gameObject.name == "RColl").wheel;
@@ -209,5 +251,6 @@ public class BikeController : MonoBehaviour
             rb.AddRelativeTorque(Vector3.right * 5f, ForceMode.Acceleration);
         }
         vl.Log($"Wheel Grounding: F={FWheel.isGrounded}, R={RWheel.isGrounded}", 0);
+        vl.Log($"steerAngle: {FWheel.steerAngle}, lV.x: {rb.linearVelocity.x}", 0);
     }
 }
