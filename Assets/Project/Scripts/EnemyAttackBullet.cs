@@ -3,10 +3,12 @@ using UnityEngine;
 public class EnemyAttackBullet : MonoBehaviour
 {
     [SerializeField]
-    int _interval = 100;
+    int _interval = 200;
     [SerializeField]
     GameObject _bullet;
     [SerializeField] Vector3 offset = Vector3.zero;
+
+    int ramdom = 600;
 
     int time = 0;
 
@@ -21,8 +23,11 @@ public class EnemyAttackBullet : MonoBehaviour
     {
         if (time > _interval)
         {
-            Instantiate(_bullet, transform.position + offset, Quaternion.identity);
-            time = 0;
+            if(ramdom - 1 == Random.Range(1, ramdom))
+            {
+                Instantiate(_bullet, transform.position + offset, Quaternion.identity);
+                time = 0;
+            }
         }
 
         time++;
