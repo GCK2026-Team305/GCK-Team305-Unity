@@ -79,6 +79,7 @@ GameObject:
   - component: {fileID: 4176354669317091951}
   - component: {fileID: 7269366848107168892}
   - component: {fileID: 3413648467986343878}
+  - component: {fileID: 7269366848107168893}
   m_Layer: 9
   m_Name: Enemy
   m_TagString: Enemy
@@ -132,12 +133,28 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 263196164865634106}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f1f141c5f703914288c67ffbfcce380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   smashThreshold: 3.5
+--- !u!114 &7269366848107168893
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 263196164865634106}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e70e54a6d8254bb78735b4fe93596d66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gameOverSceneName: GameOver
+  knockbackPower: 0.7
+  upwardImpulse: 4
+  repeatContactDelay: 0.1
 --- !u!54 &2299916888867380501
 Rigidbody:
   m_ObjectHideFlags: 0

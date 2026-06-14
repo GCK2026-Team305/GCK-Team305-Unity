@@ -1,0 +1,61 @@
+using UnityEngine;
+using UnityEngine.Serialization;
+
+[DisallowMultipleComponent]
+public class PlayerZeroSpeedGameOver : MonoBehaviour
+{
+    [SerializeField] PlayerShockwaveState shockwaveState;
+    [SerializeField] string gameOverSceneName = "GameOver";
+    [SerializeField, Min(0f)] float armedSpeedKmh = 1f;
+    [FormerlySerializedAs("zeroSpeedKmh")]
+    [SerializeField, Min(0f)] float gameOverSpeedKmh = 10f;
+    [SerializeField, Min(0f)] float zeroSpeedDuration = 0.25f;
+
+    bool isArmed;
+    float zeroSpeedTimer;
+
+    void Awake()
+    {
+        if (shockwaveState == null)
+        {
+            shockwaveState = GetComponent<PlayerShockwaveState>();
+        }
+    }
+
+    void Update()
+    {
+        if (shockwaveState == null)
+        {
+            return;
+        }
+
+        float speedKmh = shockwaveState.CurrentSpeedKmh;
+        if (!isArmed)
+        {
+            // ミカより：発進中の低速はGameOverにしない
+            isArmed = speedKmh > Mathf.Max(armedSpeedKmh, gameOverSpeedKmh);
+            return;
+        }
+
+        if (speedKmh <= gameOverSpeedKmh)
+        {
+            // ミカより：ここ以下を実質停止として扱う
+            zeroSpeedTimer += Time.deltaTime;
+            if (zeroSpeedTimer >= zeroSpeedDuration)
+            {
+                GameOverSceneLoader.TryLoad(gameOverSceneName);
+            }
+
+            return;
+        }
+
+        zeroSpeedTimer = 0f;
+    }
+
+    void OnValidate()
+    {
+        armedSpeedKmh = Mathf.Max(0f, armedSpeedKmh);
+        gameOverSpeedKmh = Mathf.Max(0f, gameOverSpeedKmh);
+        zeroSpeedDuration = Mathf.Max(0f, zeroSpeedDuration);
+    }
+}

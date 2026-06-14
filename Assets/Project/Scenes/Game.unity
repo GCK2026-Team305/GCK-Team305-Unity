@@ -4154,6 +4154,9 @@ GameObject:
   - component: {fileID: 4696088714375243771}
   - component: {fileID: 4696088714375243773}
   - component: {fileID: 4696088714375243774}
+  - component: {fileID: 4696088714375243775}
+  - component: {fileID: 4696088714375243776}
+  - component: {fileID: 4696088714375243777}
   m_Layer: 6
   m_Name: SuperMotors_8_
   m_TagString: Player
@@ -4233,7 +4236,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4696088714375243770}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9625c85b5e394a549aeeb65a5542c074, type: 3}
   m_Name: 
@@ -4244,6 +4247,55 @@ MonoBehaviour:
   _aura_startSpeedKmh: 100
   _aura_maxSpeedKmh: 300
   _aura_smooth: 8
+--- !u!114 &4696088714375243775
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4696088714375243770}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58e36b362ee34a538ad5487be68c1d1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  requiredSpeedKmh: 50
+  maxShockwaveSpeedKmh: 300
+--- !u!114 &4696088714375243776
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4696088714375243770}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bee21152916c4cddba4a14b67d461522, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  shockwaveState: {fileID: 4696088714375243775}
+  aura: {fileID: 682888098}
+  auraCollider: {fileID: 0}
+  minScale: 0
+  maxScale: 3
+  smooth: 8
+--- !u!114 &4696088714375243777
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4696088714375243770}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf5548be328143a59f9ef8543692b97b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  shockwaveState: {fileID: 4696088714375243775}
+  gameOverSceneName: GameOver
+  armedSpeedKmh: 1
+  gameOverSpeedKmh: 10
+  zeroSpeedDuration: 0.25
 --- !u!23 &4698817129982554080
 MeshRenderer:
   m_ObjectHideFlags: 0
