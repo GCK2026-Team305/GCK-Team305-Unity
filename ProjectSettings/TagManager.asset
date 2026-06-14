@@ -9,6 +9,7 @@ TagManager:
   - PlayerAura
   - OutArea
   - StagePart
+  - Guardrail
   layers:
   - Default
   - TransparentFX
