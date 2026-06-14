@@ -24,7 +24,7 @@ public class ImpactTurns : MonoBehaviour
 
     private void OnCollisionStay(Collision collision)
     {
-        if (collision.gameObject.CompareTag("Guardrail"))
+        if (collision.gameObject.CompareTag("OutArea"))
         {
             isTouchingGuardrail = true;
         }
@@ -32,7 +32,7 @@ public class ImpactTurns : MonoBehaviour
 
     private void OnCollisionExit(Collision collision)
     {
-        if (collision.gameObject.CompareTag("Guardrail"))
+        if (collision.gameObject.CompareTag("OutArea"))
         {
             isTouchingGuardrail = false;
         }
@@ -40,7 +40,7 @@ public class ImpactTurns : MonoBehaviour
 
     private void OnTriggerStay(Collider other)
     {
-        if (other.CompareTag("Guardrail"))
+        if (other.CompareTag("OutArea"))
         {
             isTouchingGuardrail = true;
         }
@@ -48,7 +48,7 @@ public class ImpactTurns : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Guardrail"))
+        if (other.CompareTag("OutArea"))
         {
             isTouchingGuardrail = false;
         }
