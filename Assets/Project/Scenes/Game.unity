@@ -4551,7 +4551,7 @@ MonoBehaviour:
   shockwaveState: {fileID: 4696088714375243775}
   gameOverSceneName: GameOver
   armedSpeedKmh: 1
-  gameOverSpeedKmh: 0
+  gameOverSpeedKmh: 10
   zeroSpeedDuration: 0.25
 --- !u!23 &4698817129982554080
 MeshRenderer:
