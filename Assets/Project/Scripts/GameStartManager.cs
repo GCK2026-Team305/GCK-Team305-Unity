@@ -2,32 +2,32 @@ using UnityEngine;
 
 public class GameStartManager : MonoBehaviour
 {
-    // ‚Ç‚±‚©‚ç‚Å‚àŒ»İ‚Ìó‘Ô‚ğŠm”F‚Å‚«‚éstatic•Ï”
+    // ã©ã“ã‹ã‚‰ã§ã‚‚ç¾åœ¨ã®çŠ¶æ…‹ã‚’ç¢ºèªã§ãã‚‹staticå¤‰æ•°
     public static bool IsGameStarted { get; private set; } = false;
-    
-    [Header("UIİ’è")]
-    [Tooltip("uEnter‚ÅƒXƒ^[ƒgv‚Æ‘‚©‚ê‚½UIƒIƒuƒWƒFƒNƒg‚ğƒAƒ^ƒbƒ`‚µ‚Ü‚·")]
+
+    [Header("UIè¨­å®š")]
+    [Tooltip("ã€ŒEnterã§ã‚¹ã‚¿ãƒ¼ãƒˆã€ã¨æ›¸ã‹ã‚ŒãŸUIã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ã‚¢ã‚¿ãƒƒãƒã—ã¾ã™")]
     public GameObject startUI;
 
-    [Header("ƒvƒŒƒCƒ„[İ’è")]
-    [Tooltip("ƒvƒŒƒCƒ„[‚Ì BikeController ƒRƒ“ƒ|[ƒlƒ“ƒg‚ğƒAƒ^ƒbƒ`‚µ‚Ü‚·")]
+    [Header("ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼è¨­å®š")]
+    [Tooltip("ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã® BikeController ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‚’ã‚¢ã‚¿ãƒƒãƒã—ã¾ã™")]
     public BikeController bikeController;
 
-    [Header("ƒXƒ^[ƒg‚Ì‘¬“xİ’è")]
-    [Tooltip("Enter‚ğ‰Ÿ‚µ‚½uŠÔ‚É—^‚¦‚é‘Oi‘¬“x‚Ì‹­‚³‚Å‚·i”š‚ª‘å‚«‚¢‚Ù‚Ç‘¬‚­‚È‚è‚Ü‚·j")]
+    [Header("ã‚¹ã‚¿ãƒ¼ãƒˆæ™‚ã®é€Ÿåº¦è¨­å®š")]
+    [Tooltip("Enterã‚’æŠ¼ã—ãŸç¬é–“ã«ä¸ãˆã‚‹å‰é€²é€Ÿåº¦ã®å¼·ã•ã§ã™ï¼ˆæ•°å­—ãŒå¤§ãã„ã»ã©é€Ÿããªã‚Šã¾ã™ï¼‰")]
 
     public float startSpeed = 20f;
     private Rigidbody playerRb;
 
     void Start()
     {
-        // ƒV[ƒ“‚ª“Ç‚İ‚Ü‚ê‚½‚ç•K‚¸false‚É–ß‚·
+        // ã‚·ãƒ¼ãƒ³ãŒèª­ã¿è¾¼ã¾ã‚ŒãŸã‚‰å¿…ãšfalseã«æˆ»ã™
         IsGameStarted = false;
 
-        // ƒQ[ƒ€ŠJn‘O‚ÍUI‚ğ•\¦‚·‚é
+        // ã‚²ãƒ¼ãƒ é–‹å§‹å‰ã¯UIã‚’è¡¨ç¤ºã™ã‚‹
         if (startUI != null) startUI.SetActive(true);
 
-        // ƒoƒCƒN‚©‚çRigidbodyƒRƒ“ƒ|[ƒlƒ“ƒg‚ğæ“¾‚µAÅ‰‚ÍƒoƒCƒN‚Ì“®‚«‚ğ~‚ß‚Ä‚¨‚­
+        // ãƒã‚¤ã‚¯ã‹ã‚‰Rigidbodyã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‚’å–å¾—ã—ã€æœ€åˆã¯ãƒã‚¤ã‚¯ã®å‹•ãã‚’æ­¢ã‚ã¦ãŠã
         if (bikeController != null)
         {
             playerRb = bikeController.GetComponent<Rigidbody>();
@@ -37,10 +37,10 @@ public class GameStartManager : MonoBehaviour
 
     void Update()
     {
-        // ‚·‚Å‚ÉƒXƒ^[ƒgÏ‚İ‚È‚çA‚±‚ÌUpdateˆ—‚Í–³‹‚·‚é
+        // ã™ã§ã«ã‚¹ã‚¿ãƒ¼ãƒˆæ¸ˆã¿ãªã‚‰ã€ã“ã®Updateå‡¦ç†ã¯ç„¡è¦–ã™ã‚‹
         if (IsGameStarted) return;
 
-        // EnterƒL[iReturnj‚ª‰Ÿ‚³‚ê‚½‚çƒXƒ^[ƒgˆ—‚ğÀs
+        // Enterã‚­ãƒ¼ï¼ˆReturnï¼‰ãŒæŠ¼ã•ã‚ŒãŸã‚‰ã‚¹ã‚¿ãƒ¼ãƒˆå‡¦ç†ã‚’å®Ÿè¡Œ
         if (Input.GetKeyDown(KeyCode.Return))
         {
             ExecuteStartSequence();
@@ -51,17 +51,10 @@ public class GameStartManager : MonoBehaviour
     {
         IsGameStarted = true;
 
-        // 1. ƒXƒ^[ƒg‰æ–Ê‚ÌUI‚ğ”ñ•\¦‚É‚·‚é
+        // 1. ã‚¹ã‚¿ãƒ¼ãƒˆç”»é¢ã®UIã‚’éè¡¨ç¤ºã«ã™ã‚‹
         if (startUI != null) startUI.SetActive(false);
 
-        // 2. ƒoƒCƒN‚Ì–{—ˆ‚ÌˆÚ“®ƒvƒƒOƒ‰ƒ€i©“®‘Oi‚È‚Çj‚ğƒIƒ“‚É‚·‚é
+        // 2. ãƒã‚¤ã‚¯ã®æœ¬æ¥ã®ç§»å‹•ãƒ—ãƒ­ã‚°ãƒ©ãƒ ï¼ˆè‡ªå‹•å‰é€²ãªã©ï¼‰ã‚’ã‚ªãƒ³ã«ã™ã‚‹
         if (bikeController != null) bikeController.enabled = true;
-
-        // 3. y•ÏX“_zƒGƒlƒ‹ƒM[‚ğŒ¸‚ç‚³‚¸‚ÉA’¼ÚƒvƒŒƒCƒ„[‚É‘Oi‚Ì‰‘¬‚ğ—^‚¦‚é
-        if (playerRb != null && bikeController != null)
-        {
-            // ƒoƒCƒN‚Ì³–Ê•ûŒüiforwardj‚ÉŒü‚©‚Á‚ÄAˆêu‚Å‘¬“x‚ğ•Ï‰»iVelocityChangej‚³‚¹‚é
-            playerRb.AddForce(bikeController.transform.forward * startSpeed, ForceMode.VelocityChange);
-        }
     }
 }

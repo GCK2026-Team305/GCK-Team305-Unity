@@ -4,38 +4,38 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class BikeBoostStack : MonoBehaviour
 {
-    public KeyCode BoostKey = KeyCode.LeftShift; // ƒL[“ü—ÍŠ„‚è“–‚Ä
+    public KeyCode BoostKey = KeyCode.LeftShift; // ã‚­ãƒ¼å…¥åŠ›å‰²ã‚Šå½“ã¦
 
-    public int MaxBoostStack = 3;     // Å‘åƒXƒ^ƒbƒN”
-    public int CurrentBoostStack = 3; // Š‚µ‚Ä‚¢‚éƒXƒ^ƒbƒN”
+    public int MaxBoostStack = 3;     // æœ€å¤§ã‚¹ã‚¿ãƒƒã‚¯æ•°
+    public int CurrentBoostStack = 3; // æ‰€æŒã—ã¦ã„ã‚‹ã‚¹ã‚¿ãƒƒã‚¯æ•°
 
-    public float BoostPower = 20f;        // ƒu[ƒXƒg‚Ìƒpƒ[
-    public float StackRecoveryTime = 3f; // ƒXƒ^ƒbƒN‰ñ•œŠÔŠu
-    public float BoostTime = 0.7f;       // ‰Á‘¬‘±
-    public float InvincibleTime = 0.7f;  // –³“GŠÔ
+    public float BoostPower = 20f;        // ãƒ–ãƒ¼ã‚¹ãƒˆã®ãƒ‘ãƒ¯ãƒ¼
+    public float StackRecoveryTime = 3f; // ã‚¹ã‚¿ãƒƒã‚¯å›å¾©é–“éš”
+    public float BoostTime = 0.7f;       // åŠ é€ŸæŒç¶š
+    public float InvincibleTime = 0.7f;  // ç„¡æ•µæ™‚é–“
 
-    public bool IsInvincible { get; private set; }// –³“Gó‘Ô‚ğŠO•”‚©‚çŠm”F‚Å‚«‚é
+    public bool IsInvincible { get; private set; }// ç„¡æ•µçŠ¶æ…‹ã‚’å¤–éƒ¨ã‹ã‚‰ç¢ºèªã§ãã‚‹
 
-    public event Action<int> OnBoostStackChanged; // UI‚É•ÏX‚ğ’m‚ç‚¹‚éƒCƒxƒ“ƒg
-    public event Action<bool> OnInvincibleChanged;// –³“Gó‘Ô‚©‚Ç‚¤‚©Šm”F‚·‚éƒCƒxƒ“ƒg
+    public event Action<int> OnBoostStackChanged; // UIã«å¤‰æ›´ã‚’çŸ¥ã‚‰ã›ã‚‹ã‚¤ãƒ™ãƒ³ãƒˆ
+    public event Action<bool> OnInvincibleChanged;// ç„¡æ•µçŠ¶æ…‹ã‹ã©ã†ã‹ç¢ºèªã™ã‚‹ã‚¤ãƒ™ãƒ³ãƒˆ
 
     Rigidbody rb;
-    float recoveryTimer; // Œo‰ßŠÔ
+    float recoveryTimer; // çµŒéæ™‚é–“
     float boostTimer;
     float invincibleTimer;
 
-    bool isBoosting; // ƒu[ƒXƒg’†‚©‚Ç‚¤‚©
+    bool isBoosting; // ãƒ–ãƒ¼ã‚¹ãƒˆä¸­ã‹ã©ã†ã‹
 
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        // Å‘åƒXƒ^ƒbƒN”‚ğ§ŒÀ
+        // æœ€å¤§ã‚¹ã‚¿ãƒƒã‚¯æ•°ã‚’åˆ¶é™
         CurrentBoostStack = Mathf.Clamp(CurrentBoostStack, 0, MaxBoostStack);
     }
 
     void Start()
     {
-        // ƒQ[ƒ€ŠJn‚ÉUI‚Ö‰ŠúƒXƒ^ƒbƒN”‚ğ’Ê’m‚·‚é
+        // ã‚²ãƒ¼ãƒ é–‹å§‹æ™‚ã«UIã¸åˆæœŸã‚¹ã‚¿ãƒƒã‚¯æ•°ã‚’é€šçŸ¥ã™ã‚‹
         OnBoostStackChanged?.Invoke(CurrentBoostStack);
         OnInvincibleChanged?.Invoke(IsInvincible);
     }
@@ -46,7 +46,7 @@ public class BikeBoostStack : MonoBehaviour
         UpdateBoostTimer();
         UpdateInvincibleTimer();
 
-        if (Input.GetKeyDown(BoostKey))
+        if (Input.GetKeyDown(BoostKey) && GameStartManager.IsGameStarted)
         {
             TryBoost();
         }
@@ -54,24 +54,24 @@ public class BikeBoostStack : MonoBehaviour
 
     void FixedUpdate()
     {
-        // ƒu[ƒXƒg’†‚È‚ç‰Á‘¬
+        // ãƒ–ãƒ¼ã‚¹ãƒˆä¸­ãªã‚‰åŠ é€Ÿ
         if (isBoosting)
         {
             rb.AddForce(transform.forward * BoostPower, ForceMode.Acceleration);
         }
     }
 
-    // ƒu[ƒXƒgŠJnŠÖ”
+    // ãƒ–ãƒ¼ã‚¹ãƒˆé–‹å§‹é–¢æ•°
     void TryBoost()
     {
-        // ƒXƒ^ƒbƒN”‚ª0‚È‚çˆ—‚µ‚È‚¢
+        // ã‚¹ã‚¿ãƒƒã‚¯æ•°ãŒ0ãªã‚‰å‡¦ç†ã—ãªã„
         if (CurrentBoostStack <= 0)
         {
             return;
         }
 
         CurrentBoostStack--;
-        // ƒXƒ^ƒbƒN‚ªŒ¸‚Á‚½‚±‚Æ‚ğUI‚É’Ê’m
+        // ã‚¹ã‚¿ãƒƒã‚¯ãŒæ¸›ã£ãŸã“ã¨ã‚’UIã«é€šçŸ¥
         OnBoostStackChanged?.Invoke(CurrentBoostStack);
 
         isBoosting = true;
@@ -81,17 +81,17 @@ public class BikeBoostStack : MonoBehaviour
         invincibleTimer = InvincibleTime;
     }
 
-    // ƒu[ƒXƒgó‘Ô‚ÌXVŠÖ”
+    // ãƒ–ãƒ¼ã‚¹ãƒˆçŠ¶æ…‹ã®æ›´æ–°é–¢æ•°
     void UpdateBoostTimer()
     {
-        // ƒu[ƒXƒg’†‚Ì‚İƒ^ƒCƒ}[‚ğXV
+        // ãƒ–ãƒ¼ã‚¹ãƒˆä¸­ã®ã¿ã‚¿ã‚¤ãƒãƒ¼ã‚’æ›´æ–°
         if (!isBoosting)
         {
             return;
         }
 
         boostTimer -= Time.deltaTime;
-        // ƒ^ƒCƒ}[‚ªØ‚ê‚½‚çƒu[ƒXƒg‚ğI—¹
+        // ã‚¿ã‚¤ãƒãƒ¼ãŒåˆ‡ã‚ŒãŸã‚‰ãƒ–ãƒ¼ã‚¹ãƒˆã‚’çµ‚äº†
         if (boostTimer <= 0f)
         {
             isBoosting = false;
@@ -99,17 +99,17 @@ public class BikeBoostStack : MonoBehaviour
         }
     }
 
-    // –³“Gó‘Ô‚ÌXVŠÖ”
+    // ç„¡æ•µçŠ¶æ…‹ã®æ›´æ–°é–¢æ•°
     void UpdateInvincibleTimer()
     {
-        // ƒu[ƒXƒg’†‚Ì‚İƒ^ƒCƒ}[‚ğXV
+        // ãƒ–ãƒ¼ã‚¹ãƒˆä¸­ã®ã¿ã‚¿ã‚¤ãƒãƒ¼ã‚’æ›´æ–°
         if (!IsInvincible)
         {
             return;
         }
 
         invincibleTimer -= Time.deltaTime;
-        // ƒ^ƒCƒ}[‚ªØ‚ê‚½‚ç–³“Gó‘Ô‚ğI—¹
+        // ã‚¿ã‚¤ãƒãƒ¼ãŒåˆ‡ã‚ŒãŸã‚‰ç„¡æ•µçŠ¶æ…‹ã‚’çµ‚äº†
         if (invincibleTimer <= 0f)
         {
             invincibleTimer = 0f;
@@ -117,7 +117,7 @@ public class BikeBoostStack : MonoBehaviour
         }
     }
 
-    // –³“Gó‘Ô‚ÌƒZƒbƒ^[
+    // ç„¡æ•µçŠ¶æ…‹ã®ã‚»ãƒƒã‚¿ãƒ¼
     void SetInvincible(bool value)
     {
         if (IsInvincible == value)
@@ -129,10 +129,10 @@ public class BikeBoostStack : MonoBehaviour
         OnInvincibleChanged?.Invoke(IsInvincible);
     }
 
-    // ƒXƒ^ƒbƒN‰ñ•œŠÖ”
+    // ã‚¹ã‚¿ãƒƒã‚¯å›å¾©é–¢æ•°
     void RecoverStack()
     {
-        // ƒXƒ^ƒbƒN”‚ªÅ‘å‚È‚çXV‚µ‚È‚¢
+        // ã‚¹ã‚¿ãƒƒã‚¯æ•°ãŒæœ€å¤§ãªã‚‰æ›´æ–°ã—ãªã„
         if (CurrentBoostStack >= MaxBoostStack)
         {
             recoveryTimer = 0f;
@@ -141,13 +141,13 @@ public class BikeBoostStack : MonoBehaviour
 
         recoveryTimer += Time.deltaTime;
 
-        // ˆê’èŠÔŒo‰ß‚µ‚½‚çƒXƒ^ƒbƒN‚ğ‰ñ•œ
+        // ä¸€å®šæ™‚é–“çµŒéã—ãŸã‚‰ã‚¹ã‚¿ãƒƒã‚¯ã‚’å›å¾©
         if (recoveryTimer >= StackRecoveryTime)
         {
             CurrentBoostStack++;
             recoveryTimer = 0f;
 
-            OnBoostStackChanged?.Invoke(CurrentBoostStack); // ƒXƒ^ƒbƒN‚ª‰ñ•œ‚µ‚½‚±‚Æ‚ğUI‚É’Ê’m
+            OnBoostStackChanged?.Invoke(CurrentBoostStack); // ã‚¹ã‚¿ãƒƒã‚¯ãŒå›å¾©ã—ãŸã“ã¨ã‚’UIã«é€šçŸ¥
         }
     }
 }
