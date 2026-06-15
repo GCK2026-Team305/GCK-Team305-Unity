@@ -12,6 +12,7 @@ public class Bullet : MonoBehaviour
     [SerializeField, Rename("割合で減速させる")] bool _useRatio;
     [SerializeField, Clamp(0f, 25565f), HideField(nameof(_useRatio)), Suffix("km/h"), Rename("減速度")] float _slowdownSpeed;
     [SerializeField, Clamp(0f, 100f), ShowField(nameof(_useRatio)), Suffix("%"), Rename("減速割合")] float _slowdownRatio;
+    [SerializeField, Clamp(0f, 50f), Suffix("km/h"), Rename("絶対ダメージ")] float _absoluteDamage;
 
     Rigidbody rb;
 
@@ -44,6 +45,7 @@ public class Bullet : MonoBehaviour
                 if (_useRatio)
                 {
                     playerRig.linearVelocity -= Vector3.forward * (playerRig.linearVelocity.z * (_slowdownRatio * .01f));
+                    playerRig.linearVelocity -= Vector3.forward * (_absoluteDamage * .28f);
                 }
                 else
                 {

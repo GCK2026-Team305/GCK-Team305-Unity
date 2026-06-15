@@ -127,7 +127,7 @@ public class BikeController : MonoBehaviour
 
         if (throttleInput > 0f)
         {
-            motor = (maxMotorTorque * speed) * throttleInput;
+            motor = (maxMotorTorque * (maxSpeed - speed)) * throttleInput;
             vl.Log($"motor: {motor}", 0);
         }
         else if (throttleInput < 0f)

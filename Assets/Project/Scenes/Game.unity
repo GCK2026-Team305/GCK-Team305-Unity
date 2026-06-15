@@ -944,10 +944,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxLeanAngle: 18
   _leanAnimSec: 0.2
-  maxSpeed: 600
-  maxMotorTorque: 300
+  maxSpeed: 645
+  maxMotorTorque: 1
   maxBrakeTorque: 500
-  boostTargetSpeed: 150
+  boostTargetSpeed: 80
   leanAngleAddition: 1
   reverseTorqueMultiplier: 0.7
   hardBrakeMultiplier: 60
@@ -4304,6 +4304,8 @@ MonoBehaviour:
   CurrentBoostStack: 3
   BoostPower: 8
   StackRecoveryTime: 3
+  BoostTime: 0.7
+  InvincibleTime: 0.7
 --- !u!114 &4696088714375243774
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4369,7 +4371,7 @@ MonoBehaviour:
   shockwaveState: {fileID: 4696088714375243775}
   gameOverSceneName: GameOver
   armedSpeedKmh: 1
-  gameOverSpeedKmh: 10
+  gameOverSpeedKmh: 0
   zeroSpeedDuration: 0.25
 --- !u!23 &4698817129982554080
 MeshRenderer:

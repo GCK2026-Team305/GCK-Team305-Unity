@@ -56,7 +56,8 @@ public class SmashEnemy : MonoBehaviour
             else
             {
                 rb.AddForce(new Vector3(dir.x * power * speed, 4f, dir.z * power * speed), ForceMode.Impulse);
-
+                LifeTimer lt = gameObject.AddComponent<LifeTimer>();
+                lt.Initialize(10);
             }
         }
     }
