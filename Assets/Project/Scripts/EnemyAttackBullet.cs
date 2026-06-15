@@ -19,6 +19,9 @@ public class EnemyAttackBullet : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        // ゲームがスタートしていなければ、時間を進めない(撃たない)
+        if (!GameStartManager.IsGameStarted) return;
+
         if (time > _interval)
         {
             Instantiate(_bullet, transform.position + offset, Quaternion.identity);
