@@ -696,7 +696,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 141167419}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 18762b051f01670468a43a12b7376b8b, type: 3}
   m_Name: 
@@ -3019,60 +3019,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7833001018272920195, guid: 63963ad09bf31f94cb5fb2f01638dc56, type: 3}
   m_PrefabInstance: {fileID: 570701747}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &604014226
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 604014228}
-  - component: {fileID: 604014227}
-  m_Layer: 0
-  m_Name: StageBuilder.1
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &604014227
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 604014226}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 18762b051f01670468a43a12b7376b8b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  method: 0
-  renderPartRadius: 1200
-  _partsGenerateTarget: {fileID: 708903440}
-  parts:
-  - {fileID: 6040227924553012337, guid: 1b2199860aa058d4797b9dc9d77c183f, type: 3}
-  - {fileID: 6040227924553012337, guid: 1111212ff84e6244baead70ef9646816, type: 3}
-  - {fileID: 6040227924553012337, guid: 17a2106a7a5a9754eb871bed759f73b0, type: 3}
-  firstPartPos: {x: 0, y: 0, z: 0}
-  placePos: {x: 0, y: 0, z: 0}
-  placedParts: []
---- !u!4 &604014228
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 604014226}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &613301389
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11856,4 +11802,3 @@ SceneRoots:
   - {fileID: 667552462}
   - {fileID: 1821487851}
   - {fileID: 141167421}
-  - {fileID: 604014228}

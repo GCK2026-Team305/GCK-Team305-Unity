@@ -41,7 +41,7 @@ public class GameStartManager : MonoBehaviour
         if (IsGameStarted) return;
 
         // Enterキー（Return）が押されたらスタート処理を実行
-        if (Input.GetKeyDown(KeyCode.Return))
+        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
         {
             ExecuteStartSequence();
         }

@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/Project/Scenes/Stage_Proto.unity
     guid: 1fd48dc0b4e534545acf5fd983f73d9a
   - enabled: 1
+    path: Assets/Project/Scenes/Stage_Proto_Savanna.unity
+    guid: c9c47a5175ca187478935c95a14f6d70
+  - enabled: 1
     path: Assets/Project/Scenes/GameOver.unity
     guid: dfea1190bea5425eaf1c443c94dbe5aa
   m_configObjects:

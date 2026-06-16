@@ -77,7 +77,6 @@ GameObject:
   - component: {fileID: 2299916888867380501}
   - component: {fileID: 3985055353468762954}
   - component: {fileID: 4176354669317091951}
-  - component: {fileID: 7269366848107168892}
   - component: {fileID: 3413648467986343878}
   - component: {fileID: 7269366848107168893}
   m_Layer: 9
@@ -139,22 +138,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   smashThreshold: 3.5
---- !u!114 &7269366848107168893
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 263196164865634106}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e70e54a6d8254bb78735b4fe93596d66, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  gameOverSceneName: GameOver
-  knockbackPower: 0.7
-  upwardImpulse: 4
-  repeatContactDelay: 0.1
 --- !u!54 &2299916888867380501
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -228,20 +211,6 @@ CapsuleCollider:
   m_Height: 1.7737818
   m_Direction: 1
   m_Center: {x: 0.0035142899, y: 0.8824084, z: 0}
---- !u!114 &7269366848107168892
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 263196164865634106}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 705e496f6a20d0c4b80f422c53fa5930, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _interval: 1000
-  _meteo: {fileID: 2532168575629782891, guid: 1b3b3173dbde32947a1399d37afdd9fc, type: 3}
 --- !u!114 &3413648467986343878
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -257,6 +226,22 @@ MonoBehaviour:
   _interval: 200
   _bullet: {fileID: 1495023940236055423, guid: 9dbd4458e72e5254fbf97e92c298c11d, type: 3}
   offset: {x: 0, y: 0.51, z: 0}
+--- !u!114 &7269366848107168893
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 263196164865634106}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e70e54a6d8254bb78735b4fe93596d66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gameOverSceneName: GameOver
+  knockbackPower: 0.7
+  upwardImpulse: 4
+  repeatContactDelay: 0.1
 --- !u!1 &272798967419073488
 GameObject:
   m_ObjectHideFlags: 0

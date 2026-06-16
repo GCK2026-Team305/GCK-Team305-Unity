@@ -2117,6 +2117,7 @@ GameObject:
   - component: {fileID: 1542281337}
   - component: {fileID: 1542281336}
   - component: {fileID: 1542281338}
+  - component: {fileID: 1542281339}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -2136,6 +2137,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d1a1c7096cea7e459a059fa30a921a3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _stageScene: Stage_Proto_Savanna
 --- !u!4 &1542281337
 Transform:
   m_ObjectHideFlags: 0
@@ -2167,6 +2169,20 @@ MonoBehaviour:
   layout: {fileID: 0}
   logfont: {fileID: 12800000, guid: e3265ab4bf004d28a9537516768c1c75, type: 3}
   logsize: 18
+--- !u!114 &1542281339
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1542281335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 705e496f6a20d0c4b80f422c53fa5930, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _interval: 1000
+  _meteo: {fileID: 2532168575629782891, guid: 1b3b3173dbde32947a1399d37afdd9fc, type: 3}
 --- !u!1 &1592700687
 GameObject:
   m_ObjectHideFlags: 0
