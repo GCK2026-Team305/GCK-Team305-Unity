@@ -1,8 +1,9 @@
+using EditorAttributes;
 using UnityEngine;
 
 public class EnemyShockwaveBreakthrough : MonoBehaviour
 {
-    [SerializeField] string gameOverSceneName = "GameOver";
+    [SerializeField, SceneDropdown] string gameOverSceneName = "GameOver";
     [SerializeField, Min(0f)] float knockbackPower = 0.7f;
     [SerializeField] float upwardImpulse = 4f;
     [SerializeField, Min(0f)] float repeatContactDelay = 0.1f;

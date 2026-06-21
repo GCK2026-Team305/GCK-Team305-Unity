@@ -1,3 +1,4 @@
+using EditorAttributes;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -5,7 +6,7 @@ using UnityEngine.Serialization;
 public class PlayerZeroSpeedGameOver : MonoBehaviour
 {
     [SerializeField] PlayerShockwaveState shockwaveState;
-    [SerializeField] string gameOverSceneName = "GameOver";
+    [SerializeField, SceneDropdown] string gameOverSceneName = "GameOver";
     [SerializeField, Min(0f)] float armedSpeedKmh = 1f;
     [FormerlySerializedAs("zeroSpeedKmh")]
     [SerializeField, Min(0f)] float gameOverSpeedKmh = 10f;
