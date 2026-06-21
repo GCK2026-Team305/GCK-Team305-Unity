@@ -1,3 +1,4 @@
+using EditorAttributes;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -9,7 +10,7 @@ using UnityEngine.UI;
 
 public class GameOverMenu : MonoBehaviour
 {
-    [SerializeField] string restartSceneName = "Game";
+    [SerializeField, SceneDropdown] string restartSceneName = "Game";
 
     void Awake()
     {
