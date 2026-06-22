@@ -51,5 +51,5 @@ MonoBehaviour:
   - {fileID: 6029292208364930333, guid: b67ca88e52943b742bd43ef48f12bada, type: 3}
   _maxSpawnCount: 3
   _firstSpawnDistance: 20
-  _spawnInterval: 15
-  _deleteBehindDistance: 5
+  _spawnInterval: 100
+  _deleteBehindDistance: 50
