@@ -5,6 +5,9 @@ using UnityEngine;
 public class SmashEnemy : MonoBehaviour
 {
     [SerializeField] float smashThreshold = 3.5f;
+    [SerializeField] float SmashMaxHeight = 1.0f;
+    [SerializeField] float Power = .1f;
+    [SerializeField] float Height = .5f;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -33,18 +36,24 @@ public class SmashEnemy : MonoBehaviour
 
 
             Rigidbody rb = this.gameObject.GetComponent<Rigidbody>();
-            float power = .7f;
+            float power = .1f;
+            float height = .5f;
             float speed = smashThreshold;
+            float smashHeight = SmashMaxHeight;
             Rigidbody colRb;
             if (collObj.TryGetComponent<Rigidbody>(out colRb))
             {
                 speed = colRb.linearVelocity.magnitude;
+                smashHeight = speed;
                 Debug.Log(speed);
             }
             else
             {
                 Debug.Log(collObj.name);
             }
+
+            if (smashHeight > SmashMaxHeight)
+                smashHeight = SmashMaxHeight;
 
             if (speed < smashThreshold)
             {
@@ -55,7 +64,7 @@ public class SmashEnemy : MonoBehaviour
             }
             else
             {
-                rb.AddForce(new Vector3(dir.x * power * speed, 4f, dir.z * power * speed), ForceMode.Impulse);
+                rb.AddForce(new Vector3(dir.x * Power * speed, smashHeight * Height, dir.z * Power * speed), ForceMode.Impulse);
                 LifeTimer lt = gameObject.AddComponent<LifeTimer>();
                 lt.Initialize(10);
             }
