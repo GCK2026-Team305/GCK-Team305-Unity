@@ -1923,6 +1923,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: enemy_group_manager
       objectReference: {fileID: 0}
+    - target: {fileID: 8510675221752640897, guid: 37b272c0b0eb1be418377314f14f2837, type: 3}
+      propertyPath: _playerTransform
+      value: 
+      objectReference: {fileID: 2461648828500544922}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
