@@ -564,6 +564,51 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!1 &631344442
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 631344444}
+  - component: {fileID: 631344443}
+  m_Layer: 0
+  m_Name: GameSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &631344443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 631344442}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e40cefe84a2c40049bdd3dd53fdf237e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _totalEnemyCount: 50
+--- !u!4 &631344444
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 631344442}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 758.8991, y: 353.95367, z: 245.16064}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &682888097
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1932,7 +1977,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1278630893}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -1988,7 +2033,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1, z: 200}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 100, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -2301,7 +2346,6 @@ GameObject:
   - component: {fileID: 1542281336}
   - component: {fileID: 1542281338}
   - component: {fileID: 1542281339}
-  - component: {fileID: 1542281340}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -2367,19 +2411,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _interval: 1000
   _meteo: {fileID: 2532168575629782891, guid: 1b3b3173dbde32947a1399d37afdd9fc, type: 3}
---- !u!114 &1542281340
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1542281335}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e40cefe84a2c40049bdd3dd53fdf237e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _totalEnemyCount: 50
 --- !u!1 &1592700687
 GameObject:
   m_ObjectHideFlags: 0
@@ -6164,3 +6195,4 @@ SceneRoots:
   - {fileID: 1632092012}
   - {fileID: 1294507640}
   - {fileID: 1278630898}
+  - {fileID: 631344444}
