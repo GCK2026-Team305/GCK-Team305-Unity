@@ -1,4 +1,5 @@
-using System.Collections.Generic;
+锘縰sing System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class EnemySpawnManager : MonoBehaviour
@@ -6,15 +7,16 @@ public class EnemySpawnManager : MonoBehaviour
     [SerializeField] private Transform _playerTransform;
     [SerializeField] private List<GameObject> _enemyPrefabs = new List<GameObject>();
 
-    //嵟弶偺揋偺僗億乕儞埵抲
+    //鏈�鍒濄伄鏁点伄銈广儩銉笺兂浣嶇疆
     [SerializeField] private float _firstSpawnDistance = 20f;
-    //嶰偮偺廤抍偺娫妘
+    //涓夈仱銇泦鍥ｃ伄闁撻殧
     [SerializeField] private float _enemySpawnIntervalZ = 15f;
-    //揋偺廤抍傪捠傝夁偓偰偐傜棧傟偨嫍棧偱徚偊傞
+    //鏁点伄闆嗗洠銈掗�氥倞閬庛亷銇︺亱銈夐洟銈屻仧璺濋洟銇ф秷銇堛倠
     [SerializeField] private float _enemyDeleteDistanceBehindPlayer = 40f;
 
-    //揋傪捛壛壜擻List
+    //鏁点倰杩藉姞鍙兘List
     private readonly List<GameObject> _spawnedEnemies = new List<GameObject>();
+
 
     private void Start()
     {
@@ -50,6 +52,12 @@ public class EnemySpawnManager : MonoBehaviour
 
             GameObject enemy = Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
             _spawnedEnemies.Add(enemy);
+
+            if (GameManager.Instance != null)
+            {
+                int enemyCount = enemyPrefab.transform.childCount;
+                GameManager.Instance.AddTotalEnemy(enemyCount);
+            }
         }
     }
 
@@ -81,3 +89,4 @@ public class EnemySpawnManager : MonoBehaviour
         }
     }
 }
+
