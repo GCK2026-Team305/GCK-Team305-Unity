@@ -111,7 +111,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 263196164865634106}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 0}
   m_CullingMode: 0
@@ -138,6 +138,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   smashThreshold: 3.5
+  SmashMaxHeight: 1
+  Power: 0.1
+  Height: 0.5
 --- !u!54 &2299916888867380501
 Rigidbody:
   m_ObjectHideFlags: 0
