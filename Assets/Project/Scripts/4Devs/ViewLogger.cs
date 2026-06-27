@@ -60,6 +60,7 @@ public class ViewLogger : MonoBehaviour
 
     private void logging(string message, Color color, float lifetime = 3f)
     {
+        if (!Application.isEditor) return;
         string name = Guid.NewGuid().ToSafeString();
         GameObject gameObject = new GameObject(name);
         gameObject.transform.SetParent(layout);
