@@ -1,23 +1,24 @@
+ï»¿using EditorAttributes;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// ƒQ[ƒ€‘S‘Ì‚Ìó‘Ô(Œ‚”j”‚È‚Ç)‚ğŠÇ—‚µAƒV[ƒ“‚ğ‚Ü‚½‚¢‚Åƒf[ƒ^‚ğ•Û‚·‚éƒ}ƒl[ƒWƒƒ[
+/// ã‚²ãƒ¼ãƒ å…¨ä½“ã®çŠ¶æ…‹(æ’ƒç ´æ•°ãªã©)ã‚’ç®¡ç†ã—ã€ã‚·ãƒ¼ãƒ³ã‚’ã¾ãŸã„ã§ãƒ‡ãƒ¼ã‚¿ã‚’ä¿æŒã™ã‚‹ãƒãƒãƒ¼ã‚¸ãƒ£ãƒ¼
 /// </summary>
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
 
-    [SerializeField] private int _totalEnemyCount = 0;
-    private int _defeateEnemyCount = 0;
+    [SerializeField, ReadOnly] private int _totalEnemyCount = 0;
+    [SerializeField, ReadOnly] private int _defeateEnemyCount = 0;
 
     public int TotalEnemyCount => _totalEnemyCount;
     public int DefeatedEnemyCount => _defeateEnemyCount;
 
     private void Awake()
     {
-        // ƒVƒ“ƒOƒ‹ƒgƒ“‚Ìİ’è(ƒV[ƒ“‘JˆÚ‚Å‚à”jŠü‚³‚ê‚È‚¢‚æ‚¤‚É‚·‚é)
-        if (Instance == null) 
+        // ã‚·ãƒ³ã‚°ãƒ«ãƒˆãƒ³ã®è¨­å®š(ã‚·ãƒ¼ãƒ³é·ç§»ã§ã‚‚ç ´æ£„ã•ã‚Œãªã„ã‚ˆã†ã«ã™ã‚‹)
+        if (Instance == null)
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
@@ -25,32 +26,42 @@ public class GameManager : MonoBehaviour
         else
         {
             Destroy(gameObject);
+            return;
         }
+
+        ResetBattleCounts();
     }
 
-    /// <summary>
-    /// ƒXƒe[ƒWŠJn‚È‚Ç‚ÉAƒXƒe[ƒW“à‚Ì“G‚Ì‘”‚ğİ’è‚·‚é
-    /// </summary>
-    public void SetTotalEnemyCount(int count)
+    public void ResetBattleCounts()
     {
-        _totalEnemyCount = count;
         _defeateEnemyCount = 0;
+        _totalEnemyCount = 0;
     }
 
     /// <summary>
-    /// “G‚ğ“|‚µ‚½‚ÉŒÄ‚Î‚êAŒ‚”j”‚ğƒJƒEƒ“ƒgƒAƒbƒv‚·‚é
+    /// æ•µã‚’å€’ã—ãŸæ™‚ã«å‘¼ã°ã‚Œã€æ’ƒç ´æ•°ã‚’ã‚«ã‚¦ãƒ³ãƒˆã‚¢ãƒƒãƒ—ã™ã‚‹
     /// </summary>
     public void AddDefeatedEnemy()
     {
         _defeateEnemyCount++;
     }
 
+    public void AddTotalEnemy(int num)
+    {
+        if (Instance == null)
+        {
+            return;
+        }
+
+        _totalEnemyCount += num;
+    }
+
     /// <summary>
-    /// ƒŠƒUƒ‹ƒgƒV[ƒ“‚Ö‘JˆÚ‚·‚é
+    /// ãƒªã‚¶ãƒ«ãƒˆã‚·ãƒ¼ãƒ³ã¸é·ç§»ã™ã‚‹
     /// </summary>
     public void TransitionToResult()
     {
-        // TODO : "ResultScene" ‚ÍÀÛ‚ÌƒŠƒUƒ‹ƒgƒV[ƒ“–¼‚É‡‚í‚¹‚Ä•ÏX
+        // TODO : "ResultScene" ã¯å®Ÿéš›ã®ãƒªã‚¶ãƒ«ãƒˆã‚·ãƒ¼ãƒ³åã«åˆã‚ã›ã¦å¤‰æ›´
         SceneManager.LoadScene("ResultScene");
     }
 }

@@ -1,17 +1,17 @@
-using UnityEngine;
-using TMPro; // TextMeshPro‚ğg—p‚µ‚Ä‚¢‚éê‡i•s—v‚Èê‡‚ÍUnityEngine.UI‚ÌText‚É•ÏXj
+ï»¿using UnityEngine;
+using TMPro; // TextMeshProã‚’ä½¿ç”¨ã—ã¦ã„ã‚‹å ´åˆï¼ˆä¸è¦ãªå ´åˆã¯UnityEngine.UIã®Textã«å¤‰æ›´ï¼‰
 
 /// <summary>
-/// ƒŠƒUƒ‹ƒgƒV[ƒ“‚Å‚ÌUI•\¦‚ğŠÇ—‚·‚éƒ}ƒl[ƒWƒƒ[
+/// ãƒªã‚¶ãƒ«ãƒˆã‚·ãƒ¼ãƒ³ã§ã®UIè¡¨ç¤ºã‚’ç®¡ç†ã™ã‚‹ãƒãƒãƒ¼ã‚¸ãƒ£ãƒ¼
 /// </summary>
 public class ResultUIManager : MonoBehaviour
 {
-    [Header("UIQÆ")]
-    [SerializeField] private TextMeshProUGUI _scoreText; // u“GŒ‚”j”FXX / YYv•\¦—p
-    [SerializeField] private TextMeshProUGUI _resultMessageText; // uƒNƒŠƒAv‚âuŸƒXƒe[ƒW‰ğ•ú‚È‚µv•\¦—p
+    [Header("UIå‚ç…§")]
+    [SerializeField] private TextMeshProUGUI _scoreText; // ã€Œæ•µæ’ƒç ´æ•°ï¼šXX / YYã€è¡¨ç¤ºç”¨
+    [SerializeField] private TextMeshProUGUI _resultMessageText; // ã€Œã‚¯ãƒªã‚¢ã€ã‚„ã€Œæ¬¡ã‚¹ãƒ†ãƒ¼ã‚¸è§£æ”¾ãªã—ã€è¡¨ç¤ºç”¨
 
-    [Header("ƒNƒŠƒAğŒİ’è")]
-    [SerializeField] private int _requiredClearCount = 5; // ƒÀ”Å‘z’èFŸ‚ÌƒXƒe[ƒW‚Éi‚Ş‚½‚ß‚Ì•K—vŒ‚”j”
+    [Header("ã‚¯ãƒªã‚¢æ¡ä»¶è¨­å®š")]
+    [SerializeField] private int _requiredClearCount = 5; // Î²ç‰ˆæƒ³å®šï¼šæ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¸ã«é€²ã‚€ãŸã‚ã®å¿…è¦æ’ƒç ´æ•°
 
     private void Start()
     {
@@ -20,13 +20,13 @@ public class ResultUIManager : MonoBehaviour
             int defeated = GameManager.Instance.DefeatedEnemyCount;
             int total = GameManager.Instance.TotalEnemyCount;
 
-            // Œ‚”j”‚Ì•\¦
+            // æ’ƒç ´æ•°ã®è¡¨ç¤º
             if (_scoreText != null)
             {
                 _scoreText.text = $"SCORE:{defeated} / {total}";
             }
 
-            // ƒÀ”ÅˆÈ~‚ÌƒNƒŠƒAiŸƒXƒe[ƒW‰ğ•újğŒ‚Ì”»’è
+            // Î²ç‰ˆä»¥é™ã®ã‚¯ãƒªã‚¢ï¼ˆæ¬¡ã‚¹ãƒ†ãƒ¼ã‚¸è§£æ”¾ï¼‰æ¡ä»¶ã®åˆ¤å®š
             if (_resultMessageText != null)
             {
                 if (defeated >= _requiredClearCount)

@@ -1,4 +1,4 @@
-using NUnit.Framework.Constraints;
+ï»¿using NUnit.Framework.Constraints;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -9,14 +9,8 @@ public class SmashEnemy : MonoBehaviour
     [SerializeField] float Power = .1f;
     [SerializeField] float Height = .5f;
 
-    // ‚Á”ò‚Î‚µˆ—‚ğs‚Á‚½‚©‚ğ”»’è‚·‚éƒtƒ‰ƒO
+    // å¹ã£é£›ã°ã—å‡¦ç†ã‚’è¡Œã£ãŸã‹ã‚’åˆ¤å®šã™ã‚‹ãƒ•ãƒ©ã‚°
     private bool _hasSmashed = false;
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-
-    }
 
     // Update is called once per frame
     void Update()
@@ -68,10 +62,10 @@ public class SmashEnemy : MonoBehaviour
             }
             else
             {
-                // ‚Ü‚¾‚Á”ò‚Î‚³‚ê‚Ä‚¢‚È‚¢ê‡‚Ì‚İˆ—‚ğs‚¤
-                if(!_hasSmashed)
+                // ã¾ã å¹ã£é£›ã°ã•ã‚Œã¦ã„ãªã„å ´åˆã®ã¿å‡¦ç†ã‚’è¡Œã†
+                if (!_hasSmashed)
                 {
-                    _hasSmashed = true; // ƒtƒ‰ƒO‚ğ—§‚Ä‚ÄA2‰ñ–ÚˆÈ~‚Ìˆ—‚ğ–h‚®
+                    _hasSmashed = true; // ãƒ•ãƒ©ã‚°ã‚’ç«‹ã¦ã¦ã€2å›ç›®ä»¥é™ã®å‡¦ç†ã‚’é˜²ã
 
                     rb.AddForce(new Vector3(dir.x * Power * speed, smashHeight * Height, dir.z * Power * speed), ForceMode.Impulse);
                     LifeTimer lt = gameObject.AddComponent<LifeTimer>();

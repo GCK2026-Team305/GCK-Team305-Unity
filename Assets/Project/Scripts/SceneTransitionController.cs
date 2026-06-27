@@ -1,24 +1,23 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// ƒ{ƒ^ƒ“ƒNƒŠƒbƒN‚È‚Ç‚ÅƒV[ƒ“‚ğ‘JˆÚ‚³‚¹‚é”Ä—pƒRƒ“ƒgƒ[ƒ‰[
+/// ãƒœã‚¿ãƒ³ã‚¯ãƒªãƒƒã‚¯ãªã©ã§ã‚·ãƒ¼ãƒ³ã‚’é·ç§»ã•ã›ã‚‹æ±ç”¨ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¼
 /// </summary>
 public class SceneTransitionController : MonoBehaviour
 {
     /// <summary>
-    /// w’è‚µ‚½–¼‘O‚ÌƒV[ƒ“‚Ö‘JˆÚ‚·‚é
+    /// æŒ‡å®šã—ãŸåå‰ã®ã‚·ãƒ¼ãƒ³ã¸é·ç§»ã™ã‚‹
     /// </summary>
     public void LoadTargetScene(string sceneName)
     {
-        // ‘JˆÚ‚·‚é‘O‚ÉAGameManager‚ª‚ ‚ê‚ÎŒ‚”j”‚ğƒŠƒZƒbƒg‚µ‚Ä‚¨‚­
+        // é·ç§»ã™ã‚‹å‰ã«ã€GameManagerãŒã‚ã‚Œã°æ’ƒç ´æ•°ã‚’ãƒªã‚»ãƒƒãƒˆã—ã¦ãŠã
         if (GameManager.Instance != null)
         {
-            // SetTotalEnemyCount ‚ğŒÄ‚Ô‚ÆŒ‚”j”‚ª0‚ÉƒŠƒZƒbƒg‚³‚ê‚éd—l‚Å‚·
-            GameManager.Instance.SetTotalEnemyCount(GameManager.Instance.TotalEnemyCount);
+            GameManager.Instance.ResetBattleCounts();
         }
 
-        // ƒV[ƒ“‘JˆÚ‚ğÀs
+        // ã‚·ãƒ¼ãƒ³é·ç§»ã‚’å®Ÿè¡Œ
         SceneManager.LoadScene(sceneName);
     }
 }
