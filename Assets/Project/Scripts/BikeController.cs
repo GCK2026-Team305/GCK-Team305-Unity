@@ -44,6 +44,7 @@ public class BikeController : MonoBehaviour
     [HideProperty, SerializeField, Suffix("deg"), Wrap(0f, 360f), Rename("最大傾き角度")] float maxLeanAngle = 20f;
     [HideProperty, SerializeField, Suffix("秒"), Wrap(0f, 2f), Rename("傾きアニメーション時間")] float _leanAnimSec = .4f;
     [HideProperty, SerializeField, Suffix("km/h"), Clamp(0f, 25565f), Rename("最高速度")] float maxSpeed = 180f;
+    public float MaxSpeed { get { return maxSpeed; } }
     [HideProperty, SerializeField, Suffix("rpm"), Rename("最大モータートルク")] float maxMotorTorque = 300f;
     [HideProperty, SerializeField, Suffix("N·m"), Rename("最大ブレーキトルク")] float maxBrakeTorque = 600f;
     [HideProperty, SerializeField, Suffix("km/h"), Clamp(0f, 25565f), Rename("ブースト目標速度")] float boostTargetSpeed = 100f;
@@ -199,7 +200,7 @@ public class BikeController : MonoBehaviour
         if (isInputting != _isSteering)
         {
             _isSteering = isInputting;
-            _centeringFromAngle = _bikeTransform.localEulerAngles.z;
+            _centeringFromAngle = _bikeTransform.eulerAngles.z;
             if (_centeringFromAngle > 180) _centeringFromAngle -= 360;
 
             if (_steeringTimer != null)
@@ -221,7 +222,9 @@ public class BikeController : MonoBehaviour
 
         float prg = (_steeringTimer == null) ? 1f : _steeringTimer.Progress;
         float targetAngle = -steeringInput * maxLeanAngle;
-        _bikeTransform.localEulerAngles = Vector3.forward * Mathf.Lerp(_centeringFromAngle, targetAngle, prg);
+        // _bikeTransform.localEulerAngles = Vector3.forward * Mathf.Lerp(_centeringFromAngle, targetAngle, prg);
+        _bikeTransform.eulerAngles = new Vector3(_bikeTransform.eulerAngles.x, _bikeTransform.eulerAngles.y, Mathf.Lerp(_centeringFromAngle, targetAngle, prg));
+        vl.Log($"Bike EulerAngles = {{Local: {_bikeTransform.localEulerAngles}, Global: {_bikeTransform.eulerAngles} }}", 0);
 
 
 
