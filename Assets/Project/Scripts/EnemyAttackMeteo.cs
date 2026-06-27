@@ -3,11 +3,11 @@ using UnityEngine;
 public class EnemyAttackMeteo : MonoBehaviour
 {
     [SerializeField]
-    int _interval = 1000;
+    float _interval = 20.0f;
     [SerializeField]
     GameObject _meteo;
 
-    int time = 0;
+    float time = 0;
 
     BikeController _bike;
 
@@ -29,6 +29,6 @@ public class EnemyAttackMeteo : MonoBehaviour
             time = 0;
         }
 
-        time++;
+        time += Time.deltaTime;
     }
 }

@@ -223,9 +223,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b279419447498343a87748c3c082092, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _interval: 200
   _bullet: {fileID: 1495023940236055423, guid: 9dbd4458e72e5254fbf97e92c298c11d, type: 3}
   offset: {x: 0, y: 0.51, z: 0}
+  _minAttackDistance: 10
+  _maxAttackDistance: 100
+  _minInterval: 1
+  _maxInterval: 10
+  _attackIntarvalCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 10
+      value: 1
+      inSlope: 0.1
+      outSlope: 0.1
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 100
+      value: 10
+      inSlope: 0.1
+      outSlope: 0.1
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  ramdom: 600
 --- !u!114 &7269366848107168893
 MonoBehaviour:
   m_ObjectHideFlags: 0
