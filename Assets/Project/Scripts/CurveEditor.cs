@@ -1,7 +1,7 @@
-using UnityEditor;
+ï»¿using UnityEditor;
 using UnityEngine;
 
-public class CurveEditor:EditorWindow
+public class CurveEditor : EditorWindow
 {
     private ICurceEditable target;
     private Object targetObject;
@@ -9,7 +9,7 @@ public class CurveEditor:EditorWindow
     [MenuItem("Window/Custom Curve Editor")]
     public static void Showwindow()
     {
-        GetWindow<CurveEditor>("ƒJ[ƒuƒGƒfƒBƒ^");
+        GetWindow<CurveEditor>("ã‚«ãƒ¼ãƒ–ã‚¨ãƒ‡ã‚£ã‚¿");
     }
 
     private void OnSelectionChange()
@@ -24,7 +24,7 @@ public class CurveEditor:EditorWindow
 
     private void UpdateTarget()
     {
-        if(Selection.activeGameObject != null)
+        if (Selection.activeGameObject != null)
         {
             var editable = Selection.activeGameObject.GetComponent<ICurceEditable>();
 
@@ -43,36 +43,36 @@ public class CurveEditor:EditorWindow
 
     private void OnGUI()
     {
-        if(target == null || targetObject == null)
+        if (target == null || targetObject == null)
         {
-            EditorGUILayout.HelpBox("ICurveEditable ‚ğÀ‘•‚µ‚½ƒIƒuƒWƒFƒNƒg‚ğ‘I‘ğ‚µ‚Ä‚­‚¾‚³‚¢", MessageType.Info);
+            EditorGUILayout.HelpBox("ICurveEditable ã‚’å®Ÿè£…ã—ãŸã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’é¸æŠã—ã¦ãã ã•ã„", MessageType.Info);
             return;
         }
 
-        EditorGUILayout.LabelField($"•ÒW’†‚ÌƒIƒuƒWƒFƒNƒgF{targetObject.name}", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField($"ç·¨é›†ä¸­ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆï¼š{targetObject.name}", EditorStyles.boldLabel);
         EditorGUILayout.Space();
 
-        // ƒf[ƒ^‚Ìæ“¾
+        // ãƒ‡ãƒ¼ã‚¿ã®å–å¾—
         float minLimitX = target.minLimitX;
         float maxLimitX = target.maxLimitX;
         float minLimitY = target.minLimitY;
         float maxLimitY = target.maxLimitY;
         AnimationCurve curve = target.curve;
 
-        // ƒJ[ƒu‚ğ•`‰æ‚·‚é—Ìˆæ‚ğŠm•Û
+        // ã‚«ãƒ¼ãƒ–ã‚’æç”»ã™ã‚‹é ˜åŸŸã‚’ç¢ºä¿
         Rect curveRect = EditorGUILayout.GetControlRect(false, 200);
 
-        // ”wŒi‚Ì•`‰æ
+        // èƒŒæ™¯ã®æç”»
         EditorGUI.DrawRect(curveRect, new Color(0.15f, 0.15f, 0.15f, 1.0f));
 
-        // ŠO˜g‚Ìü‚ğˆø‚­
+        // å¤–æ ã®ç·šã‚’å¼•ã
         Color lineColor = new Color(1.0f, 0.8f, 0.0f, 0.8f);
         EditorGUI.DrawRect(new Rect(curveRect.x, curveRect.y, curveRect.width, 1.5f), lineColor);
         EditorGUI.DrawRect(new Rect(curveRect.x, curveRect.yMax, curveRect.width, 1.5f), lineColor);
         EditorGUI.DrawRect(new Rect(curveRect.x, curveRect.y, 1.5f, curveRect.height), lineColor);
         EditorGUI.DrawRect(new Rect(curveRect.x, curveRect.y, 1.5f, curveRect.height), lineColor);
 
-        // ƒJ[ƒu‚Ì•`‰æ
+        // ã‚«ãƒ¼ãƒ–ã®æç”»
         float totalRangeX = maxLimitX - minLimitX;
         float totalRangeY = maxLimitY - minLimitY;
         if (totalRangeX <= 0.0f) totalRangeX = 1.0f;
@@ -83,7 +83,7 @@ public class CurveEditor:EditorWindow
         EditorGUI.BeginChangeCheck();
         curve = EditorGUI.CurveField(curveRect, curve, Color.green, curveRanges);
 
-        if(EditorGUI.EndChangeCheck())
+        if (EditorGUI.EndChangeCheck())
         {
             Undo.RecordObject(targetObject, "Modify Curve Data");
             target.curve = curve;

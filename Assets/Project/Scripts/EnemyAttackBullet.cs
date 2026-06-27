@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class EnemyAttackBullet : MonoBehaviour,ICurceEditable
+public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
 {
     [SerializeField] GameObject _bullet;
     [SerializeField] Vector3 offset = Vector3.zero;
@@ -10,7 +10,7 @@ public class EnemyAttackBullet : MonoBehaviour,ICurceEditable
     [SerializeField] float _maxAttackDistance = 100.0f;
     [SerializeField] float _minInterval = 1.0f;
     [SerializeField] float _maxInterval = 10.0f;
-    [SerializeField] AnimationCurve _attackIntarvalCurve = new AnimationCurve(new Keyframe(0.0f,1.0f),new Keyframe(100.0f,10.0f));
+    [SerializeField] AnimationCurve _attackIntarvalCurve = new AnimationCurve(new Keyframe(0.0f, 1.0f), new Keyframe(100.0f, 10.0f));
 
     public float minLimitX => _minAttackDistance;
     public float maxLimitX => _maxAttackDistance;
@@ -118,18 +118,21 @@ public class EnemyAttackBullet : MonoBehaviour,ICurceEditable
         // バイクとの距離が_attackDistance未満だったらバイクを感知
         if (distance > _minAttackDistance && distance < _maxAttackDistance)
         {
-            float interval = _attackIntarvalCurve.Evaluate(distance);
+            float interval = Mathf.Clamp(_attackIntarvalCurve.Evaluate(distance), .01f, 1f);
+            interval = (_maxInterval - _minInterval) * interval + _minInterval;
 
-            if(interval > _maxInterval){
+            if (interval > _maxInterval)
+            {
                 interval = _maxInterval;
             }
-            if (interval < _minInterval){
+            if (interval < _minInterval)
+            {
                 interval = _minInterval;
             }
 
             if (time > interval)
             {
-                //if (ramdom - 1 == Random.Range(1, ramdom))
+                if (ramdom - 1 == Random.Range(1, ramdom))
                 {
                     Instantiate(_bullet, transform.position + offset, Quaternion.identity);
                     time = 0;
