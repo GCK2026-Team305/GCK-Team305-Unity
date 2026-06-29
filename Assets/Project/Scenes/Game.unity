@@ -522,6 +522,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _totalEnemyCount: 50
+  _defeateEnemyCount: 0
 --- !u!4 &631344444
 Transform:
   m_ObjectHideFlags: 0
@@ -1960,7 +1961,7 @@ Transform:
   m_GameObject: {fileID: 1278630893}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: 200}
+  m_LocalPosition: {x: 0, y: 1, z: 9600}
   m_LocalScale: {x: 100, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2028,7 +2029,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8510675221752640897, guid: 37b272c0b0eb1be418377314f14f2837, type: 3}
       propertyPath: _enemySpawnIntervalZ
-      value: 1000
+      value: 1500
       objectReference: {fileID: 0}
     - target: {fileID: 8510675221752640897, guid: 37b272c0b0eb1be418377314f14f2837, type: 3}
       propertyPath: _enemyDeleteDistanceBehindPlayer

@@ -43,11 +43,11 @@ public class SmashEnemy : MonoBehaviour
             {
                 speed = colRb.linearVelocity.magnitude;
                 smashHeight = speed;
-                Debug.Log(speed);
+                // Debug.Log(speed);
             }
             else
             {
-                Debug.Log(collObj.name);
+                // Debug.Log(collObj.name);
             }
 
             if (smashHeight > SmashMaxHeight)
