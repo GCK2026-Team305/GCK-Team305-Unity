@@ -1,3 +1,4 @@
+using Unity.Cinemachine;
 using UnityEngine;
 
 public class NewMonoBehaviourScript : MonoBehaviour
@@ -11,8 +12,18 @@ public class NewMonoBehaviourScript : MonoBehaviour
     [SerializeField]
     GameObject _LinePreviewPrefab;
 
+    GameObject player;
+
+    bool canCreate = true;
+
     void Start()
     {
+        player = GameObject.FindWithTag("Player"); ;
+    }
+
+    void Update()
+    {
+        Vector3 playerPos = player.gameObject.transform.position;
         Vector3 forward = transform.forward;
 
         Vector3 previewPosition =
@@ -21,22 +32,24 @@ public class NewMonoBehaviourScript : MonoBehaviour
 
         previewPosition.y = 0.1f;
 
-        GameObject linePreview = Instantiate(
-            _LinePreviewPrefab,
-            previewPosition,
-            Quaternion.LookRotation(forward, Vector3.up)
-        );
+        float targetLength = (playerPos - previewPosition).magnitude;
 
-        linePreview.transform.localScale = new Vector3(
-            linePreview.transform.localScale.x,
-            linePreview.transform.localScale.y,
-            _Length
-        );
+        if (canCreate && targetLength <= _Length)
+        {
+            GameObject linePreview = Instantiate(
+                _LinePreviewPrefab,
+                previewPosition,
+                Quaternion.LookRotation(forward, Vector3.up)
+            );
 
-        Destroy(linePreview, _PreviewTime);
-    }
+            linePreview.transform.localScale = new Vector3(
+                linePreview.transform.localScale.x,
+                linePreview.transform.localScale.y,
+                _Length
+            );
 
-    void Update()
-    {
+            Destroy(linePreview, _PreviewTime);
+            canCreate = false;
+        }
     }
 }
