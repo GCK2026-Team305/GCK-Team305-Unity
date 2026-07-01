@@ -3649,6 +3649,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: rock_wall1
       objectReference: {fileID: 0}
+    - target: {fileID: 7154541205328398869, guid: 2975cd4f679a95a4e95218c3e8c02bd2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7494510937597989039, guid: 2975cd4f679a95a4e95218c3e8c02bd2, type: 3}
       propertyPath: m_LocalScale.x
       value: 181.04204
