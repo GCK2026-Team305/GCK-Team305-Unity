@@ -9,6 +9,8 @@ public class Bullet : MonoBehaviour
     float _bulletTime = 10.0f;
     [Line(lineThickness: 1f)]
 
+    [SerializeField] GameObject _hitEffect;
+
     [SerializeField, Rename("割合で減速させる")] bool _useRatio;
     [SerializeField, Clamp(0f, 25565f), HideField(nameof(_useRatio)), Suffix("km/h"), Rename("減速度")] float _slowdownSpeed;
     [SerializeField, Clamp(0f, 100f), ShowField(nameof(_useRatio)), Suffix("%"), Rename("減速割合")] float _slowdownRatio;
@@ -39,6 +41,7 @@ public class Bullet : MonoBehaviour
         if (collision.gameObject.CompareTag("Player"))
         {
             BikeBoostStack boostStack = collision.gameObject.GetComponent<BikeBoostStack>();
+            Instantiate(_hitEffect, transform.position + Vector3.forward * (((collision.gameObject.GetComponent<BikeController>().CurrentSpeedMps * 3.6f) / 100f) + 1f), Quaternion.identity, collision.transform);
             if (!boostStack.IsInvincible && boostStack)
             {
                 Rigidbody playerRig = collision.gameObject.GetComponent<Rigidbody>();
