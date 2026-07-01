@@ -30,16 +30,15 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
+          PREFIX=""
           if [ "$BASE_BRANCH" != "$DEFAULT_BRANCH" ]; then
-              echo "デフォルトブランチ宛てではないためスキップします。"
-              exit 0
+              PREFIX="❗️"
           fi
-
           if [[ "$PR_TITLE" =~ ^([0-9#,\ :]+):(.*)$ ]]; then
               RAW_ISSUES=$(echo "${BASH_REMATCH[1]}" | tr -d ' ')
               CLEAN_CONTENT=$(echo "${BASH_REMATCH[2]}" | xargs)
               
-              NEW_TITLE="[${BASE_BRANCH} <- ${HEAD_BRANCH}] \"${CLEAN_CONTENT}\" (Ref: ${RAW_ISSUES})"
+              NEW_TITLE="${PREFIX}[${BASE_BRANCH} <- ${HEAD_BRANCH}] \"${CLEAN_CONTENT}\" (Ref: ${RAW_ISSUES})"
               
               IFS=',' read -r -a ISSUE_ARRAY <<< "$RAW_ISSUES"
               
