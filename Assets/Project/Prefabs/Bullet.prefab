@@ -285,6 +285,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20b92b8cc1f64be459c662d9d46295cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _Length: 500
+  _Length: 300
   _PreviewTime: 1
   _LinePreviewPrefab: {fileID: 2458734709391478448, guid: 3e24b4dded3371f4c92040b32a72cecd, type: 3}
