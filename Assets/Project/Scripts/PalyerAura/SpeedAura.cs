@@ -1,32 +1,164 @@
+using System.Collections.Generic;
 using UnityEngine;
+
+
 
 public class SpeedAura : MonoBehaviour
 {
-    [SerializeField] private Transform _aura;
+    private const string PLAYER_TAG = "Player";
 
-    [SerializeField] private float _aura_minScale = 0.0f;
-    [SerializeField] private float _aura_maxScale = 3.0f;
-    [SerializeField] private float _aura_startSpeedKmh = 100.0f;
-    [SerializeField] private float _aura_maxSpeedKmh = 300.0f;
-    [SerializeField] private float _aura_smooth = 8.0f;
-
-    private Vector3 _aura_baseScale;
-    private Rigidbody bikeRig;
-
-    void Start()
+    [System.Serializable]
+    private class AuraParticleSizeSettings
     {
-        Debug.Log("SpeedAura Start");
+        [SerializeField] private ParticleSystem _auraParticleSystem;
+        [SerializeField] private Vector3 _minStartSize = Vector3.zero;
+        [SerializeField] private Vector3 _maxStartSize = Vector3.one;
 
-        if (_aura == null)
+        public ParticleSystem AuraParticleSystem => _auraParticleSystem;
+        public Vector3 MinStartSize => _minStartSize;
+        public Vector3 MaxStartSize => _maxStartSize;
+    }
+
+    [SerializeField]
+    private List<AuraParticleSizeSettings> _auraParticleSizeSettingsList
+        = new List<AuraParticleSizeSettings>();
+
+   
+
+    [SerializeField] private float _auraStartSpeedKmh = 100.0f;
+    [SerializeField] private float _auraMaxSpeedKmh = 300.0f;
+    [SerializeField] private float _auraSmooth = 8.0f;
+
+    private readonly List<Vector3> _currentStartSizes = new List<Vector3>();
+
+    private Rigidbody _bikeRigidbody;
+    private bool _isAuraVisible;
+
+    
+    private BikeController _auraBikeController;
+
+    private void Start()
+    {
+        InitializeCurrentStartSizes();
+        SetPlayerRigidbody();
+        StopAuraParticles();
+        GameObject _auraPlayer = GameObject.FindWithTag(PLAYER_TAG);
+        _auraBikeController = _auraPlayer.GetComponent<BikeController>();
+
+        _auraMaxSpeedKmh = _auraBikeController.MaxSpeed;
+
+    }
+
+    private void Update()
+    {
+        if (_bikeRigidbody == null)
         {
-            Debug.LogError("_aura Ç™ê›íËÇ≥ÇÍÇƒÇ¢Ç‹ÇπÇÒ");
             return;
         }
 
-        _aura_baseScale = _aura.localScale;
+        float kmhSpeed = _bikeRigidbody.linearVelocity.magnitude * 3.6f;
+        bool shouldShowAura = kmhSpeed >= _auraStartSpeedKmh;
 
-        GameObject player = GameObject.FindWithTag("Player");
-        Debug.Log("Player: " + player);
+        float speedRate = Mathf.InverseLerp(
+            _auraStartSpeedKmh,
+            _auraMaxSpeedKmh,
+            kmhSpeed
+        );
+
+        ApplyAuraParticleStartSizes(speedRate, shouldShowAura);
+    }
+
+    private void InitializeCurrentStartSizes()
+    {
+        _currentStartSizes.Clear();
+
+        for (int i = 0; i < _auraParticleSizeSettingsList.Count; i++)
+        {
+            _currentStartSizes.Add(Vector3.zero);
+        }
+    }
+
+    private void ApplyAuraParticleStartSizes(float speedRate, bool shouldShowAura)
+    {
+        bool hasJustBecomeVisible = shouldShowAura && !_isAuraVisible;
+
+        for (int i = 0; i < _auraParticleSizeSettingsList.Count; i++)
+        {
+            AuraParticleSizeSettings auraParticleSizeSettings = _auraParticleSizeSettingsList[i];
+
+            if (auraParticleSizeSettings == null || auraParticleSizeSettings.AuraParticleSystem == null)
+            {
+                continue;
+            }
+
+            Vector3 targetStartSize = Vector3.Lerp(
+                auraParticleSizeSettings.MinStartSize,
+                auraParticleSizeSettings.MaxStartSize,
+                speedRate
+            );
+
+            if (!shouldShowAura)
+            {
+                targetStartSize = Vector3.zero;
+            }
+
+            if (hasJustBecomeVisible)
+            {
+                _currentStartSizes[i] = auraParticleSizeSettings.MinStartSize;
+
+                auraParticleSizeSettings.AuraParticleSystem.Clear();
+                auraParticleSizeSettings.AuraParticleSystem.Play();
+            }
+
+            _currentStartSizes[i] = Vector3.Lerp(
+                _currentStartSizes[i],
+                targetStartSize,
+                Time.deltaTime * _auraSmooth
+            );
+
+            SetParticleStartSize3D(
+                auraParticleSizeSettings.AuraParticleSystem,
+                _currentStartSizes[i]
+            );
+
+            if (!shouldShowAura)
+            {
+                auraParticleSizeSettings.AuraParticleSystem.Stop();
+            }
+        }
+
+        _isAuraVisible = shouldShowAura;
+    }
+
+    private void SetParticleStartSize3D(ParticleSystem auraParticleSystem, Vector3 startSize)
+    {
+        ParticleSystem.MainModule mainModule = auraParticleSystem.main;
+
+        mainModule.startSize3D = true;
+        mainModule.startSizeX = new ParticleSystem.MinMaxCurve(startSize.x);
+        mainModule.startSizeY = new ParticleSystem.MinMaxCurve(startSize.y);
+        mainModule.startSizeZ = new ParticleSystem.MinMaxCurve(startSize.z);
+    }
+
+    private void StopAuraParticles()
+    {
+        for (int i = 0; i < _auraParticleSizeSettingsList.Count; i++)
+        {
+            AuraParticleSizeSettings auraParticleSizeSettings = _auraParticleSizeSettingsList[i];
+
+            if (auraParticleSizeSettings == null || auraParticleSizeSettings.AuraParticleSystem == null)
+            {
+                continue;
+            }
+
+            auraParticleSizeSettings.AuraParticleSystem.Stop();
+            auraParticleSizeSettings.AuraParticleSystem.Clear();
+        }
+    }
+
+    private void SetPlayerRigidbody()
+    {
+        GameObject player = GameObject.FindWithTag(PLAYER_TAG);
 
         if (player == null)
         {
@@ -34,62 +166,21 @@ public class SpeedAura : MonoBehaviour
             return;
         }
 
-        bikeRig = player.GetComponent<Rigidbody>();
+        _bikeRigidbody = player.GetComponent<Rigidbody>();
 
-        if (bikeRig == null)
+        if (_bikeRigidbody == null)
         {
-            bikeRig = player.GetComponentInParent<Rigidbody>();
+            _bikeRigidbody = player.GetComponentInParent<Rigidbody>();
         }
 
-        if (bikeRig == null)
+        if (_bikeRigidbody == null)
         {
-            bikeRig = player.GetComponentInChildren<Rigidbody>();
+            _bikeRigidbody = player.GetComponentInChildren<Rigidbody>();
         }
 
-        Debug.Log("Rigidbody: " + bikeRig);
-
-        if (bikeRig == null)
+        if (_bikeRigidbody == null)
         {
             Debug.LogError("PlayerÇ©ÇÁRigidbodyÇéÊìæÇ≈Ç´Ç‹ÇπÇÒÇ≈ÇµÇΩ");
         }
-    }
-
-    void Update()
-    {
-        if (bikeRig == null)
-        {
-            return;
-        }
-
-        float KmhSpeed = bikeRig.linearVelocity.magnitude * 3.6f;
-        Debug.Log("Speed: " + KmhSpeed.ToString("F1") + " km/h");
-        //ëÊàÍà¯êîÇPÇOÇOÅ@ÇQÇ™ÇRÇOÇOÅ@ÇRÇ™ÇPÇOÇOÅ@Ç»ÇÁspeedRate ÇÕÅ@ÇOÇ…Ç»ÇÈÅ@ílÇÕÇOÅ`ÇPÇï‘Ç∑
-        float speedRate = Mathf.InverseLerp(
-            _aura_startSpeedKmh,
-            _aura_maxSpeedKmh,
-            KmhSpeed
-        );
-        
-
-
-        float scale = Mathf.Lerp(
-            _aura_minScale,
-            _aura_maxScale,
-            speedRate
-        );
-
-        if (KmhSpeed <= _aura_startSpeedKmh) scale = 0f;
-
-            Vector3 targetScale = new Vector3(
-            _aura_baseScale.x * scale,
-            _aura_baseScale.y * scale,
-            _aura_baseScale.z
-        );
-
-        _aura.localScale = Vector3.Lerp(
-            _aura.localScale,
-            targetScale,
-            Time.deltaTime * _aura_smooth
-        );
     }
 }

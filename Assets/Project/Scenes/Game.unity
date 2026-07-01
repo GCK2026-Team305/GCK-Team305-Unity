@@ -190,6 +190,11 @@ WheelCollider:
   m_LayerOverridePriority: 0
   m_Enabled: 1
   m_ProvidesContacts: 0
+--- !u!198 &207307587 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 9099322814436793408, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
+  m_PrefabInstance: {fileID: 1055597886}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &215232161
 GameObject:
   m_ObjectHideFlags: 0
@@ -492,6 +497,11 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!198 &591321227 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 6363526353954794396, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
+  m_PrefabInstance: {fileID: 1055597886}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &631344442
 GameObject:
   m_ObjectHideFlags: 0
@@ -1716,8 +1726,24 @@ PrefabInstance:
       value: PlayerAura
       objectReference: {fileID: 0}
     - target: {fileID: 6363526353954794396, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
+      propertyPath: InitialModule.size3D
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6363526353954794396, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
       propertyPath: InitialModule.rotation3D
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6363526353954794396, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
+      propertyPath: InitialModule.startSize.scalar
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6363526353954794396, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
+      propertyPath: InitialModule.startSizeZ.scalar
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6363526353954794396, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
+      propertyPath: InitialModule.startLifetime.scalar
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 6363526353954794396, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
       propertyPath: InitialModule.startRotationY.scalar
@@ -1762,6 +1788,34 @@ PrefabInstance:
     - target: {fileID: 6424058517631579948, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8470633576491262908, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
+      propertyPath: InitialModule.size3D
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8470633576491262908, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
+      propertyPath: InitialModule.startSize.scalar
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8470633576491262908, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
+      propertyPath: InitialModule.startSizeY.scalar
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8470633576491262908, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
+      propertyPath: InitialModule.startLifetime.scalar
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 9099322814436793408, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
+      propertyPath: InitialModule.size3D
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9099322814436793408, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
+      propertyPath: InitialModule.startSizeY.scalar
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 9099322814436793408, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
+      propertyPath: InitialModule.startLifetime.scalar
+      value: 10
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1848,6 +1902,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1085001629}
   m_CullTransparentMesh: 1
+--- !u!198 &1140931461 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 8470633576491262908, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
+  m_PrefabInstance: {fileID: 1055597886}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1221041499
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4374,17 +4433,24 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4696088714375243770}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9625c85b5e394a549aeeb65a5542c074, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _aura: {fileID: 682888098}
-  _aura_minScale: 0
-  _aura_maxScale: 3
-  _aura_startSpeedKmh: 100
-  _aura_maxSpeedKmh: 300
-  _aura_smooth: 8
+  _auraParticleSizeSettingsList:
+  - _auraParticleSystem: {fileID: 1140931461}
+    _minStartSize: {x: 3, y: 3, z: 3}
+    _maxStartSize: {x: 3, y: 15, z: 3}
+  - _auraParticleSystem: {fileID: 207307587}
+    _minStartSize: {x: 2.7, y: 3, z: 2.7}
+    _maxStartSize: {x: 2.7, y: 15, z: 2.7}
+  - _auraParticleSystem: {fileID: 591321227}
+    _minStartSize: {x: 3, y: 3, z: 3}
+    _maxStartSize: {x: 15, y: 3, z: 15}
+  _auraStartSpeedKmh: 100
+  _auraMaxSpeedKmh: 300
+  _auraSmooth: 8
 --- !u!114 &4696088714375243775
 MonoBehaviour:
   m_ObjectHideFlags: 0
