@@ -34,9 +34,12 @@ public class PlayerDeathPresentationController : MonoBehaviour
     [Header("Effect")]
     [SerializeField] GameObject _explosionEffectPrefab;
     [SerializeField, Min(0.1f)] float _explosionScale = 4f;
-    [SerializeField, Range(0.1f, 2f)] float _explosionPlaybackSpeed = 0.45f;
+    [SerializeField, Range(0.1f, 2f)] float _explosionPlaybackSpeed = 0.6f;
     [SerializeField] Vector3 _explosionLocalOffset = new Vector3(0f, 0.35f, 0f);
     [SerializeField, Range(0f, 1f)] float _impactPositionWeight = 0.35f;
+    [SerializeField] bool _spawnExplosionCoreFill = true;
+    [SerializeField, Min(0.1f)] float _explosionCoreFillScale = 1.1f;
+    [SerializeField, Min(0.1f)] float _explosionCoreFillDuration = 1.35f;
 
     [Header("Camera")]
     [SerializeField] bool _focusCameraOnRider = true;
@@ -415,7 +418,222 @@ public class PlayerDeathPresentationController : MonoBehaviour
         GameObject effect = Instantiate(_explosionEffectPrefab, basePosition, Quaternion.identity);
         effect.transform.localScale *= _explosionScale;
         SlowExplosionPlayback(effect);
+        SpawnExplosionCoreFill(basePosition, _explosionScale);
         Destroy(effect, Mathf.Max(_effectLifetime, _sequenceDuration));
+    }
+
+    void SpawnExplosionCoreFill(Vector3 position, float effectScale)
+    {
+        if (!_spawnExplosionCoreFill)
+        {
+            return;
+        }
+
+        float scale = Mathf.Max(0.1f, effectScale * _explosionCoreFillScale);
+        float duration = Mathf.Max(0.1f, _explosionCoreFillDuration);
+        GameObject fillRoot = new GameObject("DeathExplosionCoreFill");
+        fillRoot.transform.position = position + Vector3.up * 0.45f;
+
+        ParticleSystem fireFill = CreateExplosionFillParticles(
+            fillRoot.transform,
+            "CoreFireFill",
+            scale,
+            duration,
+            20,
+            new Color(1f, 0.88f, 0.28f, 0.95f),
+            new Color(1f, 0.25f, 0.04f, 0.78f),
+            0.22f,
+            0.35f,
+            0.12f,
+            0.45f,
+            0.85f,
+            1.35f,
+            true);
+
+        ParticleSystem smokeFill = CreateExplosionFillParticles(
+            fillRoot.transform,
+            "CoreSmokeFill",
+            scale,
+            duration * 1.25f,
+            14,
+            new Color(0.16f, 0.13f, 0.11f, 0.72f),
+            new Color(0.38f, 0.31f, 0.24f, 0.56f),
+            0.32f,
+            0.6f,
+            0.06f,
+            0.24f,
+            0.75f,
+            1.5f,
+            false);
+
+        Light flashLight = fillRoot.AddComponent<Light>();
+        flashLight.type = LightType.Point;
+        flashLight.color = new Color(1f, 0.62f, 0.2f);
+        flashLight.range = 2.6f * scale;
+        flashLight.intensity = 4.5f;
+
+        fireFill.Play();
+        smokeFill.Play();
+        StartCoroutine(FadeExplosionLightRoutine(flashLight, duration));
+        Destroy(fillRoot, Mathf.Max(duration * 1.4f, _sequenceDuration));
+    }
+
+    static ParticleSystem CreateExplosionFillParticles(
+        Transform parent,
+        string objectName,
+        float scale,
+        float duration,
+        short burstCount,
+        Color startColorMin,
+        Color startColorMax,
+        float shapeRadius,
+        float startLifetime,
+        float speedMin,
+        float speedMax,
+        float sizeMin,
+        float sizeMax,
+        bool additive)
+    {
+        GameObject particleObject = new GameObject(objectName);
+        particleObject.SetActive(false);
+        particleObject.transform.SetParent(parent, false);
+
+        ParticleSystem particleSystem = particleObject.AddComponent<ParticleSystem>();
+        particleSystem.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+        ParticleSystem.MainModule main = particleSystem.main;
+        main.duration = duration;
+        main.loop = false;
+        main.playOnAwake = false;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = burstCount * 2;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(startLifetime * 0.72f, startLifetime);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(speedMin * scale, speedMax * scale);
+        main.startSize = new ParticleSystem.MinMaxCurve(sizeMin * scale, sizeMax * scale);
+        main.startColor = new ParticleSystem.MinMaxGradient(startColorMin, startColorMax);
+
+        ParticleSystem.EmissionModule emission = particleSystem.emission;
+        emission.rateOverTime = 0f;
+        emission.SetBursts(new[] { new ParticleSystem.Burst(0f, burstCount) });
+
+        ParticleSystem.ShapeModule shape = particleSystem.shape;
+        shape.enabled = true;
+        shape.shapeType = ParticleSystemShapeType.Sphere;
+        shape.radius = shapeRadius * scale;
+        shape.radiusThickness = 0.65f;
+
+        ParticleSystem.SizeOverLifetimeModule sizeOverLifetime = particleSystem.sizeOverLifetime;
+        sizeOverLifetime.enabled = true;
+        sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(
+            1f,
+            new AnimationCurve(
+                new Keyframe(0f, 0.45f),
+                new Keyframe(0.18f, 1f),
+                new Keyframe(1f, 0.62f)));
+
+        ParticleSystem.ColorOverLifetimeModule colorOverLifetime = particleSystem.colorOverLifetime;
+        colorOverLifetime.enabled = true;
+        Gradient colorGradient = new Gradient();
+        colorGradient.SetKeys(
+            new[]
+            {
+                new GradientColorKey(Color.white, 0f),
+                new GradientColorKey(Color.white, 1f)
+            },
+            new[]
+            {
+                new GradientAlphaKey(0f, 0f),
+                new GradientAlphaKey(1f, 0.08f),
+                new GradientAlphaKey(0.65f, 0.55f),
+                new GradientAlphaKey(0f, 1f)
+            });
+        colorOverLifetime.color = colorGradient;
+
+        ParticleSystem.NoiseModule noise = particleSystem.noise;
+        noise.enabled = true;
+        noise.strength = 0.45f;
+        noise.frequency = 1.4f;
+        noise.scrollSpeed = 0.65f;
+
+        ParticleSystemRenderer renderer = particleSystem.GetComponent<ParticleSystemRenderer>();
+        renderer.renderMode = ParticleSystemRenderMode.Billboard;
+        renderer.sortingOrder = additive ? 25 : 20;
+        Material material = CreateRuntimeParticleMaterial(additive);
+        if (material != null)
+        {
+            renderer.material = material;
+        }
+
+        particleObject.SetActive(true);
+        return particleSystem;
+    }
+
+    static Material CreateRuntimeParticleMaterial(bool additive)
+    {
+        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        if (shader == null)
+        {
+            shader = Shader.Find("Universal Render Pipeline/Unlit");
+        }
+
+        if (shader == null)
+        {
+            shader = Shader.Find("Sprites/Default");
+        }
+
+        if (shader == null)
+        {
+            return null;
+        }
+
+        Material material = new Material(shader);
+        if (material.HasProperty("_SrcBlend"))
+        {
+            material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        }
+
+        if (material.HasProperty("_DstBlend"))
+        {
+            material.SetFloat(
+                "_DstBlend",
+                (float)(additive ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha));
+        }
+
+        if (material.HasProperty("_ZWrite"))
+        {
+            material.SetFloat("_ZWrite", 0f);
+        }
+
+        if (material.HasProperty("_Surface"))
+        {
+            material.SetFloat("_Surface", 1f);
+        }
+
+        material.renderQueue = additive ? 3100 : 3000;
+        return material;
+    }
+
+    static IEnumerator FadeExplosionLightRoutine(Light light, float duration)
+    {
+        if (light == null)
+        {
+            yield break;
+        }
+
+        float initialIntensity = light.intensity;
+        float elapsed = 0f;
+        while (light != null && elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float progress = Mathf.Clamp01(elapsed / duration);
+            light.intensity = Mathf.Lerp(initialIntensity, 0f, progress * progress);
+            yield return null;
+        }
+
+        if (light != null)
+        {
+            light.intensity = 0f;
+        }
     }
 
     void SlowExplosionPlayback(GameObject effect)
@@ -616,7 +834,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
     {
         if (flashImage != null)
         {
-            flashImage.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.32f, 0f, Mathf.Clamp01(progress / 0.08f)));
+            flashImage.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.18f, 0f, Mathf.Clamp01(progress / 0.06f)));
         }
 
         if (fadeImage != null)
@@ -627,14 +845,14 @@ public class PlayerDeathPresentationController : MonoBehaviour
 
         if (reasonPanel != null)
         {
-            float panelAlpha = Mathf.Lerp(0f, 0.68f, Mathf.Clamp01((progress - 0.22f) / 0.18f));
+            float panelAlpha = Mathf.Lerp(0f, 0.74f, Mathf.Clamp01((progress - 0.12f) / 0.12f));
             reasonPanel.color = new Color(0f, 0f, 0f, panelAlpha);
         }
 
         if (reasonText != null)
         {
-            float textAlpha = Mathf.Clamp01((progress - 0.22f) / 0.18f);
-            reasonText.color = new Color(1f, 0.9f, 0.48f, textAlpha);
+            float textAlpha = Mathf.Clamp01((progress - 0.12f) / 0.12f);
+            reasonText.color = new Color(1f, 0.92f, 0.55f, textAlpha);
         }
     }
 
@@ -656,6 +874,8 @@ public class PlayerDeathPresentationController : MonoBehaviour
         _ragdollColliderLengthScale = Mathf.Clamp(_ragdollColliderLengthScale, 0.1f, 1f);
         _explosionScale = Mathf.Max(0.1f, _explosionScale);
         _explosionPlaybackSpeed = Mathf.Clamp(_explosionPlaybackSpeed, 0.1f, 2f);
+        _explosionCoreFillScale = Mathf.Max(0.1f, _explosionCoreFillScale);
+        _explosionCoreFillDuration = Mathf.Max(0.1f, _explosionCoreFillDuration);
         _cameraFollowSmooth = Mathf.Max(0f, _cameraFollowSmooth);
         _cameraShakeDuration = Mathf.Max(0f, _cameraShakeDuration);
         _cameraShakeStrength = Mathf.Max(0f, _cameraShakeStrength);
