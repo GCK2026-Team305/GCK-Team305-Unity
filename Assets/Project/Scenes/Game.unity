@@ -4643,6 +4643,7 @@ GameObject:
   - component: {fileID: 4696088714375243775}
   - component: {fileID: 4696088714375243776}
   - component: {fileID: 4696088714375243777}
+  - component: {fileID: 4696088714375243778}
   m_Layer: 6
   m_Name: SuperMotors_8_
   m_TagString: Player
@@ -4784,6 +4785,45 @@ MonoBehaviour:
   armedSpeedKmh: 1
   gameOverSpeedKmh: 10
   zeroSpeedDuration: 0.25
+--- !u!114 &4696088714375243778
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4696088714375243770}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0037b5225674ab79b2cf7b90f01952d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _sequenceDuration: 2.8
+  _effectLifetime: 2.6
+  _bikeVelocityChange: {x: -5, y: 8, z: 7}
+  _bikeAngularVelocity: {x: 8, y: 2, z: -6}
+  _disableWheelCollidersOnDeath: 1
+  _riderRootName: PlayerArmature
+  _createRuntimeRagdoll: 1
+  _riderVelocityChange: {x: 0, y: 14, z: 12}
+  _riderAngularVelocity: {x: 6, y: 4, z: -3}
+  _riderTotalMass: 65
+  _ragdollBaseRadius: 0.08
+  _ragdollColliderLengthScale: 0.65
+  _explosionEffectPrefab: {fileID: 1864017516657732696, guid: 8bd0d38e61c0312429e415a26068fa8f, type: 3}
+  _explosionScale: 4
+  _explosionPlaybackSpeed: 0.6
+  _explosionLocalOffset: {x: 0, y: 0.35, z: 0}
+  _impactPositionWeight: 0.35
+  _spawnExplosionCoreFill: 1
+  _explosionCoreFillScale: 1.1
+  _explosionCoreFillDuration: 1.35
+  _focusCameraOnRider: 1
+  _cameraFollowOffset: {x: 0, y: 2.1, z: -5.5}
+  _cameraFollowSmooth: 12
+  _cameraShakeDuration: 0.45
+  _cameraShakeStrength: 0.18
+  _zeroSpeedReasonText: "\u901F\u5EA6\u4E0D\u8DB3"
+  _lowSpeedEnemyContactReasonText: "\u901F\u5EA6\u4E0D\u8DB3\u3067\u63A5\u89E6"
 --- !u!23 &4698817129982554080
 MeshRenderer:
   m_ObjectHideFlags: 0
