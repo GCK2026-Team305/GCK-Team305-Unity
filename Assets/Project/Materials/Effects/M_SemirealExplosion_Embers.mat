@@ -29,14 +29,14 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _AlphaPower: 0.95
-    - _Brightness: 1.12
+    - _AlphaPower: 0.92
+    - _Brightness: 1.25
     - _Cull: 0
     - _DstBlend: 1
     - _SrcBlend: 5
     - _ZTest: 4
     - _ZWrite: 0
     m_Colors:
-    - _BaseColor: {r: 0.9607843, g: 0.6392157, b: 0.29411766, a: 0.8}
+    - _BaseColor: {r: 0.9098039, g: 0.5647059, b: 0.24705882, a: 0.84}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

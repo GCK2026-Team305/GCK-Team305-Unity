@@ -16,7 +16,7 @@ Material:
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: 2000
+  m_CustomRenderQueue: 3000
   stringTagMap: {}
   disabledShaderPasses: []
   m_LockedProperties: 
@@ -24,26 +24,26 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 423a14d497fb13e489851b815032b305, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Ambient: 0.36
+    - _Ambient: 0.44
     - _Brightness: 0.78
-    - _Cull: 2
-    - _DstBlend: 0
-    - _NoiseScale: 4
-    - _NoiseStrength: 0.42
+    - _Cull: 0
+    - _DstBlend: 10
+    - _NoiseScale: 3.6
+    - _NoiseStrength: 0.46
     - _RimPower: 2.4
-    - _RimStrength: 0.06
-    - _SrcBlend: 1
-    - _SurfaceContrast: 0.58
+    - _RimStrength: 0.03
+    - _SrcBlend: 5
+    - _SurfaceContrast: 0.52
     - _ZTest: 4
-    - _ZWrite: 1
+    - _ZWrite: 0
     m_Colors:
-    - _BaseColor: {r: 0.29803923, g: 0.14117648, b: 0.09411765, a: 1}
+    - _BaseColor: {r: 0.12941177, g: 0.09411765, b: 0.07450981, a: 0.78}
     - _LightDirection: {r: 0.36, g: 0.8, b: -0.44, a: 0}
-    - _RimColor: {r: 0.78039217, g: 0.3529412, b: 0.14117648, a: 0.1}
+    - _RimColor: {r: 0.47843137, g: 0.23137255, b: 0.12941177, a: 0.04}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

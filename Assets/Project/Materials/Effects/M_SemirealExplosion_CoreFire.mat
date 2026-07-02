@@ -24,26 +24,26 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 8ec0e1b3dd920ac44915c50f048439be, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Ambient: 0.5
-    - _Brightness: 1.02
+    - _Ambient: 0.34
+    - _Brightness: 0.92
     - _Cull: 2
     - _DstBlend: 0
-    - _NoiseScale: 3.2
-    - _NoiseStrength: 0.46
-    - _RimPower: 2.2
-    - _RimStrength: 0.07
+    - _NoiseScale: 4.2
+    - _NoiseStrength: 0.55
+    - _RimPower: 2
+    - _RimStrength: 0.1
     - _SrcBlend: 1
-    - _SurfaceContrast: 0.54
+    - _SurfaceContrast: 0.76
     - _ZTest: 4
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.8392157, g: 0.41568628, b: 0.15686275, a: 1}
+    - _BaseColor: {r: 0.78431374, g: 0.3529412, b: 0.12941177, a: 1}
     - _LightDirection: {r: 0.36, g: 0.8, b: -0.44, a: 0}
-    - _RimColor: {r: 0.9411765, g: 0.6313726, b: 0.23137255, a: 0.09}
+    - _RimColor: {r: 0.9411765, g: 0.6039216, b: 0.23529412, a: 0.08}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

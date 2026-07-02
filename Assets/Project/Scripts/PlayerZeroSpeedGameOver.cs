@@ -12,6 +12,7 @@ public class PlayerZeroSpeedGameOver : MonoBehaviour
     [SerializeField, Min(0f)] float gameOverSpeedKmh = 10f;
     [SerializeField, Min(0f)] float zeroSpeedDuration = 0.25f;
 
+    PlayerDeathPresentationController _deathPresentationController;
     bool isArmed;
     float zeroSpeedTimer;
 
@@ -21,6 +22,8 @@ public class PlayerZeroSpeedGameOver : MonoBehaviour
         {
             shockwaveState = GetComponent<PlayerShockwaveState>();
         }
+
+        _deathPresentationController = GetComponent<PlayerDeathPresentationController>();
     }
 
     void Update()
@@ -44,7 +47,7 @@ public class PlayerZeroSpeedGameOver : MonoBehaviour
             zeroSpeedTimer += Time.deltaTime;
             if (zeroSpeedTimer >= zeroSpeedDuration)
             {
-                GameOverSceneLoader.TryLoad(gameOverSceneName);
+                TryStartGameOver();
             }
 
             return;
@@ -58,5 +61,16 @@ public class PlayerZeroSpeedGameOver : MonoBehaviour
         armedSpeedKmh = Mathf.Max(0f, armedSpeedKmh);
         gameOverSpeedKmh = Mathf.Max(0f, gameOverSpeedKmh);
         zeroSpeedDuration = Mathf.Max(0f, zeroSpeedDuration);
+    }
+
+    void TryStartGameOver()
+    {
+        if (_deathPresentationController != null &&
+            _deathPresentationController.TryPlay(DeathCauseType.ZeroSpeed, gameOverSceneName, transform.position))
+        {
+            return;
+        }
+
+        GameOverSceneLoader.TryLoad(gameOverSceneName);
     }
 }
