@@ -1,11 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-
-
 public class SpeedAura : MonoBehaviour
 {
     private const string PLAYER_TAG = "Player";
+    private const string PLAYER_AURA_TAG = "PlayerAura";
 
     [System.Serializable]
     private class AuraParticleSizeSettings
@@ -23,30 +22,31 @@ public class SpeedAura : MonoBehaviour
     private List<AuraParticleSizeSettings> _auraParticleSizeSettingsList
         = new List<AuraParticleSizeSettings>();
 
-   
-
     [SerializeField] private float _auraStartSpeedKmh = 100.0f;
     [SerializeField] private float _auraMaxSpeedKmh = 300.0f;
     [SerializeField] private float _auraSmooth = 8.0f;
 
+    [SerializeField] private float _auraMinColliderRadius = 1.0f;
+    [SerializeField] private float _auraMaxColliderRadius = 3.0f;
+
     private readonly List<Vector3> _currentStartSizes = new List<Vector3>();
 
     private Rigidbody _bikeRigidbody;
-    private bool _isAuraVisible;
-
-    
     private BikeController _auraBikeController;
+    private CapsuleCollider _playerAuraCapsuleCollider;
+
+    private bool _isAuraVisible;
+    private float _currentAuraColliderRadius;
 
     private void Start()
     {
         InitializeCurrentStartSizes();
         SetPlayerRigidbody();
+        SetPlayerAuraCapsuleCollider();
+        SetBikeController();
         StopAuraParticles();
-        GameObject _auraPlayer = GameObject.FindWithTag(PLAYER_TAG);
-        _auraBikeController = _auraPlayer.GetComponent<BikeController>();
 
-        _auraMaxSpeedKmh = _auraBikeController.MaxSpeed;
-
+        _currentAuraColliderRadius = _auraMinColliderRadius;
     }
 
     private void Update()
@@ -66,6 +66,7 @@ public class SpeedAura : MonoBehaviour
         );
 
         ApplyAuraParticleStartSizes(speedRate, shouldShowAura);
+        ApplyAuraColliderRadius(speedRate, shouldShowAura);
     }
 
     private void InitializeCurrentStartSizes()
@@ -130,6 +131,35 @@ public class SpeedAura : MonoBehaviour
         _isAuraVisible = shouldShowAura;
     }
 
+    private void ApplyAuraColliderRadius(float speedRate, bool shouldShowAura)
+    {
+        if (_playerAuraCapsuleCollider == null)
+        {
+            return;
+        }
+
+        _playerAuraCapsuleCollider.enabled = shouldShowAura;
+
+        if (!shouldShowAura)
+        {
+            return;
+        }
+
+        float targetRadius = Mathf.Lerp(
+            _auraMinColliderRadius,
+            _auraMaxColliderRadius,
+            speedRate
+        );
+
+        _currentAuraColliderRadius = Mathf.Lerp(
+            _currentAuraColliderRadius,
+            targetRadius,
+            Time.deltaTime * _auraSmooth
+        );
+
+        _playerAuraCapsuleCollider.radius = _currentAuraColliderRadius;
+    }
+
     private void SetParticleStartSize3D(ParticleSystem auraParticleSystem, Vector3 startSize)
     {
         ParticleSystem.MainModule mainModule = auraParticleSystem.main;
@@ -182,5 +212,54 @@ public class SpeedAura : MonoBehaviour
         {
             Debug.LogError("PlayerからRigidbodyを取得できませんでした");
         }
+    }
+
+    private void SetBikeController()
+    {
+        GameObject player = GameObject.FindWithTag(PLAYER_TAG);
+
+        if (player == null)
+        {
+            return;
+        }
+
+        _auraBikeController = player.GetComponent<BikeController>();
+
+        if (_auraBikeController == null)
+        {
+            _auraBikeController = player.GetComponentInParent<BikeController>();
+        }
+
+        if (_auraBikeController == null)
+        {
+            _auraBikeController = player.GetComponentInChildren<BikeController>();
+        }
+
+        if (_auraBikeController != null)
+        {
+            _auraMaxSpeedKmh = _auraBikeController.MaxSpeed;
+        }
+    }
+
+    private void SetPlayerAuraCapsuleCollider()
+    {
+        GameObject playerAura = GameObject.FindWithTag(PLAYER_AURA_TAG);
+
+        if (playerAura == null)
+        {
+            Debug.LogError("PlayerAuraタグのオブジェクトが見つかりません");
+            return;
+        }
+
+        _playerAuraCapsuleCollider = playerAura.GetComponent<CapsuleCollider>();
+
+        if (_playerAuraCapsuleCollider == null)
+        {
+            Debug.LogError("PlayerAuraタグのオブジェクトからCapsuleColliderを取得できませんでした");
+            return;
+        }
+
+        _playerAuraCapsuleCollider.enabled = false;
+        _playerAuraCapsuleCollider.radius = _auraMinColliderRadius;
     }
 }
