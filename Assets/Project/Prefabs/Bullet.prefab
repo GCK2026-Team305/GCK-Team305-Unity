@@ -125,7 +125,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _bulletSpped: 20
-  _bulletTime: 10
+  _bulletTime: 30
+  _hitEffect: {fileID: 5942996845154224259, guid: 943b54a7cc52f4746ae3b8afe6323fa7, type: 3}
   _useRatio: 1
   _slowdownSpeed: 0
   _slowdownRatio: 15
@@ -285,6 +286,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20b92b8cc1f64be459c662d9d46295cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _Length: 500
+  _Length: 300
   _PreviewTime: 1
   _LinePreviewPrefab: {fileID: 2458734709391478448, guid: 3e24b4dded3371f4c92040b32a72cecd, type: 3}

@@ -44,7 +44,7 @@ public class EnemyShockwaveBreakthrough : MonoBehaviour
 
         if (!playerState.CanBreakThroughEnemies)
         {
-            GameOverSceneLoader.TryLoad(gameOverSceneName);
+            TryStartGameOver(playerState);
             return;
         }
 
@@ -67,5 +67,19 @@ public class EnemyShockwaveBreakthrough : MonoBehaviour
         );
 
         rb.AddForce(impulse, ForceMode.Impulse);
+    }
+
+    void TryStartGameOver(PlayerShockwaveState playerState)
+    {
+        PlayerDeathPresentationController deathPresentationController =
+            playerState.GetComponent<PlayerDeathPresentationController>();
+
+        if (deathPresentationController != null &&
+            deathPresentationController.TryPlay(DeathCauseType.LowSpeedEnemyContact, gameOverSceneName, transform.position))
+        {
+            return;
+        }
+
+        GameOverSceneLoader.TryLoad(gameOverSceneName);
     }
 }

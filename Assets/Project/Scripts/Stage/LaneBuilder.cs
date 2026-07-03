@@ -10,14 +10,14 @@ public class LaneBuilder : MonoBehaviour
         random,
     }
     [SerializeField] PlaceMethod method;
-    [SerializeField] float renderPartRadius = partSize * 5;
+    [SerializeField, Range(1, 400)] float partSize = 40f; // !!CHANGING THIS VALUE MAY CAUSE ERRORS!! //
+    [SerializeField] float renderPartRadius = 40 * 5;
     [SerializeField] Transform _partsGenerateTarget;
     [SerializeField] List<GameObject> parts;
     [SerializeField, ReadOnly] Vector3 firstPartPos = Vector3.zero;
     [SerializeField, ReadOnly] Vector3 placePos = Vector3.zero;
     int lastPartIndex = 0;
     [SerializeField, ReadOnly] List<GameObject> placedParts = new List<GameObject>();
-    const float partSize = 40f; // !!CHANGING THIS VALUE MAY CAUSE ERRORS!! //
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

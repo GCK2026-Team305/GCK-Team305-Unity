@@ -149,6 +149,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   method: 0
+  partSize: 40
   renderPartRadius: 1200
   _partsGenerateTarget: {fileID: 708903440}
   parts:
