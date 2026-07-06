@@ -1,47 +1,54 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.Playables;
 
 public class GameStartManager : MonoBehaviour
 {
-    // どこからでも現在の状態を確認できるstatic変数
-    public static bool IsGameStarted { get; private set; } = false;
+    public static bool IsGameStarted { get; private set; }
 
-    [Header("UI設定")]
-    [Tooltip("「Enterでスタート」と書かれたUIオブジェクトをアタッチします")]
+    [Header("UI")]
     public GameObject startUI;
 
-    [Header("プレイヤー設定")]
-    [Tooltip("プレイヤーの BikeController コンポーネントをアタッチします")]
+    [Header("Player")]
     public BikeController bikeController;
 
-    [Header("スタート時の速度設定")]
-    [Tooltip("Enterを押した瞬間に与える前進速度の強さです（数字が大きいほど速くなります）")]
 
-    public float startSpeed = 20f;
-    private Rigidbody playerRb;
+    [Header("Camera")]
+    public Camera gameCamera;
+    public Camera openingCamera;
+
+    [Header("Timeline")]
+    public PlayableDirector startTimeline;
+
+    private bool isStarting = false;
 
     void Start()
     {
-        // シーンが読み込まれたら必ずfalseに戻す
         IsGameStarted = false;
 
-        // ゲーム開始前はUIを表示する
-        if (startUI != null) startUI.SetActive(true);
+        // タイトル画面表示
+        if (startUI != null)
+            startUI.SetActive(true);
 
-        // バイクからRigidbodyコンポーネントを取得し、最初はバイクの動きを止めておく
+        // プレイヤー操作無効
         if (bikeController != null)
-        {
-            playerRb = bikeController.GetComponent<Rigidbody>();
             bikeController.enabled = false;
-        }
+
+        // カメラ切り替え
+        if (gameCamera != null)
+            gameCamera.enabled = false;
+
+        if (openingCamera != null)
+            openingCamera.enabled = true;
     }
 
     void Update()
     {
-        // すでにスタート済みなら、このUpdate処理は無視する
-        if (IsGameStarted) return;
+        if (IsGameStarted || isStarting)
+            return;
 
-        // Enterキー（Return）が押されたらスタート処理を実行
-        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        if (Input.GetKeyDown(KeyCode.Return) ||
+            Input.GetKeyDown(KeyCode.KeypadEnter))
         {
             ExecuteStartSequence();
         }
@@ -49,12 +56,50 @@ public class GameStartManager : MonoBehaviour
 
     void ExecuteStartSequence()
     {
+        isStarting = true;
+
+        // UI非表示
+        if (startUI != null)
+            startUI.SetActive(false);
+
+        // Timeline再生
+        if (startTimeline != null)
+        {
+            startTimeline.Play();
+
+            // Timelineの長さが取得できない問題があるので
+            // とりあえず5秒固定
+            StartCoroutine(StartAfterTimeline());
+        }
+        else
+        {
+            StartGame();
+        }
+    }
+
+    IEnumerator StartAfterTimeline()
+    {
+        yield return new WaitForSeconds(5f);
+
+        StartGame();
+    }
+
+    void StartGame()
+    {
         IsGameStarted = true;
 
-        // 1. スタート画面のUIを非表示にする
-        if (startUI != null) startUI.SetActive(false);
+        // 演出カメラOFF
+        if (openingCamera != null)
+            openingCamera.enabled = false;
 
-        // 2. バイクの本来の移動プログラム（自動前進など）をオンにする
-        if (bikeController != null) bikeController.enabled = true;
+        // ゲームカメラON
+        if (gameCamera != null)
+            gameCamera.enabled = true;
+
+        // プレイヤー操作開始
+        if (bikeController != null)
+            bikeController.enabled = true;
+
+        Debug.Log("ゲーム開始");
     }
 }
