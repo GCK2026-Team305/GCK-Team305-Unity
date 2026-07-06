@@ -1,0 +1,66 @@
+name: pullreq title change
+permissions:
+  pull-requests: write
+  contents: read
+on:
+  pull_request:
+    types: [opened, reopened, edited]
+    branches:
+      - 'prototype/**'
+      - 'alpha/**'
+      - 'beta/**'
+      - 'masterup/**'
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+jobs:
+  release_edit_title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - name: Edit Pull Request Title
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          PREFIX=""
+          if [ "$BASE_BRANCH" != "$DEFAULT_BRANCH" ]; then
+              PREFIX="❗️"
+          fi
+          if [[ "$PR_TITLE" =~ ^([0-9#,\ :]+):(.*)$ ]]; then
+              RAW_ISSUES=$(echo "${BASH_REMATCH[1]}" | tr -d ' ')
+              CLEAN_CONTENT=$(echo "${BASH_REMATCH[2]}" | xargs)
+              
+              NEW_TITLE="${PREFIX}[${BASE_BRANCH} <- ${HEAD_BRANCH}] \"${CLEAN_CONTENT}\" (Ref: ${RAW_ISSUES})"
+              
+              IFS=',' read -r -a ISSUE_ARRAY <<< "$RAW_ISSUES"
+              
+              FIX_TEXT=""
+              for issue in "${ISSUE_ARRAY[@]}"; do
+                  if [ -z "$FIX_TEXT" ]; then
+                      FIX_TEXT="fix: $issue"
+                  else
+                      FIX_TEXT="${FIX_TEXT}"$'\n'"fix: $issue"
+                  fi
+              done
+              
+              if [ -z "$PR_BODY" ]; then
+                  NEW_BODY="$FIX_TEXT"
+              else
+                  NEW_BODY="${PR_BODY}"$'\n\n'"${FIX_TEXT}"
+              fi
+          else
+              CLEAN_CONTENT=$(echo "$PR_TITLE" | xargs)
+              NEW_TITLE="[${BASE_BRANCH} <- ${HEAD_BRANCH}] \"${CLEAN_CONTENT}\""
+              NEW_BODY="$PR_BODY"
+          fi
+
+          gh pr edit "$PR_NUMBER" --title "$NEW_TITLE" --body "$NEW_BODY"
+

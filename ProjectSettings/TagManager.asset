@@ -5,6 +5,11 @@ TagManager:
   serializedVersion: 3
   tags:
   - CinemachineTarget
+  - Enemy
+  - PlayerAura
+  - OutArea
+  - StagePart
+  - Road
   layers:
   - Default
   - TransparentFX
@@ -15,9 +20,9 @@ TagManager:
   - Player
   - Wheels
   - Vehicle
-  - 
-  - 
-  - 
+  - Enemy
+  - Outside
+  - Bullet
   - 
   - 
   - 

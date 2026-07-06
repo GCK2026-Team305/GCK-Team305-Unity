@@ -1,0 +1,92 @@
+﻿using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+public class EnemySpawnManager : MonoBehaviour
+{
+    [SerializeField] private Transform _playerTransform;
+    [SerializeField] private List<GameObject> _enemyPrefabs = new List<GameObject>();
+
+    //最初の敵のスポーン位置
+    [SerializeField] private float _firstSpawnDistance = 20f;
+    //三つの集団の間隔
+    [SerializeField] private float _enemySpawnIntervalZ = 15f;
+    //敵の集団を通り過ぎてから離れた距離で消える
+    [SerializeField] private float _enemyDeleteDistanceBehindPlayer = 40f;
+
+    //敵を追加可能List
+    private readonly List<GameObject> _spawnedEnemies = new List<GameObject>();
+
+
+    private void Start()
+    {
+        SpawnRegisteredEnemies();
+    }
+
+    private void Update()
+    {
+        DeletePassedEnemies();
+    }
+
+    private void SpawnRegisteredEnemies()
+    {
+        if (_playerTransform == null || _enemyPrefabs.Count == 0)
+        {
+            return;
+        }
+
+        for (int i = 0; i < _enemyPrefabs.Count; i++)
+        {
+            GameObject enemyPrefab = _enemyPrefabs[i];
+
+            if (enemyPrefab == null)
+            {
+                continue;
+            }
+
+            Vector3 spawnPosition = new Vector3(
+                _playerTransform.position.x,
+                _playerTransform.position.y,
+                _playerTransform.position.z + _firstSpawnDistance + (_enemySpawnIntervalZ * i)
+            );
+
+            GameObject enemy = Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
+            _spawnedEnemies.Add(enemy);
+
+            if (GameManager.Instance != null)
+            {
+                int enemyCount = enemyPrefab.transform.childCount;
+                GameManager.Instance.AddTotalEnemy(enemyCount);
+            }
+        }
+    }
+
+    private void DeletePassedEnemies()
+    {
+        if (_playerTransform == null)
+        {
+            return;
+        }
+
+        for (int i = _spawnedEnemies.Count - 1; i >= 0; i--)
+        {
+            GameObject enemy = _spawnedEnemies[i];
+
+            if (enemy == null)
+            {
+                _spawnedEnemies.RemoveAt(i);
+                continue;
+            }
+
+            bool isFarBehindPlayer = enemy.transform.position.z
+                < _playerTransform.position.z - _enemyDeleteDistanceBehindPlayer;
+
+            if (isFarBehindPlayer)
+            {
+                Destroy(enemy);
+                _spawnedEnemies.RemoveAt(i);
+            }
+        }
+    }
+}
+

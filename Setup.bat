@@ -1,21 +1,13 @@
 @echo off
 setlocal
 
-net session >nul 2>&1
-if %errorlevel% neq 0 (
-    powershell start-process wt.exe -ArgumentList 'cmd.exe /c \"%~f0\"' -verb runas
-    exit /b
-)
-cd /d %~dp0
+echo %~dp0
 
 echo Setup Git Large File Storage...
 git lfs install
 git lfs pull
-if errorlevel 1 goto :LFS_FAILED
 git lfs fetch --all
-if errorlevel 1 goto :LFS_FAILED
 git lfs checkout
-if errorlevel 1 goto :LFS_FAILED
 echo Fetch Success.
 goto :LFS_DONE
 
@@ -25,7 +17,6 @@ pause
 exit /b 1
 
 :LFS_DONE
-
 
 set "CERT_NAME=NHAT13BWakabayashi"
 set "CERT_FILE=%~dp0GCK2026T305ST.cer"
@@ -75,12 +66,8 @@ certutil -addstore -f "TrustedPublisher" "%CERT_FILE%" >nul
 :LAUNCH_EXE
 if exist "%EXE_FILE%" (
     cd /d "%~dp0"
-    wt cmd.exe /c "cd /d %~dp0 && %EXE_FILE%"
-    
+    start "" "%EXE_FILE%" %*
 ) else (
         echo [ERROR] Executable '%EXE_FILE%' not found.
     pause
 )
-
-timeout /t 5 /nobreak > nul
-exit
