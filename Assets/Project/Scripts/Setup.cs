@@ -8,7 +8,8 @@ public class Setup : MonoBehaviour
     [SerializeField, SceneDropdown] string _stageScene;
     void Start()
     {
-        SceneManager.LoadScene(_stageScene, LoadSceneMode.Additive);
+        string selectedStageScene = PlayerPrefs.GetString(StageSelect.SelectedStageKey, _stageScene);
+        SceneManager.LoadScene(selectedStageScene, LoadSceneMode.Additive);
     }
 
     // Update is called once per frame
