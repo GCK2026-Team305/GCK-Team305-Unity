@@ -1,72 +1,37 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class SpeedUI : MonoBehaviour
 {
     const float KilometersPerHourPerMeterPerSecond = 3.6f;
     const float DefaultDisplayMaxSpeedKmh = 300f;
+    const float PreferredWidth = 240f;
+    const float PreferredHeight = 126f;
 
     BikeController controller;
     PlayerShockwaveState shockwaveState;
     TextMeshProUGUI speedValueText;
     TextMeshProUGUI thresholdLabel;
+    TextMeshProUGUI unitText;
+    RectTransform rootRect;
+    LayoutElement layoutElement;
     RectTransform barFillRect;
     RectTransform thresholdMarkerRect;
     RectTransform thresholdLabelRect;
     int displayedSpeedKmh = int.MinValue;
     bool displayedBreakthroughState;
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void RegisterSceneLoaded()
+    public static SpeedUI CreateHud(Transform parent)
     {
-        SceneManager.sceneLoaded -= HandleSceneLoaded;
-        SceneManager.sceneLoaded += HandleSceneLoaded;
-    }
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void CreateAfterFirstSceneLoad()
-    {
-        CreateAfterSceneLoad();
-    }
-
-    static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        // ミカより：Restart後のGameシーンでもHUDを作り直す
-        CreateAfterSceneLoad();
-    }
-
-    static void CreateAfterSceneLoad()
-    {
-        if (FindFirstObjectByType<SpeedUI>() != null)
-        {
-            return;
-        }
-
-        BikeController bikeController = FindFirstObjectByType<BikeController>();
-        PlayerShockwaveState playerShockwaveState = FindFirstObjectByType<PlayerShockwaveState>();
-        if (bikeController == null && playerShockwaveState == null)
-        {
-            return;
-        }
-
-        Canvas canvas = FindHudCanvas();
-        if (canvas == null)
-        {
-            canvas = CreateFallbackCanvas();
-        }
-
-        SpeedUI speedUI = CreateHud(canvas.transform);
-        if (bikeController != null)
-        {
-            speedUI.SetController(bikeController);
-        }
-
-        if (playerShockwaveState != null)
-        {
-            speedUI.SetShockwaveState(playerShockwaveState);
-        }
+        GameObject hudObject = new GameObject(
+            "SpeedUI",
+            typeof(RectTransform),
+            typeof(CanvasGroup),
+            typeof(LayoutElement)
+        );
+        hudObject.transform.SetParent(parent, false);
+        return hudObject.AddComponent<SpeedUI>();
     }
 
     public void SetController(BikeController bikeController)
@@ -86,6 +51,38 @@ public class SpeedUI : MonoBehaviour
         UpdateSpeedText(true);
     }
 
+    public void ApplyLayout(float width, float height)
+    {
+        float layoutScale = ResolveLayoutScale(width, height);
+
+        if (rootRect != null)
+        {
+            rootRect.sizeDelta = new Vector2(width, height);
+        }
+
+        if (layoutElement != null)
+        {
+            layoutElement.minWidth = width;
+            layoutElement.preferredWidth = width;
+            layoutElement.minHeight = height;
+            layoutElement.preferredHeight = height;
+        }
+
+        if (thresholdMarkerRect != null)
+        {
+            thresholdMarkerRect.sizeDelta = new Vector2(4f * layoutScale, 14f * layoutScale);
+        }
+
+        if (thresholdLabelRect != null)
+        {
+            thresholdLabelRect.sizeDelta = new Vector2(58f * layoutScale, 18f * layoutScale);
+        }
+
+        SetFontSize(speedValueText, 56f, layoutScale);
+        SetFontSize(unitText, 22f, layoutScale);
+        SetFontSize(thresholdLabel, 12f, layoutScale);
+    }
+
     void Awake()
     {
         BuildVisuals();
@@ -103,75 +100,31 @@ public class SpeedUI : MonoBehaviour
         UpdateSpeedText(false);
     }
 
-    static SpeedUI CreateHud(Transform parent)
-    {
-        GameObject hudObject = new GameObject("SpeedUI", typeof(RectTransform), typeof(CanvasGroup));
-        hudObject.transform.SetParent(parent, false);
-        return hudObject.AddComponent<SpeedUI>();
-    }
-
-    static Canvas FindHudCanvas()
-    {
-        Canvas[] canvases = FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-        Canvas fallbackCanvas = null;
-
-        for (int i = 0; i < canvases.Length; i++)
-        {
-            Canvas canvas = canvases[i];
-            if (canvas == null || !canvas.isRootCanvas)
-            {
-                continue;
-            }
-
-            if (canvas.renderMode == RenderMode.ScreenSpaceOverlay || canvas.renderMode == RenderMode.ScreenSpaceCamera)
-            {
-                return canvas;
-            }
-
-            if (fallbackCanvas == null)
-            {
-                fallbackCanvas = canvas;
-            }
-        }
-
-        return fallbackCanvas;
-    }
-
-    static Canvas CreateFallbackCanvas()
-    {
-        GameObject canvasObject = new GameObject("SpeedUI Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
-        Canvas canvas = canvasObject.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.pixelPerfect = true;
-
-        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1280f, 720f);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
-
-        return canvas;
-    }
-
     void BuildVisuals()
     {
-        RectTransform root = GetComponent<RectTransform>();
-        root.anchorMin = new Vector2(1f, 1f);
-        root.anchorMax = new Vector2(1f, 1f);
-        root.pivot = new Vector2(1f, 1f);
-        root.anchoredPosition = new Vector2(-28f, -28f);
-        root.sizeDelta = new Vector2(210f, 126f);
+        rootRect = GetComponent<RectTransform>();
+        rootRect.anchorMin = new Vector2(0.5f, 0.5f);
+        rootRect.anchorMax = new Vector2(0.5f, 0.5f);
+        rootRect.pivot = new Vector2(0.5f, 0.5f);
+
+        layoutElement = GetComponent<LayoutElement>();
+        if (layoutElement == null)
+        {
+            layoutElement = gameObject.AddComponent<LayoutElement>();
+        }
 
         CanvasGroup canvasGroup = GetComponent<CanvasGroup>();
+        if (canvasGroup == null)
+        {
+            canvasGroup = gameObject.AddComponent<CanvasGroup>();
+        }
+
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
 
-        Image background = CreateImage(transform, "Background", new Color(0f, 0f, 0f, 0.45f));
+        Image background = CreateImage(transform, "Background", new Color(0f, 0f, 0f, 0.48f));
         RectTransform backgroundRect = background.GetComponent<RectTransform>();
-        backgroundRect.anchorMin = Vector2.zero;
-        backgroundRect.anchorMax = Vector2.one;
-        backgroundRect.offsetMin = Vector2.zero;
-        backgroundRect.offsetMax = Vector2.zero;
+        Stretch(backgroundRect);
 
         speedValueText = CreateText(transform, "SpeedValue", "0", 56f, FontStyles.Bold);
         RectTransform valueRect = speedValueText.GetComponent<RectTransform>();
@@ -180,7 +133,7 @@ public class SpeedUI : MonoBehaviour
         valueRect.offsetMin = Vector2.zero;
         valueRect.offsetMax = Vector2.zero;
 
-        TextMeshProUGUI unitText = CreateText(transform, "SpeedUnit", "km/h", 22f, FontStyles.Normal);
+        unitText = CreateText(transform, "SpeedUnit", "km/h", 22f, FontStyles.Normal);
         RectTransform unitRect = unitText.GetComponent<RectTransform>();
         unitRect.anchorMin = new Vector2(0f, 0.26f);
         unitRect.anchorMax = new Vector2(1f, 0.46f);
@@ -216,6 +169,8 @@ public class SpeedUI : MonoBehaviour
         thresholdLabelRect.pivot = new Vector2(0.5f, 0.5f);
         thresholdLabelRect.sizeDelta = new Vector2(58f, 18f);
         thresholdLabelRect.anchoredPosition = Vector2.zero;
+
+        ApplyLayout(PreferredWidth, PreferredHeight);
     }
 
     static Image CreateImage(Transform parent, string name, Color color)
@@ -303,7 +258,6 @@ public class SpeedUI : MonoBehaviour
             return;
         }
 
-        // ミカより：必要速度の目印と現在速度バーを同期
         float requiredSpeedKmh = shockwaveState != null ? shockwaveState.RequiredSpeedKmh : 100f;
         float maxSpeedKmh = shockwaveState != null ? shockwaveState.MaxShockwaveSpeedKmh : DefaultDisplayMaxSpeedKmh;
         maxSpeedKmh = Mathf.Max(1f, maxSpeedKmh);
@@ -315,8 +269,10 @@ public class SpeedUI : MonoBehaviour
         barFillRect.anchorMax = new Vector2(fill, 1f);
         thresholdMarkerRect.anchorMin = new Vector2(marker, 0f);
         thresholdMarkerRect.anchorMax = new Vector2(marker, 1f);
-        thresholdLabelRect.anchorMin = new Vector2(Mathf.Clamp(marker, 0.18f, 0.82f), 0.01f);
-        thresholdLabelRect.anchorMax = new Vector2(Mathf.Clamp(marker, 0.18f, 0.82f), 0.11f);
+
+        float labelPosition = Mathf.Clamp(marker, 0.18f, 0.82f);
+        thresholdLabelRect.anchorMin = new Vector2(labelPosition, 0.01f);
+        thresholdLabelRect.anchorMax = new Vector2(labelPosition, 0.11f);
 
         if (force || canBreakThrough != displayedBreakthroughState)
         {
@@ -342,5 +298,33 @@ public class SpeedUI : MonoBehaviour
                 thresholdLabel.color = stateColor;
             }
         }
+    }
+
+    static void Stretch(RectTransform rectTransform)
+    {
+        rectTransform.anchorMin = Vector2.zero;
+        rectTransform.anchorMax = Vector2.one;
+        rectTransform.offsetMin = Vector2.zero;
+        rectTransform.offsetMax = Vector2.zero;
+    }
+
+    float ResolveLayoutScale(float width, float height)
+    {
+        float widthScale = width / PreferredWidth;
+        float heightScale = height / PreferredHeight;
+        return Mathf.Max(0.75f, Mathf.Min(widthScale, heightScale));
+    }
+
+    static void SetFontSize(TextMeshProUGUI textMesh, float baseSize, float scale)
+    {
+        if (textMesh == null)
+        {
+            return;
+        }
+
+        float fontSize = baseSize * scale;
+        textMesh.fontSize = fontSize;
+        textMesh.fontSizeMax = fontSize;
+        textMesh.fontSizeMin = Mathf.Max(8f, fontSize * 0.45f);
     }
 }
