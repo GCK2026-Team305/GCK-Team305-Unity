@@ -484,6 +484,7 @@ MonoBehaviour:
 Camera:
   m_CorrespondingSourceObject: {fileID: 8944336655422409496, guid: f6d148d888ffbf54b9afe9936dfaec1f, type: 3}
   m_PrefabInstance: {fileID: 101030857}
+  m_PrefabAsset: {fileID: 0}
 --- !u!198 &211552921 stripped
 ParticleSystem:
   m_CorrespondingSourceObject: {fileID: 9099322814436793408, guid: 07cbdb6bcd946a4448bc6b5399992492, type: 3}
@@ -6568,7 +6569,6 @@ SceneRoots:
   - {fileID: 8345070700268369567}
   - {fileID: 1979352518}
   - {fileID: 746329221}
-  - {fileID: 1592700691}
   - {fileID: 101030857}
   - {fileID: 2461648828500544922}
   - {fileID: 215232165}
@@ -6578,3 +6578,4 @@ SceneRoots:
   - {fileID: 1278630898}
   - {fileID: 631344444}
   - {fileID: 1052677528}
+  - {fileID: 1221041499}
