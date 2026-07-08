@@ -228,10 +228,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _bullet: {fileID: 1495023940236055423, guid: 9dbd4458e72e5254fbf97e92c298c11d, type: 3}
   offset: {x: 0, y: 0.51, z: 0}
-  _minAttackDistance: 10
+  _minAttackDistance: 40
   _maxAttackDistance: 3000
-  _minInterval: 0.3
-  _maxInterval: 20
+  _minInterval: 0.1
+  _maxInterval: 15
   _attackIntarvalCurve:
     serializedVersion: 2
     m_Curve:
@@ -256,7 +256,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  _enemyReachTime: 40
+  _enemyReachTime: 80
   _bulletReachTime: 5
   ramdom: 80
 --- !u!114 &7269366848107168893
