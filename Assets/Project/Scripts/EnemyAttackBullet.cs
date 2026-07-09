@@ -113,7 +113,7 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
     void Update()
     {
         // ゲームがスタートしていなければ、時間を進めない(撃たない)
-        if (!GameStartManager.IsGameStarted) return;
+        if (!GameStartManager.IsGameStarted || PauseManager.IsPaused) return;
 
         Vector3 bikePos = _bike.transform.position;
 

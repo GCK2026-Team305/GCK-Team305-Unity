@@ -24,6 +24,11 @@ public class NewMonoBehaviourScript : MonoBehaviour
 
     void Update()
     {
+        if (PauseManager.IsPaused)
+        {
+            return;
+        }
+
         Vector3 playerPos = player.gameObject.transform.position;
         Vector3 forward = rb.linearVelocity.normalized;
 

@@ -4,16 +4,14 @@ using UnityEngine;
 public class EnemyShockwaveBreakthrough : MonoBehaviour
 {
     [SerializeField, SceneDropdown] string gameOverSceneName = "GameOver";
-    [SerializeField, Min(0f)] float knockbackPower = 0.7f;
-    [SerializeField] float upwardImpulse = 4f;
     [SerializeField, Min(0f)] float repeatContactDelay = 0.1f;
 
-    Rigidbody rb;
+    EnemyKnockbackController knockbackController;
     float lastContactTime = -999f;
 
     void Awake()
     {
-        rb = GetComponent<Rigidbody>();
+        knockbackController = GetComponent<EnemyKnockbackController>();
     }
 
     void OnTriggerEnter(Collider other)
@@ -29,6 +27,11 @@ public class EnemyShockwaveBreakthrough : MonoBehaviour
     void ResolveContact(Collider other)
     {
         if (other == null || Time.time - lastContactTime < repeatContactDelay)
+        {
+            return;
+        }
+
+        if (knockbackController != null && knockbackController.IsKnocked)
         {
             return;
         }
@@ -53,20 +56,13 @@ public class EnemyShockwaveBreakthrough : MonoBehaviour
 
     void BreakThrough(PlayerShockwaveState playerState)
     {
-        if (rb == null)
+        if (knockbackController == null)
         {
+            Debug.LogWarning("EnemyKnockbackController is missing, so this enemy cannot be knocked back.", this);
             return;
         }
 
-        // ミカより：今の速度をそのまま敵の吹き飛びに使う
-        Vector3 direction = (transform.position - playerState.transform.position).normalized;
-        Vector3 impulse = new Vector3(
-            direction.x * knockbackPower * playerState.CurrentSpeedMps,
-            upwardImpulse,
-            direction.z * knockbackPower * playerState.CurrentSpeedMps
-        );
-
-        rb.AddForce(impulse, ForceMode.Impulse);
+        knockbackController.TryKnockback(playerState.transform, playerState.CurrentSpeedMps);
     }
 
     void TryStartGameOver(PlayerShockwaveState playerState)

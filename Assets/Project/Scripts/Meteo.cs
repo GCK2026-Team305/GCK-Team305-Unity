@@ -48,7 +48,7 @@ public class Meteo : MonoBehaviour
         if (collision.gameObject.CompareTag("Player"))
         {
             BikeBoostStack boostStack = collision.gameObject.GetComponent<BikeBoostStack>();
-            if (!boostStack.IsInvincible && boostStack)
+            if (boostStack != null && !boostStack.IsInvincible)
             {
                 Rigidbody playerRig = collision.gameObject.GetComponent<Rigidbody>();
                 if (_useRatio)

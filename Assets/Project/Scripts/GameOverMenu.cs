@@ -20,12 +20,16 @@ public class GameOverMenu : MonoBehaviour
 
     public void Restart()
     {
+        PauseManager.ResetPauseState();
+
         // ミカより：リスタート先は通常プレイ用のGameシーン
         SceneManager.LoadScene(restartSceneName);
     }
 
     public void Quit()
     {
+        PauseManager.ResetPauseState();
+
         // ミカより：Editorでは再生停止、ビルドではアプリ終了
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;

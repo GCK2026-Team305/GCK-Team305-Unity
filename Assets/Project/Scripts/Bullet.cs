@@ -42,7 +42,7 @@ public class Bullet : MonoBehaviour
         {
             BikeBoostStack boostStack = collision.gameObject.GetComponent<BikeBoostStack>();
             Instantiate(_hitEffect, transform.position + Vector3.forward * (((collision.gameObject.GetComponent<BikeController>().CurrentSpeedMps * 3.6f) / 100f) + 1f), Quaternion.identity, collision.transform);
-            if (!boostStack.IsInvincible && boostStack)
+            if (boostStack != null && !boostStack.IsInvincible)
             {
                 Rigidbody playerRig = collision.gameObject.GetComponent<Rigidbody>();
                 if (_useRatio)

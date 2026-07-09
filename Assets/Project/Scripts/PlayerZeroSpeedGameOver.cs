@@ -33,6 +33,11 @@ public class PlayerZeroSpeedGameOver : MonoBehaviour
             return;
         }
 
+        if (PauseManager.IsPaused)
+        {
+            return;
+        }
+
         float speedKmh = shockwaveState.CurrentSpeedKmh;
         if (!isArmed)
         {
