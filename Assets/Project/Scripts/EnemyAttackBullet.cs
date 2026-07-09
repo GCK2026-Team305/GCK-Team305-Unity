@@ -12,6 +12,9 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
     [SerializeField] float _maxInterval = 10.0f;
     [SerializeField] AnimationCurve _attackIntarvalCurve = new AnimationCurve(new Keyframe(0.0f, 1.0f), new Keyframe(100.0f, 10.0f));
 
+    [SerializeField] float _enemyReachTime = 10.0f;
+    [SerializeField] float _bulletReachTime = 5.0f;
+
     public float minLimitX => _minAttackDistance;
     public float maxLimitX => _maxAttackDistance;
     public float minLimitY => _minInterval;
@@ -21,7 +24,8 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
     [SerializeField]
     int ramdom = 600;
 
-    BikeController bike;
+    BikeController _bike;
+    float _bikeSpeed;
 
     float time = 0.0f;
 
@@ -102,7 +106,7 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        bike = GameObject.FindAnyObjectByType<BikeController>();
+        _bike = GameObject.FindAnyObjectByType<BikeController>();
     }
 
     // Update is called once per frame
@@ -111,7 +115,7 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
         // ゲームがスタートしていなければ、時間を進めない(撃たない)
         if (!GameStartManager.IsGameStarted || PauseManager.IsPaused) return;
 
-        Vector3 bikePos = bike.transform.position;
+        Vector3 bikePos = _bike.transform.position;
 
         float distance = transform.position.z - bikePos.z;
 
@@ -141,6 +145,26 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
             }
 
             time += Time.deltaTime;
+        }
+        else
+        {
+            _bikeSpeed = _bike.CurrentSpeedMps;
+
+            if (_enemyReachTime > distance / (_bikeSpeed * 3.6f) && distance > _minAttackDistance)
+            {
+                
+                if (time > 7.0f)
+                {
+                    if (ramdom - 1 == Random.Range(1, ramdom))
+                    {
+                        Vector3 pos = new Vector3(transform.position.x, offset.y, _bike.transform.position.z + _bulletReachTime * _bikeSpeed);
+                        Instantiate(_bullet, pos, Quaternion.identity);
+                        time = 0;
+                    }
+                }
+
+                time += Time.deltaTime;
+            }
         }
     }
 }

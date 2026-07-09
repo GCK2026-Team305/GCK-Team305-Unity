@@ -62,8 +62,8 @@ public class GameManager : MonoBehaviour
     public void TransitionToResult()
     {
         PauseManager.ResetPauseState();
-
-        // TODO : "ResultScene" は実際のリザルトシーン名に合わせて変更
-        SceneManager.LoadScene("ResultScene");
+        // 第二引数に LoadSceneMode.Additive を指定することで、
+        // 現在のゲームシーンを残したまま、ResultSceneを上に重ねて表示できる。
+        SceneManager.LoadScene("ResultScene", LoadSceneMode.Additive);
     }
 }

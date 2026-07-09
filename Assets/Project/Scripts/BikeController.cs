@@ -79,6 +79,21 @@ public class BikeController : MonoBehaviour
 
     public float CurrentSpeedMps => rb != null ? rb.linearVelocity.magnitude : 0f;
 
+    // ゴールしたかどうかを判定するフラグ
+    private bool _isGoalReached = false;
+
+    // ゴール後の自動走行用の設定
+    [Header("ゴール後の自動走行")]
+    [SerializeField, Rename("道の中央のX座標")] private float _goalCenterX = 0f;
+    [SerializeField, Rename("中央へ寄るハンドルの強さ")] private float _autoSteerPower = 0.5f;
+
+    // ゴール時に外部（GoalController）から呼ばれる関数
+    public void OnGoalReached()
+    {
+        _isGoalReached = true;
+    }
+
+
     void Awake()
     {
         // throttle.Enable();
@@ -122,6 +137,22 @@ public class BikeController : MonoBehaviour
             steeringInput = 0f;
         }
 
+        // 変更：ゴール後は自動で中央へハンドルを切る
+        if (_isGoalReached)
+        {
+            // ハンドル操作によるブレを防ぐため、完全に真っ直ぐ（0）に固定
+            steeringInput = 0f;
+            // 現在の位置から、目標の中央座標に向かって少しずつ横滑りさせる（磁石のような効果）
+            // Lerp を使うことで、最初は速く、中央に近づくにつれてゆっくりと滑らかに吸い付く
+            Vector3 targetPos = rb.position;
+
+            // 2.0f の数値を大きくすると速く引き寄せられ、小さくするとゆっくりになる
+            targetPos.x = Mathf.Lerp(rb.position.x, _goalCenterX, Time.fixedDeltaTime * 2.0f);
+
+            // 物理演算（Rigidbody）を壊さない安全な移動方法で適用する
+            rb.MovePosition(targetPos);
+        }
+
         float motor = 0f;
         float brake = 0f;
         float speed = rb.linearVelocity.magnitude;
@@ -142,7 +173,7 @@ public class BikeController : MonoBehaviour
                 brake = maxBrakeTorque * -throttleInput;
             }
         }
-        if (hardBrake.IsPressed())
+        if (hardBrake.IsPressed() && !_isGoalReached) // ゴールしている時はハードブレーキも無効化する
         {
             brake = maxBrakeTorque * hardBrakeMultiplier;
             motor = maxMotorTorque * -hardBrakeMultiplier;
