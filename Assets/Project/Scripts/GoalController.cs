@@ -7,6 +7,15 @@ public class GoalController : MonoBehaviour
 {
     [SerializeField] private string _playerTag = "Player";
 
+    // リザルト用カメラ
+    [Header("演出用カメラ")]
+    [SerializeField] private GameObject _resultCameraObj;
+    [SerializeField] private GameObject _mainCameraObj;    // プレイ中のメインカメラを登録する枠
+
+    // ゲームプレイ中のUI全体を登録する枠
+    [Header("ゲームUI（複数登録可）")]
+    [SerializeField] private GameObject[] _gameplayUIObjects;
+
     // 二重でゴール処理が走らないようにするためのフラグ
     private bool _hasReachedGoal = false;
 
@@ -19,6 +28,33 @@ public class GoalController : MonoBehaviour
         {
             _hasReachedGoal = true;
             UnityEngine.Debug.Log("ゴール到達！リザルトへ遷移します。");
+
+            // 触れたオブジェクト(other)からBikeControllerを取得し、ゴール関数を呼ぶ
+            other.GetComponent<BikeController>()?.OnGoalReached();
+
+            if (_mainCameraObj != null)
+            {
+                _mainCameraObj.SetActive(false);
+            }
+
+            // ゲーム中のUIを非表示にする
+            if (_gameplayUIObjects != null && _gameplayUIObjects.Length > 0)
+            {
+                foreach (GameObject uiObj in _gameplayUIObjects)
+                {
+                    if (uiObj != null)
+                    {
+                        uiObj.SetActive(false);
+                    }
+                }
+            }
+
+            // リザルト用のカメラをオンにする
+            // オンにした瞬間、Cinemachineが自動で視点を滑らかに切り替えてくれる
+            if (_resultCameraObj != null)
+            {
+                _resultCameraObj.SetActive(true);
+            }
 
             // GameManager経由でリザルト画面へ
             if (GameManager.Instance != null)
