@@ -77,7 +77,7 @@ public class PauseManager : MonoBehaviour
     public static void ResetPauseState()
     {
         IsPaused = false;
-        Time.timeScale = 1f;
+        GameplaySlowMotion.ResetTimeScale();
         AudioListener.pause = false;
 
         if (instance != null)
@@ -146,6 +146,7 @@ public class PauseManager : MonoBehaviour
         }
 
         IsPaused = true;
+        GameplaySlowMotion.ResetTimeScale();
         Time.timeScale = 0f;
         AudioListener.pause = true;
 
@@ -163,7 +164,7 @@ public class PauseManager : MonoBehaviour
         }
 
         IsPaused = false;
-        Time.timeScale = 1f;
+        GameplaySlowMotion.ResetTimeScale();
         AudioListener.pause = false;
 
         PlayPauseSe();
