@@ -2759,7 +2759,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8510675221752640897, guid: 37b272c0b0eb1be418377314f14f2837, type: 3}
       propertyPath: _enemySpawnIntervalZ
-      value: 3000
+      value: 2000
       objectReference: {fileID: 0}
     - target: {fileID: 8510675221752640897, guid: 37b272c0b0eb1be418377314f14f2837, type: 3}
       propertyPath: _enemyDeleteDistanceBehindPlayer
