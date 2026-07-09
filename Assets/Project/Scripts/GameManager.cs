@@ -61,6 +61,8 @@ public class GameManager : MonoBehaviour
     /// </summary>
     public void TransitionToResult()
     {
+        PauseManager.ResetPauseState();
+
         // TODO : "ResultScene" は実際のリザルトシーン名に合わせて変更
         SceneManager.LoadScene("ResultScene");
     }

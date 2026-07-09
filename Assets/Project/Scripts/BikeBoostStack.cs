@@ -42,11 +42,16 @@ public class BikeBoostStack : MonoBehaviour
 
     void Update()
     {
+        if (!GameStartManager.IsGameStarted || PauseManager.IsPaused)
+        {
+            return;
+        }
+
         RecoverStack();
         UpdateBoostTimer();
         UpdateInvincibleTimer();
 
-        if (Input.GetKeyDown(BoostKey) && GameStartManager.IsGameStarted)
+        if (Input.GetKeyDown(BoostKey))
         {
             TryBoost();
         }

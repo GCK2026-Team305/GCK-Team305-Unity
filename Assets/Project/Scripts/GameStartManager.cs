@@ -24,6 +24,7 @@ public class GameStartManager : MonoBehaviour
 
     void Start()
     {
+        PauseManager.ResetPauseState();
         IsGameStarted = false;
 
         // タイトル画面表示

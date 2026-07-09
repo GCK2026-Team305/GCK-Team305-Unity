@@ -11,6 +11,8 @@ public class SceneTransitionController : MonoBehaviour
     /// </summary>
     public void LoadTargetScene(string sceneName)
     {
+        PauseManager.ResetPauseState();
+
         // 遷移する前に、GameManagerがあれば撃破数をリセットしておく
         if (GameManager.Instance != null)
         {

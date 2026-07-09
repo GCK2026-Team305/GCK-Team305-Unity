@@ -4,10 +4,11 @@ using UnityEngine.UI;
 
 public class CombatHudRuntime : MonoBehaviour
 {
-    const float TargetScreenWidthRatio = 0.23f;
-    const float TargetScreenHeightRatio = 0.55f;
-    const float MinimumRootWidth = 180f;
-    const float MinimumRootHeight = 260f;
+    const float HudScale = 0.8f;
+    const float TargetScreenWidthRatio = 0.23f * HudScale;
+    const float TargetScreenHeightRatio = 0.55f * HudScale;
+    const float MinimumRootWidth = 180f * HudScale;
+    const float MinimumRootHeight = 260f * HudScale;
     const float BaseEnemyPanelHeight = 140f;
     const float BaseSpeedPanelHeight = 126f;
     const float FallbackScreenWidth = 1280f;

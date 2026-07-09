@@ -40,6 +40,11 @@ public class LaneBuilder : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (PauseManager.IsPaused)
+        {
+            return;
+        }
+
         Vector3 plPos = GameObject.FindGameObjectWithTag("Player").transform.position;
         transform.position = new Vector3(0f, 0f, (int)(plPos.z / partSize) * partSize);
         for (int i = 0; i < placedParts.Count; ++i)

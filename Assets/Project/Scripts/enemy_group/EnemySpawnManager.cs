@@ -25,6 +25,11 @@ public class EnemySpawnManager : MonoBehaviour
 
     private void Update()
     {
+        if (PauseManager.IsPaused)
+        {
+            return;
+        }
+
         DeletePassedEnemies();
     }
 

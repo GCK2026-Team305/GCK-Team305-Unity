@@ -21,7 +21,7 @@ public class EnemyAttackMeteo : MonoBehaviour
     void Update()
     {
         // ゲームがスタートしていなければ、時間を進めない(撃たない)
-        if (!GameStartManager.IsGameStarted) return;
+        if (!GameStartManager.IsGameStarted || PauseManager.IsPaused) return;
 
         if (time > _interval)
         {
