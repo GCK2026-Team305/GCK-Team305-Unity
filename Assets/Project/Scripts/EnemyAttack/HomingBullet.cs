@@ -25,29 +25,33 @@ public class HomingBullet : Bullet
     // Update is called once per frame
     void Update()
     {
-        
+
     }
 
     protected override void FixedUpdate()
     {
-        rb.AddForce(0.0f, 0.0f, -_bulletSpped);
-
-        _trailRenderer.startColor = Color.white;
-        _trailRenderer.endColor = Color.white;
-
         Vector3 bikePos = _bike.transform.position;
-        float bikeSpeed = _bike.CurrentSpeedMps * 3.6f;
+        float bikeSpeed = _bike.CurrentSpeedMps;
 
         float distance = transform.position.z - bikePos.z;
 
-        float bulletReachTime = distance / bikeSpeed;
+        if (distance == 0.0f)
+            distance = Mathf.Epsilon;
 
-        if(_homingTime < bulletReachTime)
+        float bulletReachTime = distance / (bikeSpeed + _bulletSpped);
+
+        if (_homingTime < bulletReachTime)
         {
-            _trailRenderer.startColor = Color.red;
-            _trailRenderer.endColor = Color.red;
-            float pos_x = Mathf.Lerp(transform.position.x,bikePos.x,_homingRate);
-            transform.position = new Vector3(pos_x, transform.position.y, transform.position.z);
+            float speedX = (bikePos.x - transform.position.x) / (bulletReachTime * _homingRate);
+
+            rb.linearVelocity = new Vector3(speedX, 0.0f, -_bulletSpped);
+        }
+        else
+        {
+            rb.linearVelocity = new Vector3(rb.linearVelocity.x, rb.linearVelocity.y, -_bulletSpped);
+
+            _trailRenderer.startColor = Color.white;
+            _trailRenderer.endColor = Color.white;
         }
     }
 }
