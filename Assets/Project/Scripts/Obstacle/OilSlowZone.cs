@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 public class OilSlowZone : MonoBehaviour
 {
@@ -18,7 +18,7 @@ public class OilSlowZone : MonoBehaviour
 
     void SlowDown(Collider other)
     {
-        //ƒŠƒWƒbƒgƒ{ƒfƒBæ“¾
+        //ãƒªã‚¸ãƒƒãƒˆãƒœãƒ‡ã‚£å–å¾—
         Rigidbody rb = other.GetComponentInParent<Rigidbody>();
         if (rb == null)
         {
@@ -29,7 +29,7 @@ public class OilSlowZone : MonoBehaviour
         {
             return;
         }
-    @@//qƒNƒ‰ƒX‚Ü‚ÅŒ©‚é
+    ã€€ã€€//å­ã‚¯ãƒ©ã‚¹ã¾ã§è¦‹ã‚‹
         if (!other.CompareTag(_playerTag) && !rb.CompareTag(_playerTag))
         {
             return;
@@ -40,13 +40,13 @@ public class OilSlowZone : MonoBehaviour
         float speedMps = horizontalVelocity.magnitude;
         float oilMaxSpeedMps = _oilMaxSpeedKmh / 3.6f;
 
-        //ƒvƒŒƒCƒ„[‚ğÅ‘å‚Å‚S‚OƒLƒ‚Ì‘¬“x‚É‚È‚é‚Ü‚Å—‚Æ‚·@oilMaxSpeedMps‚Å•ÏX‰Â”\
+        //ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚’æœ€å¤§ã§ï¼”ï¼ã‚­ãƒ­ã®é€Ÿåº¦ã«ãªã‚‹ã¾ã§è½ã¨ã™ã€€oilMaxSpeedMpsã§å¤‰æ›´å¯èƒ½
         if (speedMps <= oilMaxSpeedMps)
         {
             return;
         }
 
-        //‘¬“x‚ğŒ¸‚ç‚·
+        //é€Ÿåº¦ã‚’æ¸›ã‚‰ã™
         float slowdownMps = (_slowdownKmhPerSecond / 3.6f) * Time.fixedDeltaTime;
         float newSpeedMps = Mathf.MoveTowards(speedMps, oilMaxSpeedMps, slowdownMps);
         Vector3 slowedHorizontalVelocity = horizontalVelocity.normalized * newSpeedMps;
