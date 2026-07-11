@@ -4,9 +4,9 @@ using UnityEngine;
 public class Bullet : MonoBehaviour
 {
     [SerializeField]
-    float _bulletSpped = 20.0f;
+    protected float _bulletSpped = 20.0f;
     [SerializeField]
-    float _bulletTime = 10.0f;
+    protected float _bulletTime = 10.0f;
     [Line(lineThickness: 1f)]
 
     [SerializeField] GameObject _hitEffect;
@@ -16,7 +16,7 @@ public class Bullet : MonoBehaviour
     [SerializeField, Clamp(0f, 100f), ShowField(nameof(_useRatio)), Suffix("%"), Rename("減速割合")] float _slowdownRatio;
     [SerializeField, Clamp(0f, 50f), Suffix("km/h"), Rename("絶対ダメージ")] float _absoluteDamage;
 
-    Rigidbody rb;
+    protected Rigidbody rb;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -31,7 +31,7 @@ public class Bullet : MonoBehaviour
 
     }
 
-    private void FixedUpdate()
+    protected virtual void FixedUpdate()
     {
         rb.AddForce(0.0f, 0.0f, -_bulletSpped);
     }
