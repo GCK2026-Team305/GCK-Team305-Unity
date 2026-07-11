@@ -12,15 +12,15 @@ public class StageSelect : MonoBehaviour
     [SerializeField] Color selectedFrameColor = new Color(1f, 0.82f, 0.2f, 1f);
     [SerializeField] float selectedFramePadding = 4f;
 
-    
-    //ステージ選択しているボタンに、選択中が分かるように薄い枠表示を追加する
+    //StageButtonタグの付いたボタンだけに、選択中が分かるように薄い枠表示を追加する
     void Start()
     {
         Button firstStageButton = null;
 
-        foreach (Button button in FindObjectsByType<Button>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        foreach (GameObject buttonObject in GameObject.FindGameObjectsWithTag("StageButton"))
         {
-            if (!CallsSelectStage(button))
+            Button button = buttonObject.GetComponent<Button>();
+            if (button == null)
             {
                 continue;
             }
@@ -40,7 +40,6 @@ public class StageSelect : MonoBehaviour
             EventSystem.current.SetSelectedGameObject(firstStageButton.gameObject);
         }
     }
-
     public void SelectStage(string stageSceneName)
     {
         if (string.IsNullOrEmpty(stageSceneName))
@@ -52,25 +51,6 @@ public class StageSelect : MonoBehaviour
         PlayerPrefs.SetString(SelectedStageKey, stageSceneName);
         PlayerPrefs.Save();
         SceneManager.LoadScene(gameSceneName);
-    }
-    //StageSelect呼ぶボタンだけを対象にする
-    bool CallsSelectStage(Button button)
-    {
-        if (button == null)
-        {
-            return false;
-        }
-
-        for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
-        {
-            if (button.onClick.GetPersistentTarget(i) == this &&
-                button.onClick.GetPersistentMethodName(i) == nameof(SelectStage))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 }
 //ボタンが選択中またはマウスホバー中のときに表示する枠を管理する
