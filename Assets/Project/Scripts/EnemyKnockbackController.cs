@@ -62,6 +62,8 @@ public class EnemyKnockbackController : MonoBehaviour
         isKnocked = true;
         Vector3 sourcePosition = source.position;
         Vector3 sourceVelocity = ResolveSourceVelocity(source, sourceSpeedMps);
+        Rigidbody sourcerb = source.GetComponent<Rigidbody>();
+        float sourceMass = sourcerb.mass;
 
         BeginSlowMotion();
         DisableEnemyGameplay();
@@ -71,11 +73,11 @@ public class EnemyKnockbackController : MonoBehaviour
 
         if (knockbackDelay > 0f)
         {
-            StartCoroutine(ApplyRagdollAfterDelay(sourcePosition, sourceVelocity, sourceSpeedMps));
+            StartCoroutine(ApplyRagdollAfterDelay(sourcePosition, sourceVelocity, sourceSpeedMps, sourceMass));
         }
         else
         {
-            BuildAndApplyRagdoll(sourcePosition, sourceVelocity, sourceSpeedMps);
+            BuildAndApplyRagdoll(sourcePosition, sourceVelocity, sourceSpeedMps, sourceMass);
         }
 
         Destroy(gameObject, cleanupDelay);
@@ -155,7 +157,7 @@ public class EnemyKnockbackController : MonoBehaviour
         rb.isKinematic = true;
     }
 
-    IEnumerator ApplyRagdollAfterDelay(Vector3 sourcePosition, Vector3 sourceVelocity, float sourceSpeedMps)
+    IEnumerator ApplyRagdollAfterDelay(Vector3 sourcePosition, Vector3 sourceVelocity, float sourceSpeedMps, float sourceMass)
     {
         float elapsed = 0f;
         while (elapsed < knockbackDelay)
@@ -164,10 +166,10 @@ public class EnemyKnockbackController : MonoBehaviour
             yield return null;
         }
 
-        BuildAndApplyRagdoll(sourcePosition, sourceVelocity, sourceSpeedMps);
+        BuildAndApplyRagdoll(sourcePosition, sourceVelocity, sourceSpeedMps, sourceMass);
     }
 
-    void BuildAndApplyRagdoll(Vector3 sourcePosition, Vector3 sourceVelocity, float sourceSpeedMps)
+    void BuildAndApplyRagdoll(Vector3 sourcePosition, Vector3 sourceVelocity, float sourceSpeedMps, float sourceMass)
     {
         RuntimeHumanoidRagdoll.BuildResult ragdoll = RuntimeHumanoidRagdoll.Build(
             transform,
@@ -184,10 +186,10 @@ public class EnemyKnockbackController : MonoBehaviour
             return;
         }
 
-        ApplyRagdollImpulse(ragdoll.Bodies, sourcePosition, sourceVelocity, sourceSpeedMps);
+        ApplyRagdollImpulse(ragdoll.Bodies, sourcePosition, sourceVelocity, sourceSpeedMps, sourceMass);
     }
 
-    void ApplyRagdollImpulse(Rigidbody[] bodies, Vector3 sourcePosition, Vector3 sourceVelocity, float sourceSpeedMps)
+    void ApplyRagdollImpulse(Rigidbody[] bodies, Vector3 sourcePosition, Vector3 sourceVelocity, float sourceSpeedMps, float sourceMass)
     {
         Vector3 away = transform.position - sourcePosition;
         away.y = 0f;
@@ -200,8 +202,12 @@ public class EnemyKnockbackController : MonoBehaviour
 
         away.Normalize();
 
+        float impactSpeed =
+            (sourceMass * sourceSpeedMps) /
+            (sourceMass + rb.mass);
+
         Vector3 side = Vector3.Cross(Vector3.up, away).normalized * Random.Range(-sideImpulse, sideImpulse);
-        Vector3 velocityChange = away * horizontalImpulsePerMps * Mathf.Max(0f, sourceSpeedMps);
+        Vector3 velocityChange = away * horizontalImpulsePerMps * Mathf.Max(0f, sourceSpeedMps) * impactSpeed;
         velocityChange += side;
         velocityChange += Vector3.up * upwardImpulse;
 
@@ -223,7 +229,7 @@ public class EnemyKnockbackController : MonoBehaviour
             float forceVariance = Random.Range(0.85f, 1.15f);
             Vector3 angularDirection = (angularBias + Random.onUnitSphere * 0.5f).normalized;
             body.linearVelocity = inheritedVelocity;
-            body.AddForce(velocityChange * forceVariance, ForceMode.VelocityChange);
+            body.AddForce(velocityChange * forceVariance, ForceMode.Impulse);
             body.angularVelocity = angularDirection * torqueImpulse * Random.Range(0.6f, 1.15f);
         }
     }
@@ -253,7 +259,7 @@ public class EnemyKnockbackController : MonoBehaviour
 
         away.Normalize();
         rb.linearVelocity = sourceVelocity * inheritedVelocityScale;
-        rb.AddForce(away * horizontalImpulsePerMps * Mathf.Max(0f, sourceSpeedMps) + Vector3.up * upwardImpulse, ForceMode.VelocityChange);
+        rb.AddForce(away * horizontalImpulsePerMps * Mathf.Max(0f, sourceSpeedMps) + Vector3.up * upwardImpulse, ForceMode.Impulse);
         rb.angularVelocity = Random.onUnitSphere * torqueImpulse;
     }
 
