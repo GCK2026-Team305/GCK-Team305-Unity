@@ -22,16 +22,19 @@ public class Rock : MonoBehaviour
     {
         _bike = GameObject.FindAnyObjectByType<BikeController>();
         _rb = GetComponent<Rigidbody>();
-        _rb.constraints = RigidbodyConstraints.FreezePositionZ;
+        //_rb.constraints = RigidbodyConstraints.FreezePositionZ;
         _rb.AddForce(_launchForce, 0.0f, 0.0f, ForceMode.Impulse);
 
-        Destroy(gameObject, _rockTime);
+        //Destroy(gameObject, _rockTime);
     }
 
     // Update is called once per frame
     void Update()
     {
-
+        if(transform.position.x < -50.0f||_bike.transform.position.z > transform.position.z)
+        {
+            Destroy(gameObject);
+        }
     }
 
     private void OnCollisionEnter(Collision collision)
@@ -53,13 +56,13 @@ public class Rock : MonoBehaviour
             }
         }
 
-        if (_canShockWave)
-        {
-            if (collision.gameObject.CompareTag("Road") || collision.gameObject.CompareTag("Player"))
-            {
-                Instantiate(_shockWave, new Vector3(transform.position.x, 0.1f, transform.position.z), Quaternion.identity);
-                _canShockWave = false;
-            }
-        }
+        //if (_canShockWave)
+        //{
+        //    if (collision.gameObject.CompareTag("Road") || collision.gameObject.CompareTag("Player"))
+        //    {
+        //        Instantiate(_shockWave, new Vector3(transform.position.x, 0.1f, transform.position.z), Quaternion.identity);
+        //        _canShockWave = false;
+        //    }
+        //}
     }
 }
