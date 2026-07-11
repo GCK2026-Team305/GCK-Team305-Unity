@@ -166,53 +166,37 @@ public class ResultUIManager : MonoBehaviour
     /// </summary>
     private IEnumerator NextStageTransitionRoutine()
     {
-        // 1. シーン内のすべてのCinemachineBrainをオフにし、カメラの位置を固定する
-        var brains = FindObjectsByType<Unity.Cinemachine.CinemachineBrain>(FindObjectsSortMode.None);
-        foreach (var brain in brains)
+        // 1. Cinemachineの処理を削除し、代わりにすべてのカメラの親を強制的に外す！
+        // （これでカメラが車の子オブジェクトになっていたとしても、その場に置き去りにできます）
+        foreach (Camera cam in Camera.allCameras)
         {
-            brain.enabled = false;
+            if (cam != null)
+            {
+                cam.transform.SetParent(null);
+            }
         }
 
-        if (Camera.main != null)
-        {
-            Camera.main.transform.SetParent(null);
-        }
-
-        // ▼変更: WaitForSeconds をやめて、毎フレーム処理を行う形（whileループ）に戻します
         float elapsedTime = 0f;
 
         // 2. 指定時間、カメラの視線だけプレイヤーを追い続ける
-        // 2. 指定時間、カメラの視線だけプレイヤーを追い続ける
         while (elapsedTime < _runDuration)
         {
-            // まずは設定したいカメラを探す（とりあえずCamera.mainを基準にする）
+            // アクティブなカメラの中から、現在画面を映しているカメラを探す
             Camera targetCamera = Camera.main;
-
-            // もしメインカメラ以外に今映っているカメラがあれば、それを使う（荒業ですが確実です）
             if (Camera.allCamerasCount > 0)
             {
-                // アクティブなカメラの中から、最も手前に映っている(Depthが高い)カメラを操作対象にする
                 targetCamera = Camera.allCameras[Camera.allCamerasCount - 1];
             }
 
-            // カメラとプレイヤーが存在する場合のみ
+            // カメラとプレイヤーが存在する場合のみ、視線（LookAt）をプレイヤーに向ける
             if (targetCamera != null && _playerObject != null)
             {
                 targetCamera.transform.LookAt(_playerObject.transform);
-
-                // ▼ここが重要：本当に毎フレームこの処理を通っているか、車の位置をログに出す
-                Debug.Log($"カメラ({targetCamera.name})が車({_playerObject.name} : {_playerObject.transform.position})を追いかけています！");
-            }
-            else
-            {
-                Debug.LogWarning("カメラかプレイヤーが見つかりません！");
             }
 
             elapsedTime += Time.deltaTime;
             yield return null; // 1フレーム待機
         }
-
-
 
         // 3. 画面のフェードアウト処理
         if (_fadeImage != null)
@@ -235,9 +219,5 @@ public class ResultUIManager : MonoBehaviour
         PlayerPrefs.Save();
         SceneManager.LoadScene("Game");
     }
-
-
-
-
 
 }
