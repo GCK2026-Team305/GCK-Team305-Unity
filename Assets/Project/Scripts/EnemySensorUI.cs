@@ -1,379 +1,251 @@
-using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-public class EnemySensorUI : MonoBehaviour
+[DisallowMultipleComponent]
+public sealed class EnemySensorUI : MonoBehaviour
 {
-    const float PreferredWidth = 240f;
-    const float PreferredHeight = 140f;
+    static readonly Color _safeTextColor = new Color(0.2f, 0.95f, 0.9f, 1f);
+    static readonly Color _dangerTextColor = new Color(1f, 0.25f, 0.95f, 1f);
 
-    [SerializeField] EnemyProximitySensor sensor;
-    [SerializeField] AudioClip dangerAudioClip;
-    [SerializeField, Min(0.1f)] float dangerAudioCooldown = 1f;
+    [Header("Data")]
+    [FormerlySerializedAs("sensor")]
+    [SerializeField] EnemyProximitySensor _enemyProximitySensor;
+    [SerializeField] PlayerShockwaveState _shockwaveState;
+    [SerializeField, Min(1f)] float _displayMaximumDistance = 1500f;
 
-    readonly Color noneColor = new Color(0.62f, 0.66f, 0.72f, 1f);
-    readonly Color safeColor = new Color(0.18f, 0.9f, 0.42f, 1f);
-    readonly Color cautionColor = new Color(1f, 0.82f, 0.18f, 1f);
-    readonly Color dangerColor = new Color(1f, 0.22f, 0.16f, 1f);
+    [Header("Designer layers")]
+    [SerializeField] Image _safeFrameImage;
+    [SerializeField] Image _emergencyFrameImage;
+    [SerializeField] Image _safeGaugeImage;
+    [SerializeField] Image _emergencyGaugeImage;
+    [SerializeField] Image _safeArrowImage;
+    [SerializeField] Image _emergencyArrowImage;
+    [SerializeField] Image _alertImage;
 
-    TextMeshProUGUI distanceText;
-    TextMeshProUGUI statusText;
-    TextMeshProUGUI titleText;
-    RectTransform rootRect;
-    LayoutElement layoutElement;
-    Image backgroundImage;
-    Image gaugeFillImage;
-    RectTransform gaugeFillRect;
-    Image[] edgeImages;
-    AudioSource audioSource;
-    EnemyProximityLevel displayedLevel = (EnemyProximityLevel)(-1);
-    int displayedDistance = int.MinValue;
-    bool displayedHasTarget;
-    float lastDangerAudioTime = -999f;
+    [Header("Dynamic values")]
+    [SerializeField] Text _distanceLabelText;
+    [SerializeField] Text _requiredSpeedLabelText;
+    [SerializeField] Text _breakStatusLabelText;
+    [SerializeField] Text _distanceText;
+    [SerializeField] Text _requiredSpeedText;
+    [SerializeField] Text _breakStatusText;
 
-    public static EnemySensorUI CreateHud(Transform parent)
-    {
-        GameObject hudObject = new GameObject(
-            "EnemySensorUI",
-            typeof(RectTransform),
-            typeof(CanvasGroup),
-            typeof(LayoutElement)
-        );
-        hudObject.transform.SetParent(parent, false);
-        return hudObject.AddComponent<EnemySensorUI>();
-    }
+    [Header("Danger audio")]
+    [FormerlySerializedAs("dangerAudioClip")]
+    [SerializeField] AudioClip _dangerAudioClip;
+    [SerializeField, Min(0.1f)] float _dangerAudioCooldown = 1f;
+
+    AudioSource _dangerAudioSource;
+    EnemyProximityLevel _displayedLevel = (EnemyProximityLevel)(-1);
+    int _displayedDistance = int.MinValue;
+    int _displayedRequiredSpeed = int.MinValue;
+    bool _hasDisplayedTarget;
+    bool _canDisplayedTargetBreak;
+    float _lastDangerAudioTime = -999f;
 
     public void SetSensor(EnemyProximitySensor proximitySensor)
     {
-        sensor = proximitySensor;
+        _enemyProximitySensor = proximitySensor;
         UpdateVisuals(true);
     }
 
-    public void SetDangerAudioClip(AudioClip clip)
+    public void SetShockwaveState(PlayerShockwaveState playerShockwaveState)
     {
-        dangerAudioClip = clip;
+        _shockwaveState = playerShockwaveState;
+        UpdateVisuals(true);
+    }
+
+    public void SetDangerAudioClip(AudioClip audioClip)
+    {
+        _dangerAudioClip = audioClip;
     }
 
     public void ApplyLayout(float width, float height)
     {
-        float layoutScale = ResolveLayoutScale(width, height);
-
-        if (rootRect != null)
+        RectTransform rectTransform = transform as RectTransform;
+        if (rectTransform != null && width > 0f && height > 0f)
         {
-            rootRect.sizeDelta = new Vector2(width, height);
+            rectTransform.sizeDelta = new Vector2(width, height);
         }
-
-        if (layoutElement != null)
-        {
-            layoutElement.minWidth = width;
-            layoutElement.preferredWidth = width;
-            layoutElement.minHeight = height;
-            layoutElement.preferredHeight = height;
-        }
-
-        SetFontSize(titleText, 16f, layoutScale);
-        SetFontSize(distanceText, 40f, layoutScale);
-        SetFontSize(statusText, 14f, layoutScale);
     }
 
     void Awake()
     {
-        BuildVisuals();
+        if (!HasRequiredReferences())
+        {
+            Debug.LogError("EnemySensorUI: the designer distance-panel references are incomplete.", this);
+            enabled = false;
+            return;
+        }
+
+        Font japaneseFont = JapaneseHudFont.GetOrCreate();
+        if (japaneseFont != null)
+        {
+            _distanceLabelText.font = japaneseFont;
+            _requiredSpeedLabelText.font = japaneseFont;
+            _breakStatusLabelText.font = japaneseFont;
+            _distanceText.font = japaneseFont;
+            _requiredSpeedText.font = japaneseFont;
+            _breakStatusText.font = japaneseFont;
+        }
+
+        UpdateVisuals(true);
     }
 
     void Update()
     {
-        ResolveSensor();
+        ResolveReferences();
         UpdateVisuals(false);
     }
 
-    void BuildVisuals()
+    bool HasRequiredReferences()
     {
-        rootRect = GetComponent<RectTransform>();
-        rootRect.anchorMin = new Vector2(0.5f, 0.5f);
-        rootRect.anchorMax = new Vector2(0.5f, 0.5f);
-        rootRect.pivot = new Vector2(0.5f, 0.5f);
-
-        layoutElement = GetComponent<LayoutElement>();
-
-        CanvasGroup canvasGroup = GetComponent<CanvasGroup>();
-        canvasGroup.interactable = false;
-        canvasGroup.blocksRaycasts = false;
-
-        backgroundImage = CreateImage(transform, "Background", new Color(0f, 0f, 0f, 0.52f));
-        RectTransform backgroundRect = backgroundImage.GetComponent<RectTransform>();
-        Stretch(backgroundRect);
-
-        titleText = CreateText(transform, "Title", "ENEMY SENSOR", 16f, FontStyles.Bold);
-        RectTransform titleRect = titleText.GetComponent<RectTransform>();
-        titleRect.anchorMin = new Vector2(0.08f, 0.75f);
-        titleRect.anchorMax = new Vector2(0.92f, 0.96f);
-        titleRect.offsetMin = Vector2.zero;
-        titleRect.offsetMax = Vector2.zero;
-        titleText.alignment = TextAlignmentOptions.Left;
-
-        distanceText = CreateText(transform, "Distance", "--- m", 40f, FontStyles.Bold);
-        RectTransform distanceRect = distanceText.GetComponent<RectTransform>();
-        distanceRect.anchorMin = new Vector2(0.08f, 0.34f);
-        distanceRect.anchorMax = new Vector2(0.92f, 0.76f);
-        distanceRect.offsetMin = Vector2.zero;
-        distanceRect.offsetMax = Vector2.zero;
-
-        Image gaugeBackground = CreateImage(transform, "ProximityGaugeBackground", new Color(1f, 1f, 1f, 0.18f));
-        RectTransform gaugeRect = gaugeBackground.GetComponent<RectTransform>();
-        gaugeRect.anchorMin = new Vector2(0.08f, 0.22f);
-        gaugeRect.anchorMax = new Vector2(0.92f, 0.29f);
-        gaugeRect.offsetMin = Vector2.zero;
-        gaugeRect.offsetMax = Vector2.zero;
-
-        Image gaugeFill = CreateImage(gaugeBackground.transform, "ProximityGaugeFill", safeColor);
-        gaugeFillImage = gaugeFill;
-        gaugeFillRect = gaugeFill.GetComponent<RectTransform>();
-        gaugeFillRect.anchorMin = Vector2.zero;
-        gaugeFillRect.anchorMax = new Vector2(0f, 1f);
-        gaugeFillRect.offsetMin = Vector2.zero;
-        gaugeFillRect.offsetMax = Vector2.zero;
-
-        statusText = CreateText(transform, "Status", "NO TARGET", 14f, FontStyles.Bold);
-        RectTransform statusRect = statusText.GetComponent<RectTransform>();
-        statusRect.anchorMin = new Vector2(0.08f, 0.04f);
-        statusRect.anchorMax = new Vector2(0.92f, 0.21f);
-        statusRect.offsetMin = Vector2.zero;
-        statusRect.offsetMax = Vector2.zero;
-        statusText.alignment = TextAlignmentOptions.Left;
-
-        CreateEdgeOverlay();
-        ApplyLayout(PreferredWidth, PreferredHeight);
+        return _safeFrameImage != null &&
+            _emergencyFrameImage != null &&
+            _safeGaugeImage != null &&
+            _emergencyGaugeImage != null &&
+            _safeArrowImage != null &&
+            _emergencyArrowImage != null &&
+            _alertImage != null &&
+            _distanceLabelText != null &&
+            _requiredSpeedLabelText != null &&
+            _breakStatusLabelText != null &&
+            _distanceText != null &&
+            _requiredSpeedText != null &&
+            _breakStatusText != null;
     }
 
-    void CreateEdgeOverlay()
+    void ResolveReferences()
     {
-        Canvas canvas = GetComponentInParent<Canvas>();
-        if (canvas == null)
+        if (_enemyProximitySensor == null)
         {
-            edgeImages = new Image[0];
+            _enemyProximitySensor = GetComponentInParent<EnemyProximitySensor>();
+        }
+
+        if (_enemyProximitySensor == null)
+        {
+            _enemyProximitySensor = FindFirstObjectByType<EnemyProximitySensor>();
+        }
+
+        if (_shockwaveState == null)
+        {
+            _shockwaveState = FindFirstObjectByType<PlayerShockwaveState>();
+        }
+    }
+
+    void UpdateVisuals(bool isForced)
+    {
+        if (!HasRequiredReferences())
+        {
             return;
         }
 
-        Transform existing = canvas.transform.Find("EnemyDangerScreenEdge");
-        GameObject overlayObject = existing != null
-            ? existing.gameObject
-            : new GameObject("EnemyDangerScreenEdge", typeof(RectTransform), typeof(CanvasGroup));
+        EnemyProximityLevel level = _enemyProximitySensor != null
+            ? _enemyProximitySensor.CurrentLevel
+            : EnemyProximityLevel.None;
+        bool hasTarget = _enemyProximitySensor != null && _enemyProximitySensor.HasTarget;
+        int roundedDistance = hasTarget
+            ? Mathf.Max(0, Mathf.RoundToInt(_enemyProximitySensor.CurrentDistanceMeters))
+            : -1;
+        int requiredSpeed = _shockwaveState != null
+            ? Mathf.Max(0, Mathf.RoundToInt(_shockwaveState.RequiredSpeedKmh))
+            : 0;
+        bool canBreak = _shockwaveState != null && _shockwaveState.CanBreakThroughEnemies;
 
-        overlayObject.transform.SetParent(canvas.transform, false);
-        overlayObject.transform.SetAsFirstSibling();
+        bool hasValuesChanged = isForced ||
+            level != _displayedLevel ||
+            hasTarget != _hasDisplayedTarget ||
+            roundedDistance != _displayedDistance ||
+            requiredSpeed != _displayedRequiredSpeed ||
+            canBreak != _canDisplayedTargetBreak;
 
-        RectTransform overlayRect = overlayObject.GetComponent<RectTransform>();
-        Stretch(overlayRect);
-
-        CanvasGroup overlayGroup = overlayObject.GetComponent<CanvasGroup>();
-        overlayGroup.interactable = false;
-        overlayGroup.blocksRaycasts = false;
-
-        if (existing != null)
+        if (hasValuesChanged)
         {
-            edgeImages = overlayObject.GetComponentsInChildren<Image>(true);
-            return;
+            _displayedLevel = level;
+            _hasDisplayedTarget = hasTarget;
+            _displayedDistance = roundedDistance;
+            _displayedRequiredSpeed = requiredSpeed;
+            _canDisplayedTargetBreak = canBreak;
+
+            _distanceText.text = hasTarget ? $"{roundedDistance} m" : "--- m";
+            _requiredSpeedText.text = $"{requiredSpeed} km/h";
+            _breakStatusText.text = canBreak ? "破壊可能" : "破壊不可";
         }
 
-        edgeImages = new Image[4];
-        edgeImages[0] = CreateEdge(overlayObject.transform, "Top", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, 18f));
-        edgeImages[1] = CreateEdge(overlayObject.transform, "Bottom", Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 18f));
-        edgeImages[2] = CreateEdge(overlayObject.transform, "Left", Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(18f, 0f));
-        edgeImages[3] = CreateEdge(overlayObject.transform, "Right", new Vector2(1f, 0f), Vector2.one, new Vector2(1f, 0.5f), new Vector2(18f, 0f));
-    }
+        bool isCaution = level == EnemyProximityLevel.Caution;
+        bool isDanger = level == EnemyProximityLevel.Danger;
+        _safeFrameImage.gameObject.SetActive(!isDanger);
+        _emergencyFrameImage.gameObject.SetActive(isDanger);
+        _safeGaugeImage.gameObject.SetActive(!isDanger);
+        _emergencyGaugeImage.gameObject.SetActive(isDanger);
+        _safeArrowImage.gameObject.SetActive(!isDanger);
+        _emergencyArrowImage.gameObject.SetActive(isDanger);
 
-    Image CreateEdge(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 sizeDelta)
-    {
-        Image edge = CreateImage(parent, name, Color.clear);
-        RectTransform rect = edge.GetComponent<RectTransform>();
-        rect.anchorMin = anchorMin;
-        rect.anchorMax = anchorMax;
-        rect.pivot = pivot;
-        rect.sizeDelta = sizeDelta;
-        rect.anchoredPosition = Vector2.zero;
-        return edge;
-    }
+        float fill = hasTarget
+            ? 1f - Mathf.Clamp01(
+                _enemyProximitySensor.CurrentDistanceMeters / _displayMaximumDistance
+            )
+            : 0f;
+        _safeGaugeImage.fillAmount = fill;
+        _emergencyGaugeImage.fillAmount = fill;
+        PositionArrow(_safeArrowImage.rectTransform, fill);
+        PositionArrow(_emergencyArrowImage.rectTransform, fill);
 
-    void ResolveSensor()
-    {
-        if (sensor == null)
+        _distanceText.color = isDanger ? _dangerTextColor : Color.white;
+        _requiredSpeedText.color = isDanger ? _dangerTextColor : _safeTextColor;
+        _breakStatusText.color = canBreak ? _safeTextColor : _dangerTextColor;
+
+        bool isAlertVisible = isCaution || isDanger;
+        float alertAlpha = isDanger
+            ? Mathf.Lerp(0.45f, 1f, (Mathf.Sin(Time.unscaledTime * 8f) + 1f) * 0.5f)
+            : 0.72f;
+        _alertImage.gameObject.SetActive(isAlertVisible);
+        if (isAlertVisible)
         {
-            sensor = GetComponentInParent<EnemyProximitySensor>();
+            Color alertColor = _alertImage.color;
+            alertColor.a = alertAlpha;
+            _alertImage.color = alertColor;
         }
 
-        if (sensor == null)
-        {
-            sensor = FindFirstObjectByType<EnemyProximitySensor>();
-        }
-    }
-
-    void UpdateVisuals(bool force)
-    {
-        EnemyProximityLevel level = sensor != null ? sensor.CurrentLevel : EnemyProximityLevel.None;
-        bool hasTarget = sensor != null && sensor.HasTarget;
-        int roundedDistance = hasTarget ? Mathf.Max(0, Mathf.RoundToInt(sensor.CurrentDistanceMeters)) : -1;
-        bool changed = force ||
-            level != displayedLevel ||
-            hasTarget != displayedHasTarget ||
-            roundedDistance != displayedDistance;
-
-        if (changed)
-        {
-            displayedLevel = level;
-            displayedHasTarget = hasTarget;
-            displayedDistance = roundedDistance;
-
-            distanceText.text = hasTarget ? $"{roundedDistance} m" : "--- m";
-            statusText.text = ResolveStatusText(level);
-        }
-
-        float fill = hasTarget ? sensor.ProximityRatio : 0f;
-        gaugeFillRect.anchorMax = new Vector2(fill, 1f);
-
-        Color levelColor = ResolveColor(level);
-        float dangerPulse = level == EnemyProximityLevel.Danger
-            ? Mathf.Lerp(0.55f, 1f, (Mathf.Sin(Time.unscaledTime * 8f) + 1f) * 0.5f)
-            : 1f;
-
-        Color pulsedColor = new Color(levelColor.r, levelColor.g, levelColor.b, levelColor.a * dangerPulse);
-        gaugeFillImage.color = pulsedColor;
-        statusText.color = levelColor;
-        backgroundImage.color = level == EnemyProximityLevel.Danger
-            ? new Color(0.18f, 0f, 0f, 0.62f)
-            : new Color(0f, 0f, 0f, 0.52f);
-
-        UpdateEdgeOverlay(level, dangerPulse);
         TryPlayDangerAudio(level);
     }
 
-    void UpdateEdgeOverlay(EnemyProximityLevel level, float dangerPulse)
+    static void PositionArrow(RectTransform arrowRectTransform, float fill)
     {
-        if (edgeImages == null)
-        {
-            return;
-        }
-
-        float alpha = level == EnemyProximityLevel.Danger ? Mathf.Lerp(0.12f, 0.34f, dangerPulse) : 0f;
-        Color edgeColor = new Color(dangerColor.r, dangerColor.g, dangerColor.b, alpha);
-
-        for (int i = 0; i < edgeImages.Length; i++)
-        {
-            if (edgeImages[i] != null)
-            {
-                edgeImages[i].color = edgeColor;
-            }
-        }
+        float position = Mathf.Lerp(0.02f, 0.98f, Mathf.Clamp01(fill));
+        arrowRectTransform.anchorMin = new Vector2(position, 0.5f);
+        arrowRectTransform.anchorMax = new Vector2(position, 0.5f);
+        arrowRectTransform.anchoredPosition = Vector2.zero;
     }
 
     void TryPlayDangerAudio(EnemyProximityLevel level)
     {
-        if (level != EnemyProximityLevel.Danger || dangerAudioClip == null)
+        if (level != EnemyProximityLevel.Danger || _dangerAudioClip == null)
         {
             return;
         }
 
-        if (Time.unscaledTime - lastDangerAudioTime < dangerAudioCooldown)
+        if (Time.unscaledTime - _lastDangerAudioTime < _dangerAudioCooldown)
         {
             return;
         }
 
-        if (audioSource == null)
+        if (_dangerAudioSource == null)
         {
-            audioSource = gameObject.AddComponent<AudioSource>();
-            audioSource.playOnAwake = false;
-            audioSource.loop = false;
-            audioSource.spatialBlend = 0f;
+            _dangerAudioSource = gameObject.AddComponent<AudioSource>();
+            _dangerAudioSource.playOnAwake = false;
+            _dangerAudioSource.loop = false;
+            _dangerAudioSource.spatialBlend = 0f;
         }
 
-        audioSource.PlayOneShot(dangerAudioClip);
-        lastDangerAudioTime = Time.unscaledTime;
+        _dangerAudioSource.PlayOneShot(_dangerAudioClip);
+        _lastDangerAudioTime = Time.unscaledTime;
     }
 
-    string ResolveStatusText(EnemyProximityLevel level)
+    void OnValidate()
     {
-        switch (level)
-        {
-            case EnemyProximityLevel.Safe:
-                return "SAFE";
-            case EnemyProximityLevel.Caution:
-                return "CAUTION";
-            case EnemyProximityLevel.Danger:
-                return "DANGER";
-            default:
-                return "NO TARGET";
-        }
-    }
-
-    Color ResolveColor(EnemyProximityLevel level)
-    {
-        switch (level)
-        {
-            case EnemyProximityLevel.Safe:
-                return safeColor;
-            case EnemyProximityLevel.Caution:
-                return cautionColor;
-            case EnemyProximityLevel.Danger:
-                return dangerColor;
-            default:
-                return noneColor;
-        }
-    }
-
-    static Image CreateImage(Transform parent, string name, Color color)
-    {
-        GameObject imageObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        imageObject.transform.SetParent(parent, false);
-
-        Image image = imageObject.GetComponent<Image>();
-        image.color = color;
-        image.raycastTarget = false;
-        return image;
-    }
-
-    static TextMeshProUGUI CreateText(Transform parent, string name, string text, float fontSize, FontStyles fontStyle)
-    {
-        GameObject textObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-        textObject.transform.SetParent(parent, false);
-
-        TextMeshProUGUI textMesh = textObject.GetComponent<TextMeshProUGUI>();
-        textMesh.text = text;
-        textMesh.fontSize = fontSize;
-        textMesh.fontStyle = fontStyle;
-        textMesh.alignment = TextAlignmentOptions.Center;
-        textMesh.color = Color.white;
-        textMesh.enableAutoSizing = true;
-        textMesh.fontSizeMin = 10f;
-        textMesh.fontSizeMax = fontSize;
-        textMesh.raycastTarget = false;
-        return textMesh;
-    }
-
-    static void Stretch(RectTransform rectTransform)
-    {
-        rectTransform.anchorMin = Vector2.zero;
-        rectTransform.anchorMax = Vector2.one;
-        rectTransform.offsetMin = Vector2.zero;
-        rectTransform.offsetMax = Vector2.zero;
-    }
-
-    float ResolveLayoutScale(float width, float height)
-    {
-        float widthScale = width / PreferredWidth;
-        float heightScale = height / PreferredHeight;
-        return Mathf.Max(0.75f, Mathf.Min(widthScale, heightScale));
-    }
-
-    static void SetFontSize(TextMeshProUGUI textMesh, float baseSize, float scale)
-    {
-        if (textMesh == null)
-        {
-            return;
-        }
-
-        float fontSize = baseSize * scale;
-        textMesh.fontSize = fontSize;
-        textMesh.fontSizeMax = fontSize;
-        textMesh.fontSizeMin = Mathf.Max(8f, fontSize * 0.45f);
+        _displayMaximumDistance = Mathf.Max(1f, _displayMaximumDistance);
+        _dangerAudioCooldown = Mathf.Max(0.1f, _dangerAudioCooldown);
     }
 }
