@@ -9,6 +9,7 @@ TagManager:
   - PlayerAura
   - OutArea
   - StagePart
+  - Road
   layers:
   - Default
   - TransparentFX

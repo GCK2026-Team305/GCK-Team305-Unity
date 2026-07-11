@@ -1,4 +1,4 @@
-using NUnit.Framework.Constraints;
+﻿using NUnit.Framework.Constraints;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -8,11 +8,9 @@ public class SmashEnemy : MonoBehaviour
     [SerializeField] float SmashMaxHeight = 1.0f;
     [SerializeField] float Power = .1f;
     [SerializeField] float Height = .5f;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
 
-    }
+    // 吹っ飛ばし処理を行ったかを判定するフラグ
+    private bool _hasSmashed = false;
 
     // Update is called once per frame
     void Update()
@@ -45,11 +43,11 @@ public class SmashEnemy : MonoBehaviour
             {
                 speed = colRb.linearVelocity.magnitude;
                 smashHeight = speed;
-                Debug.Log(speed);
+                // Debug.Log(speed);
             }
             else
             {
-                Debug.Log(collObj.name);
+                // Debug.Log(collObj.name);
             }
 
             if (smashHeight > SmashMaxHeight)
@@ -64,9 +62,20 @@ public class SmashEnemy : MonoBehaviour
             }
             else
             {
-                rb.AddForce(new Vector3(dir.x * Power * speed, smashHeight * Height, dir.z * Power * speed), ForceMode.Impulse);
-                LifeTimer lt = gameObject.AddComponent<LifeTimer>();
-                lt.Initialize(10);
+                // まだ吹っ飛ばされていない場合のみ処理を行う
+                if (!_hasSmashed)
+                {
+                    _hasSmashed = true; // フラグを立てて、2回目以降の処理を防ぐ
+
+                    rb.AddForce(new Vector3(dir.x * Power * speed, smashHeight * Height, dir.z * Power * speed), ForceMode.Impulse);
+                    LifeTimer lt = gameObject.AddComponent<LifeTimer>();
+
+                    if (GameManager.Instance != null)
+                    {
+                        GameManager.Instance.AddDefeatedEnemy();
+                    }
+                    lt.Initialize(10);
+                }
             }
         }
     }

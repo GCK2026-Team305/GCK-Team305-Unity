@@ -119,6 +119,7 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
         // バイクとの距離が_attackDistance未満だったらバイクを感知
         if (distance > _minAttackDistance && distance < _maxAttackDistance)
         {
+            // Debug.Log($"[{gameObject.transform.parent.gameObject.name} > {gameObject.name}] EnemyAttackBullet: Player Detected! ( {(int)distance} meter )");
             float interval = Mathf.Clamp(_attackIntarvalCurve.Evaluate(distance), .01f, 1f);
             interval = (_maxInterval - _minInterval) * interval + _minInterval;
 

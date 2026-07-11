@@ -111,7 +111,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 263196164865634106}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 0}
   m_CullingMode: 0
@@ -132,12 +132,15 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 263196164865634106}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f1f141c5f703914288c67ffbfcce380, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   smashThreshold: 3.5
+  SmashMaxHeight: 1
+  Power: 0.1
+  Height: 0.5
 --- !u!54 &2299916888867380501
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -178,7 +181,7 @@ CapsuleCollider:
     m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 2487
   m_LayerOverridePriority: 0
   m_IsTrigger: 1
   m_ProvidesContacts: 0
@@ -226,7 +229,7 @@ MonoBehaviour:
   _bullet: {fileID: 1495023940236055423, guid: 9dbd4458e72e5254fbf97e92c298c11d, type: 3}
   offset: {x: 0, y: 0.51, z: 0}
   _minAttackDistance: 10
-  _maxAttackDistance: 1000
+  _maxAttackDistance: 3000
   _minInterval: 0.3
   _maxInterval: 20
   _attackIntarvalCurve:
@@ -253,7 +256,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  ramdom: 200
+  ramdom: 80
 --- !u!114 &7269366848107168893
 MonoBehaviour:
   m_ObjectHideFlags: 0
