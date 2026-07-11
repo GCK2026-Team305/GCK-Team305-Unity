@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -12,8 +12,8 @@ public class StageSelect : MonoBehaviour
     [SerializeField] Color selectedFrameColor = new Color(1f, 0.82f, 0.2f, 1f);
     [SerializeField] float selectedFramePadding = 4f;
 
-    
-    //ƒXƒe[ƒW‘I‘ğ‚µ‚Ä‚¢‚éƒ{ƒ^ƒ“‚ÉA‘I‘ğ’†‚ª•ª‚©‚é‚æ‚¤‚É”–‚¢˜g•\¦‚ğ’Ç‰Á‚·‚é
+
+    //ã‚¹ãƒ†ãƒ¼ã‚¸é¸æŠã—ã¦ã„ã‚‹ãƒœã‚¿ãƒ³ã«ã€é¸æŠä¸­ãŒåˆ†ã‹ã‚‹ã‚ˆã†ã«è–„ã„æ è¡¨ç¤ºã‚’è¿½åŠ ã™ã‚‹
     void Start()
     {
         Button firstStageButton = null;
@@ -53,7 +53,7 @@ public class StageSelect : MonoBehaviour
         PlayerPrefs.Save();
         SceneManager.LoadScene(gameSceneName);
     }
-    //StageSelectŒÄ‚Ôƒ{ƒ^ƒ“‚¾‚¯‚ğ‘ÎÛ‚É‚·‚é
+    //StageSelectå‘¼ã¶ãƒœã‚¿ãƒ³ã ã‘ã‚’å¯¾è±¡ã«ã™ã‚‹
     bool CallsSelectStage(Button button)
     {
         if (button == null)
@@ -73,17 +73,17 @@ public class StageSelect : MonoBehaviour
         return false;
     }
 }
-//ƒ{ƒ^ƒ“‚ª‘I‘ğ’†‚Ü‚½‚Íƒ}ƒEƒXƒzƒo[’†‚Ì‚Æ‚«‚É•\¦‚·‚é˜g‚ğŠÇ—‚·‚é
+//ãƒœã‚¿ãƒ³ãŒé¸æŠä¸­ã¾ãŸã¯ãƒã‚¦ã‚¹ãƒ›ãƒãƒ¼ä¸­ã®ã¨ãã«è¡¨ç¤ºã™ã‚‹æ ã‚’ç®¡ç†ã™ã‚‹
 public class StageSelectButtonFrame : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerEnterHandler, IPointerExitHandler
 {
     RectTransform frameRoot;
     bool isSelected;
     bool isPointerInside;
 
-   
+
     public void Initialize(Color frameColor, float padding)
     {
-        //ƒ{ƒ^ƒ“‚Æ“¯‚¶‰æ‘œ‚ğg‚Á‚ÄAUI‚ÌŠp‚É‰ˆ‚Á‚½”–‚¢˜g‚ğì‚é
+        //ãƒœã‚¿ãƒ³ã¨åŒã˜ç”»åƒã‚’ä½¿ã£ã¦ã€UIã®è§’ã«æ²¿ã£ãŸè–„ã„æ ã‚’ä½œã‚‹
         CreateOrUpdateFrame(frameColor, padding);
         UpdateFrameVisibility();
     }
@@ -103,7 +103,7 @@ public class StageSelectButtonFrame : MonoBehaviour, ISelectHandler, IDeselectHa
     public void OnPointerEnter(PointerEventData eventData)
     {
 
-        //ƒ}ƒEƒX‚ğæ‚¹‚½ƒ{ƒ^ƒ“‚ğEventSystemã‚Å‚à‘I‘ğó‘Ô‚É‚·‚é
+        //ãƒã‚¦ã‚¹ã‚’ä¹—ã›ãŸãƒœã‚¿ãƒ³ã‚’EventSystemä¸Šã§ã‚‚é¸æŠçŠ¶æ…‹ã«ã™ã‚‹
         isPointerInside = true;
 
         if (EventSystem.current != null)
@@ -172,7 +172,7 @@ public class StageSelectButtonFrame : MonoBehaviour, ISelectHandler, IDeselectHa
         frameImage.raycastTarget = false;
         frameImage.fillCenter = false;
     }
-    //‘I‘ğ’†‚©ƒzƒo[’†‚Ì‚Æ‚«‚¾‚¯˜g‚ğ•\¦‚·‚é
+    //é¸æŠä¸­ã‹ãƒ›ãƒãƒ¼ä¸­ã®ã¨ãã ã‘æ ã‚’è¡¨ç¤ºã™ã‚‹
     void UpdateFrameVisibility()
     {
         if (frameRoot != null)
