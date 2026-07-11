@@ -54,7 +54,8 @@ public class EnemyKnockbackController : MonoBehaviour
 
     public bool TryKnockback(Transform source, float sourceSpeedMps)
     {
-        if (isKnocked || source == null || rb == null)
+        Rigidbody sourcerb = source.GetComponent<Rigidbody>();
+        if (isKnocked || source == null || rb == null || sourcerb == null)
         {
             return false;
         }
@@ -62,7 +63,6 @@ public class EnemyKnockbackController : MonoBehaviour
         isKnocked = true;
         Vector3 sourcePosition = source.position;
         Vector3 sourceVelocity = ResolveSourceVelocity(source, sourceSpeedMps);
-        Rigidbody sourcerb = source.GetComponent<Rigidbody>();
         float sourceMass = sourcerb.mass;
 
         BeginSlowMotion();
