@@ -40,11 +40,11 @@ public class ResultUIManager : MonoBehaviour
     private void Start()
     {
         // "Player" タグがついているオブジェクトを探す
-        _playerObject = GameObject.Find("SuperMotors_8_");
+        _playerObject = GameObject.FindWithTag("Player");
 
-         if (_playerObject == null)
+        if (_playerObject == null)
         {
-            Debug.LogWarning("「SuperMotors_8_」が見つかりませんでした。");
+            Debug.LogWarning("プレイヤーが見つかりませんでした。");
         }
 
         // 現在のシーン名を取得し、最終ステージならNEXT STAGEボタンを非表示にする
