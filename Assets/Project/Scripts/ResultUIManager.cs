@@ -168,6 +168,7 @@ public class ResultUIManager : MonoBehaviour
     {
         // 1. Cinemachineの処理を削除し、代わりにすべてのカメラの親を強制的に外す！
         // （これでカメラが車の子オブジェクトになっていたとしても、その場に置き去りにできます）
+        var allCameras = FindObjectsByType<Camera>(FindObjectsSortMode.None);
         foreach (Camera cam in Camera.allCameras)
         {
             if (cam != null)
@@ -176,19 +177,25 @@ public class ResultUIManager : MonoBehaviour
             }
         }
 
+        Camera targetCamera = Camera.main;
+        float maxDepth = float.MinValue;
+        // すべてのカメラの中から「一番手前に描画されている（Depthが一番高い）カメラ」を探し出す
+        foreach (Camera cam in allCameras)
+        {
+            // アクティブなカメラかつ、Depthが一番大きいものをターゲットにする
+            if (cam.gameObject.activeInHierarchy && cam.depth > maxDepth)
+            {
+                maxDepth = cam.depth;
+                targetCamera = cam;
+            }
+        }
+
         float elapsedTime = 0f;
 
         // 2. 指定時間、カメラの視線だけプレイヤーを追い続ける
         while (elapsedTime < _runDuration)
         {
-            // アクティブなカメラの中から、現在画面を映しているカメラを探す
-            Camera targetCamera = Camera.main;
-            if (Camera.allCamerasCount > 0)
-            {
-                targetCamera = Camera.allCameras[Camera.allCamerasCount - 1];
-            }
-
-            // カメラとプレイヤーが存在する場合のみ、視線（LookAt）をプレイヤーに向ける
+            // ループの中では、上で見つけた targetCamera だけを回す（毎フレーム探さないので超軽量！）
             if (targetCamera != null && _playerObject != null)
             {
                 targetCamera.transform.LookAt(_playerObject.transform);
