@@ -7,11 +7,11 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Rigidbody))]
 public class PlayerDeathPresentationController : MonoBehaviour
 {
-    const float MinSequenceDuration = 1f;
-    const float MaxSequenceDuration = 3f;
+    const float MIN_SEQUENCE_DURATION = 1f;
+    const float MAX_SEQUENCE_DURATION = 3f;
 
     [Header("Timing")]
-    [SerializeField, Min(MinSequenceDuration)] float _sequenceDuration = 2.8f;
+    [SerializeField, Min(MIN_SEQUENCE_DURATION)] float _sequenceDuration = 2.8f;
     [SerializeField, Min(0f)] float _effectLifetime = 4f;
 
     [Header("Bike Physics")]
@@ -19,11 +19,12 @@ public class PlayerDeathPresentationController : MonoBehaviour
     [SerializeField] Vector3 _bikeVelocityChange = new Vector3(-5f, 8f, 7f);
     [FormerlySerializedAs("_deathAngularVelocity")]
     [SerializeField] Vector3 _bikeAngularVelocity = new Vector3(8f, 2f, -6f);
-    [SerializeField] bool _disableWheelCollidersOnDeath = true;
+    [FormerlySerializedAs("_disableWheelCollidersOnDeath")]
+    [SerializeField] bool _isDisablingWheelCollidersOnDeath = true;
 
     [Header("Rider Ragdoll")]
-    [SerializeField] string _riderRootName = "PlayerArmature";
-    [SerializeField] bool _createRuntimeRagdoll = true;
+    [SerializeField] Transform _riderRoot;
+    [SerializeField] Animator _riderAnimator;
     [SerializeField] Vector3 _riderVelocityChange = new Vector3(0f, 14f, 12f);
     [SerializeField] Vector3 _riderAngularVelocity = new Vector3(6f, 4f, -3f);
     [SerializeField, Min(1f)] float _riderTotalMass = 65f;
@@ -36,12 +37,14 @@ public class PlayerDeathPresentationController : MonoBehaviour
     [SerializeField, Range(0.1f, 2f)] float _explosionPlaybackSpeed = 0.6f;
     [SerializeField] Vector3 _explosionLocalOffset = new Vector3(0f, 0.35f, 0f);
     [SerializeField, Range(0f, 1f)] float _impactPositionWeight = 0.35f;
-    [SerializeField] bool _spawnExplosionCoreFill = true;
+    [FormerlySerializedAs("_spawnExplosionCoreFill")]
+    [SerializeField] bool _isExplosionCoreFillEnabled = true;
     [SerializeField, Min(0.1f)] float _explosionCoreFillScale = 1.1f;
     [SerializeField, Min(0.1f)] float _explosionCoreFillDuration = 1.35f;
 
     [Header("Camera")]
-    [SerializeField] bool _focusCameraOnRider = true;
+    [FormerlySerializedAs("_focusCameraOnRider")]
+    [SerializeField] bool _isCameraFocusOnRiderEnabled = true;
     [SerializeField] Vector3 _cameraFollowOffset = new Vector3(0f, 2.1f, -5.5f);
     [SerializeField, Min(0f)] float _cameraFollowSmooth = 12f;
     [SerializeField, Min(0f)] float _cameraShakeDuration = 0.45f;
@@ -57,7 +60,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
     ShockwaveAuraView _shockwaveAuraView;
     Animator[] _animators;
     WheelCollider[] _wheelColliders;
-    Transform _riderRoot;
+    BikeRiderPoseController _riderPoseController;
     bool _isPlaying;
 
     void Awake()
@@ -68,7 +71,16 @@ public class PlayerDeathPresentationController : MonoBehaviour
         _shockwaveAuraView = GetComponent<ShockwaveAuraView>();
         _animators = GetComponentsInChildren<Animator>(true);
         _wheelColliders = GetComponentsInChildren<WheelCollider>(true);
-        _riderRoot = FindChildByName(transform, _riderRootName);
+        if (_riderRoot == null || _riderAnimator == null)
+        {
+            Debug.LogError(
+                "PlayerDeathPresentationController requires explicit rider root and Animator references; rider ragdoll will remain disabled.",
+                this);
+        }
+        if (_riderRoot != null)
+        {
+            _riderPoseController = _riderRoot.GetComponentInChildren<BikeRiderPoseController>(true);
+        }
     }
 
     public bool TryPlay(DeathCauseType deathCauseType, string gameOverSceneName, Vector3 impactSourcePosition)
@@ -104,9 +116,9 @@ public class PlayerDeathPresentationController : MonoBehaviour
         Camera targetCamera = FindPresentationCamera();
         if (targetCamera != null)
         {
-            if (_focusCameraOnRider && cameraTarget != null)
+            if (_isCameraFocusOnRiderEnabled && cameraTarget != null)
             {
-                StartCoroutine(FollowCameraRoutine(targetCamera, cameraTarget, Mathf.Clamp(_sequenceDuration, MinSequenceDuration, MaxSequenceDuration)));
+                StartCoroutine(FollowCameraRoutine(targetCamera, cameraTarget, Mathf.Clamp(_sequenceDuration, MIN_SEQUENCE_DURATION, MAX_SEQUENCE_DURATION)));
             }
             else
             {
@@ -114,7 +126,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
             }
         }
 
-        float duration = Mathf.Clamp(_sequenceDuration, MinSequenceDuration, MaxSequenceDuration);
+        float duration = Mathf.Clamp(_sequenceDuration, MIN_SEQUENCE_DURATION, MAX_SEQUENCE_DURATION);
         float elapsed = 0f;
         while (elapsed < duration)
         {
@@ -132,6 +144,8 @@ public class PlayerDeathPresentationController : MonoBehaviour
         SetComponentEnabled(_bikeController, false);
         SetComponentEnabled(_bikeBoostStack, false);
         SetComponentEnabled(_shockwaveAuraView, false);
+        // Animatorより先にIKを止め、死亡フレームで姿勢制御とRagdoll物理を競合させない。
+        _riderPoseController?.PrepareForRagdoll();
 
         if (_animators != null)
         {
@@ -141,7 +155,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
             }
         }
 
-        if (!_disableWheelCollidersOnDeath || _wheelColliders == null)
+        if (!_isDisablingWheelCollidersOnDeath || _wheelColliders == null)
         {
             return;
         }
@@ -171,23 +185,24 @@ public class PlayerDeathPresentationController : MonoBehaviour
         }
 
         Vector3 inheritedVelocity = _rb != null ? _rb.linearVelocity : Vector3.zero;
-        _riderRoot.SetParent(null, true);
+        // Riderは有効なHumanoid Avatarだけを契約とし、失敗時は車体から切り離さない。
+        RuntimeHumanoidRagdoll.BuildResult ragdoll = RuntimeHumanoidRagdoll.Build(
+            _riderAnimator,
+            _riderRoot,
+            _riderTotalMass,
+            _ragdollBaseRadius,
+            _ragdollColliderLengthScale,
+            default);
 
-        DisableRiderControlComponents(_riderRoot);
-
-        Transform focusTarget = _riderRoot;
-        if (_createRuntimeRagdoll)
+        if (ragdoll.Bodies == null || ragdoll.Bodies.Length == 0)
         {
-            RuntimeHumanoidRagdoll.BuildResult ragdoll = RuntimeHumanoidRagdoll.Build(
-                _riderRoot,
-                _riderTotalMass,
-                _ragdollBaseRadius,
-                _ragdollColliderLengthScale,
-                default);
-            focusTarget = ragdoll.FocusTarget;
-            ApplyRiderImpulse(ragdoll.Bodies, inheritedVelocity);
+            return _riderRoot;
         }
 
+        _riderRoot.SetParent(null, true);
+        DisableRiderControlComponents(_riderRoot);
+        Transform focusTarget = ragdoll.FocusTarget;
+        ApplyRiderImpulse(ragdoll.Bodies, inheritedVelocity);
         return focusTarget != null ? focusTarget : _riderRoot;
     }
 
@@ -278,7 +293,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
 
     void SpawnExplosionCoreFill(Vector3 position, float effectScale)
     {
-        if (!_spawnExplosionCoreFill)
+        if (!_isExplosionCoreFillEnabled)
         {
             return;
         }
@@ -346,7 +361,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
         float speedMax,
         float sizeMin,
         float sizeMax,
-        bool additive)
+        bool isAdditive)
     {
         GameObject particleObject = new GameObject(objectName);
         particleObject.SetActive(false);
@@ -411,8 +426,8 @@ public class PlayerDeathPresentationController : MonoBehaviour
 
         ParticleSystemRenderer renderer = particleSystem.GetComponent<ParticleSystemRenderer>();
         renderer.renderMode = ParticleSystemRenderMode.Billboard;
-        renderer.sortingOrder = additive ? 25 : 20;
-        Material material = CreateRuntimeParticleMaterial(additive);
+        renderer.sortingOrder = isAdditive ? 25 : 20;
+        Material material = CreateRuntimeParticleMaterial(isAdditive);
         if (material != null)
         {
             renderer.material = material;
@@ -422,7 +437,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
         return particleSystem;
     }
 
-    static Material CreateRuntimeParticleMaterial(bool additive)
+    static Material CreateRuntimeParticleMaterial(bool isAdditive)
     {
         Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
         if (shader == null)
@@ -450,7 +465,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
         {
             material.SetFloat(
                 "_DstBlend",
-                (float)(additive ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha));
+                (float)(isAdditive ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha));
         }
 
         if (material.HasProperty("_ZWrite"))
@@ -463,7 +478,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
             material.SetFloat("_Surface", 1f);
         }
 
-        material.renderQueue = additive ? 3100 : 3000;
+        material.renderQueue = isAdditive ? 3100 : 3000;
         return material;
     }
 
@@ -721,7 +736,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
 
     void OnValidate()
     {
-        _sequenceDuration = Mathf.Clamp(_sequenceDuration, MinSequenceDuration, MaxSequenceDuration);
+        _sequenceDuration = Mathf.Clamp(_sequenceDuration, MIN_SEQUENCE_DURATION, MAX_SEQUENCE_DURATION);
         _effectLifetime = Mathf.Max(0f, _effectLifetime);
         _riderTotalMass = Mathf.Max(1f, _riderTotalMass);
         _ragdollBaseRadius = Mathf.Max(0.01f, _ragdollBaseRadius);
@@ -734,26 +749,6 @@ public class PlayerDeathPresentationController : MonoBehaviour
         _cameraShakeDuration = Mathf.Max(0f, _cameraShakeDuration);
         _cameraShakeStrength = Mathf.Max(0f, _cameraShakeStrength);
         _impactPositionWeight = Mathf.Clamp01(_impactPositionWeight);
-    }
-
-    static Transform FindChildByName(Transform root, string childName)
-    {
-        if (root == null || string.IsNullOrEmpty(childName))
-        {
-            return null;
-        }
-
-        Transform[] children = root.GetComponentsInChildren<Transform>(true);
-        for (int i = 0; i < children.Length; i++)
-        {
-            Transform child = children[i];
-            if (child != null && child.name == childName)
-            {
-                return child;
-            }
-        }
-
-        return null;
     }
 
 }

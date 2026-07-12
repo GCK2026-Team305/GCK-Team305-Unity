@@ -1,290 +1,644 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using EditorAttributes;
-using Unity.Mathematics;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Void = EditorAttributes.Void;
+using UnityEngine.Serialization;
 
+[RequireComponent(typeof(Rigidbody))]
 public class BikeController : MonoBehaviour
 {
+    // コース方向は常に固定し、左右入力は旋回ではなく横方向の速度制御として扱う。
     [Serializable]
-    struct AxleInfo
+    struct AxleSettings
     {
-        [SerializeField, PropertyDropdown] public WheelCollider wheel;
-        public bool motor;
+        [FormerlySerializedAs("wheel")]
+        [SerializeField, PropertyDropdown] WheelCollider _wheel;
+
+        [FormerlySerializedAs("visualWheel")]
+        [SerializeField] Transform _visualWheel;
+
+        [FormerlySerializedAs("motor")]
+        [SerializeField] bool _isMotor;
+
+        [FormerlySerializedAs("frontWheel")]
+        [SerializeField] bool _isFrontWheel;
+
+        public WheelCollider Wheel => _wheel;
+        public Transform VisualWheel => _visualWheel;
+        public bool IsMotor => _isMotor;
+        public bool IsFrontWheel => _isFrontWheel;
     }
-    [Line(lineThickness: 1f)]
-    [Space(10)]
 
-    // ====== TABS ====== //
-    [TabGroup(nameof(コンフィグ), nameof(コンポーネント割り当て), nameof(入力設定), nameof(車軸割り当て), nameof(DEBUG))]
-    [SerializeField] private Void ___groupHolder;
+    sealed class WheelVisualState
+    {
+        public WheelCollider _collider;
+        public Transform _visual;
+        public bool _isFrontWheel;
+        public Vector3 _restVisualLocalPosition;
+        public Quaternion _restVisualRotationOffset;
+        public float _restPoseDistance;
+        public float _suspensionOffset;
+        public float _suspensionVelocity;
+        public float _spinAngle;
+        public float _spinSpeed;
+        public bool _isGroundedLastFrame;
+    }
 
-    [VerticalGroup(nameof(maxLeanAngle), nameof(_leanAnimSec), nameof(maxSpeed), nameof(maxMotorTorque), nameof(maxBrakeTorque), nameof(boostTargetSpeed), nameof(leanAngleAddition), nameof(reverseTorqueMultiplier), nameof(hardBrakeMultiplier), nameof(reverseSpeedThreshold), nameof(maneuverabilitySpeedThureshold), nameof(inputDeadzone))]
-    [SerializeField, HideInInspector, Rename("コンフィグ")] private Void コンフィグ;
+    [Header("Forward Motion")]
+    [FormerlySerializedAs("maxSpeed")]
+    [SerializeField, Suffix("km/h"), Min(0f), Rename("最高速度")]
+    float _maxSpeed = 180f;
 
-    [VerticalGroup(nameof(_bikeTransform), nameof(_leanTimerObj))]
-    [SerializeField, HideInInspector] private Void コンポーネント割り当て;
+    public float MaxSpeed => _maxSpeed;
 
-    [VerticalGroup(nameof(lean), nameof(hardBrake))]
-    [SerializeField, HideInInspector, Rename("入力設定")] private Void 入力設定;
+    [FormerlySerializedAs("maxMotorTorque")]
+    [SerializeField, Suffix("N\u00b7m"), Min(0f), Rename("最大モータートルク倍率")]
+    float _maxMotorTorque = 300f;
 
-    [VerticalGroup(nameof(axles))]
-    [SerializeField, HideInInspector, Rename("車軸割り当て")] private Void 車軸割り当て;
+    [FormerlySerializedAs("boostTargetSpeed")]
+    [SerializeField, Suffix("km/h"), Min(0f), Rename("初期ブースト目標速度")]
+    float _boostTargetSpeed = 100f;
 
-    [VerticalGroup(nameof(___debugMessageHolder), nameof(rb), nameof(initBoosted), nameof(mWheel), nameof(vl), nameof(_isSteering), nameof(_steeringTimer), nameof(_centeringFromAngle))]
-    [SerializeField, HideInInspector, Rename("DEBUG")] private Void DEBUG;
+    [FormerlySerializedAs("initialBoostAcceleration")]
+    [SerializeField, Suffix("m/s\u00b2"), Min(0f), Rename("初期ブースト加速度")]
+    float _initialBoostAcceleration = 20f;
 
+    [Header("Corridor Handling")]
+    [FormerlySerializedAs("maxLateralSpeed")]
+    [SerializeField, Suffix("m/s"), Min(0.01f), Rename("最大左右移動速度")]
+    float _maxLateralSpeed = 10f;
 
-    //===== Variables =====//
-    //----- Configurations -----//
-    [HideProperty, SerializeField, Suffix("deg"), Wrap(0f, 360f), Rename("最大傾き角度")] float maxLeanAngle = 20f;
-    [HideProperty, SerializeField, Suffix("秒"), Wrap(0f, 2f), Rename("傾きアニメーション時間")] float _leanAnimSec = .4f;
-    [HideProperty, SerializeField, Suffix("km/h"), Clamp(0f, 25565f), Rename("最高速度")] float maxSpeed = 180f;
-    public float MaxSpeed { get { return maxSpeed; } }
-    [HideProperty, SerializeField, Suffix("rpm"), Rename("最大モータートルク")] float maxMotorTorque = 300f;
-    [HideProperty, SerializeField, Suffix("N·m"), Rename("最大ブレーキトルク")] float maxBrakeTorque = 600f;
-    [HideProperty, SerializeField, Suffix("km/h"), Clamp(0f, 25565f), Rename("ブースト目標速度")] float boostTargetSpeed = 100f;
-    [Space(5)]
-    [HideProperty, SerializeField, Wrap(0f, 360f), Suffix("deg/Frame"), Rename("傾き角度最大増分")] float leanAngleAddition = 5f;
-    [Space(5)]
-    [HideProperty, SerializeField, Clamp(0f, 100f), Rename("逆走トルク倍率")] float reverseTorqueMultiplier = .7f;
-    [HideProperty, SerializeField, Rename("ハードブレーキ倍率")] float hardBrakeMultiplier = 6000f;
-    [HideProperty, SerializeField, Clamp(0f, 1f), Rename("左右移動減速倍率")] float _steeringSlowdownMultiplier = 0.9f;
-    [Space(5)]
-    [HideProperty, SerializeField, Suffix("km/h"), Clamp(0f, 25565f), Rename("逆走速度しきい値")] float reverseSpeedThreshold = 1.5f;
-    [HideProperty, SerializeField, Suffix("km/h"), Clamp(0f, 25565f), Rename("操縦性速度しきい値")] float maneuverabilitySpeedThureshold = 5f;
-    [Space(5)]
-    [HideProperty, SerializeField, Clamp(0f, 1f), Rename("入力デッドゾーン")] float inputDeadzone = .1f;
-    //----- ComponentBindings -----//
-    [HideProperty, SerializeField, Rename("バイクメッシュ Transform")] Transform _bikeTransform;
-    [HideProperty, SerializeField, Rename("アニメーションタイマー管理用 GameObject")] GameObject _leanTimerObj;
-    //----- InputActions -----//
-    [HideProperty, SerializeField, Rename("リーン")] InputAction lean;
-    [HideProperty, SerializeField, Rename("ハードブレーキ")] InputAction hardBrake;
-    //----- AxleBindings -----//
-    [HideProperty, SerializeField, Rename("車軸")] List<AxleInfo> axles;
-    //----- DEBUGS -----//
-    [SerializeField, HideProperty, HelpBox("デバッグ用に変数の割り当て状態と値を確認するエリアです.", MessageMode.Log)] Void ___debugMessageHolder;
-    [HideProperty, SerializeField, ReadOnly] Rigidbody rb;
-    [HideProperty, SerializeField, ReadOnly] bool initBoosted = false;
-    [HideProperty, SerializeField, ReadOnly] WheelCollider mWheel;
-    [HideProperty, SerializeField, ReadOnly] ViewLogger vl;
-    [HideProperty, SerializeField, ReadOnly] bool _isSteering = false;
-    [HideProperty, SerializeField, ReadOnly] Timer _steeringTimer;
-    [HideProperty, SerializeField, ReadOnly] float _centeringFromAngle;
+    [FormerlySerializedAs("lateralAcceleration")]
+    [SerializeField, Suffix("m/s\u00b2"), Min(0.01f), Rename("左右加速度")]
+    float _lateralAcceleration = 18f;
 
-    public float CurrentSpeedMps => rb != null ? rb.linearVelocity.magnitude : 0f;
+    [FormerlySerializedAs("lateralDeceleration")]
+    [SerializeField, Suffix("m/s\u00b2"), Min(0.01f), Rename("左右減速度")]
+    float _lateralDeceleration = 24f;
 
-    // ゴールしたかどうかを判定するフラグ
-    private bool _isGoalReached = false;
+    [FormerlySerializedAs("lateralJerk")]
+    [SerializeField, Suffix("m/s\u00b3"), Min(0.01f), Rename("左右加速度変化上限")]
+    float _lateralJerk = 80f;
 
-    // ゴール後の自動走行用の設定
-    [Header("ゴール後の自動走行")]
-    [SerializeField, Rename("道の中央のX座標")] private float _goalCenterX = 0f;
-    [SerializeField, Rename("中央へ寄るハンドルの強さ")] private float _autoSteerPower = 0.5f;
+    [FormerlySerializedAs("lateralResponseTime")]
+    [SerializeField, Suffix("秒"), Min(0.01f), Rename("左右速度応答時間")]
+    float _lateralResponseTime = 0.2f;
 
-    // ゴール時に外部（GoalController）から呼ばれる関数
+    [FormerlySerializedAs("inputDeadzone")]
+    [SerializeField, Range(0f, 1f), Rename("入力デッドゾーン")]
+    float _inputDeadzone = 0.1f;
+
+    [FormerlySerializedAs("headingCorrection")]
+    [SerializeField, Min(0f), Rename("進行方向復元力")]
+    float _headingCorrection = 12f;
+
+    [FormerlySerializedAs("headingDamping")]
+    [SerializeField, Min(0f), Rename("進行方向減衰")]
+    float _headingDamping = 6f;
+
+    [FormerlySerializedAs("airbornePitchSpring")]
+    [SerializeField, Min(0f), Rename("空中ピッチ復元力")]
+    float _airbornePitchSpring = 10f;
+
+    [FormerlySerializedAs("airbornePitchDamping")]
+    [SerializeField, Min(0f), Rename("空中ピッチ減衰")]
+    float _airbornePitchDamping = 5f;
+
+    [Header("Visual Response")]
+    [FormerlySerializedAs("maxLeanAngle")]
+    [SerializeField, Range(0f, 45f), Suffix("deg"), Rename("最大傾き角度")]
+    float _maxLeanAngle = 18f;
+
+    [FormerlySerializedAs("steeringLeanBias")]
+    [SerializeField, Range(0f, 1f), Rename("入力由来の傾き比率")]
+    float _steeringLeanBias = 0.75f;
+
+    [FormerlySerializedAs("visualSmoothTime")]
+    [SerializeField, Suffix("秒"), Min(0.01f), Rename("見た目の応答時間")]
+    float _visualSmoothTime = 0.16f;
+
+    [FormerlySerializedAs("maxVisualYaw")]
+    [SerializeField, Range(0f, 15f), Suffix("deg"), Rename("最大見た目ヨー角")]
+    float _maxVisualYaw = 3f;
+
+    [FormerlySerializedAs("maxAccelerationPitch")]
+    [SerializeField, Range(0f, 10f), Suffix("deg"), Rename("最大加速ピッチ角")]
+    float _maxAccelerationPitch = 2f;
+
+    [FormerlySerializedAs("maxFrontVisualSteer")]
+    [SerializeField, Range(0f, 15f), Suffix("deg"), Rename("前輪見た目ステア角")]
+    float _maxFrontVisualSteer = 4f;
+
+    [FormerlySerializedAs("maxVisualSuspensionTravel")]
+    [SerializeField, Suffix("m"), Range(0f, 0.05f), Rename("見た目のサスペンション最大移動量")]
+    float _maxVisualSuspensionTravel = 0.01f;
+
+    [FormerlySerializedAs("visualSuspensionSmoothTime")]
+    [SerializeField, Suffix("秒"), Min(0.01f), Rename("見た目のサスペンション応答時間")]
+    float _visualSuspensionSmoothTime = 0.06f;
+
+    [FormerlySerializedAs("leanStartSpeed")]
+    [SerializeField, Suffix("m/s"), Min(0f), Rename("リーン開始速度")]
+    float _leanStartSpeed = 2f;
+
+    [FormerlySerializedAs("leanFullSpeed")]
+    [SerializeField, Suffix("m/s"), Min(0.01f), Rename("リーン最大速度")]
+    float _leanFullSpeed = 22f;
+
+    [Header("Bindings")]
+    [FormerlySerializedAs("bikeTransform")]
+    [SerializeField, Rename("バイクメッシュ Transform")]
+    Transform _bikeTransform;
+
+    [FormerlySerializedAs("lean")]
+    [SerializeField, Rename("リーン")]
+    InputAction _lean;
+
+    [FormerlySerializedAs("axles")]
+    [SerializeField, Rename("車軸")]
+    List<AxleSettings> _axles = new List<AxleSettings>();
+
+    [Header("Goal Auto Drive")]
+    [FormerlySerializedAs("goalCenterX")]
+    [SerializeField, Rename("道の中央のX座標")]
+    float _goalCenterX;
+
+    [FormerlySerializedAs("autoSteerPower")]
+    [SerializeField, Min(0f), Rename("中央へ寄る強さ")]
+    float _autoSteerPower = 0.5f;
+
+    [Header("Runtime Debug")]
+    [FormerlySerializedAs("rb")]
+    [SerializeField, ReadOnly] Rigidbody _rb;
+
+    [FormerlySerializedAs("initBoosted")]
+    [SerializeField, ReadOnly] bool _isInitialBoostComplete;
+
+    [FormerlySerializedAs("motorWheel")]
+    [SerializeField, ReadOnly] WheelCollider _motorWheel;
+
+    [FormerlySerializedAs("frontWheel")]
+    [SerializeField, ReadOnly] WheelCollider _frontWheel;
+
+    [FormerlySerializedAs("viewLogger")]
+    [SerializeField, ReadOnly] ViewLogger _viewLogger;
+
+    [FormerlySerializedAs("currentLateralAcceleration")]
+    [SerializeField, ReadOnly] float _currentLateralAcceleration;
+
+    [FormerlySerializedAs("currentVisualLean")]
+    [SerializeField, ReadOnly] float _currentVisualLean;
+
+    readonly List<WheelVisualState> _wheelVisuals = new List<WheelVisualState>();
+
+    Quaternion _visualBaseLocalRotation;
+    Vector3 _courseForward;
+    Vector3 _courseRight;
+    float _previousForwardSpeed;
+    float _previousLateralSpeed;
+    float _measuredForwardAcceleration;
+    float _measuredLateralAcceleration;
+    float _visualSteeringInput;
+    float _visualLeanVelocity;
+    float _visualYaw;
+    float _visualYawVelocity;
+    float _visualPitch;
+    float _visualPitchVelocity;
+    float _frontVisualSteer;
+    float _frontVisualSteerVelocity;
+    bool _isGoalReached;
+
+    public float CurrentSpeedMps => _rb != null ? _rb.linearVelocity.magnitude : 0f;
+    public float VisualLeanDegrees => _currentVisualLean;
+    public float VisualPitchDegrees => _visualPitch;
+    public bool IsAirborne => HasConfiguredWheel() && !HasGroundedWheel();
+
+    // ゴール到達後はプレイヤー入力を無視し、同じ横移動制御で中央へ寄せる。
     public void OnGoalReached()
     {
         _isGoalReached = true;
     }
 
-
     void Awake()
     {
-        // throttle.Enable();
-        lean.Enable();
-        hardBrake.Enable();
-        rb = GetComponent<Rigidbody>();
-        rb.maxAngularVelocity = 1f;
-        rb.maxLinearVelocity = maxSpeed / 3.6f;
-        rb.interpolation = RigidbodyInterpolation.Interpolate;
-        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-        mWheel = axles.Find(a => a.motor).wheel;
-        vl = GameObject.Find("GameManager").GetComponent<ViewLogger>();
-    }
+        _rb = GetComponent<Rigidbody>();
+        _rb.maxAngularVelocity = 5f;
+        _rb.maxLinearVelocity = _maxSpeed / 3.6f;
+        _rb.interpolation = RigidbodyInterpolation.Interpolate;
+        _rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
 
-    void OnDestroy()
-    {
-        // throttle.Disable();
-        lean.Disable();
-        hardBrake.Disable();
-    }
-    public void FixedUpdate()
-    {
-
-        if (transform.position.y < -100)
+        // 物理ルートの進行方向は初期姿勢から固定し、見た目のYawとは分離する。
+        _courseForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+        if (_courseForward.sqrMagnitude < 0.001f)
         {
-            transform.position = new Vector3(0f, 5f, 0f);
-            GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
-            GetComponent<Rigidbody>().angularVelocity = Vector3.zero;
-            initBoosted = false;
+            _courseForward = Vector3.forward;
         }
-        float throttleInput = 1f;
-        vl.Log($"ブレーキ状態: {hardBrake.IsPressed()}, アクセル: {throttleInput}", 0f);
-        if (Mathf.Abs(throttleInput) < inputDeadzone)
+        _courseRight = Vector3.Cross(Vector3.up, _courseForward).normalized;
+
+        if (_bikeTransform != null)
         {
-            throttleInput = 0f;
-        }
-
-        float steeringInput = lean.ReadValue<float>();
-        if (Mathf.Abs(steeringInput) < inputDeadzone)
-        {
-            steeringInput = 0f;
-        }
-
-        // 変更：ゴール後は自動で中央へハンドルを切る
-        if (_isGoalReached)
-        {
-            // ハンドル操作によるブレを防ぐため、完全に真っ直ぐ（0）に固定
-            steeringInput = 0f;
-            // 現在の位置から、目標の中央座標に向かって少しずつ横滑りさせる（磁石のような効果）
-            // Lerp を使うことで、最初は速く、中央に近づくにつれてゆっくりと滑らかに吸い付く
-            Vector3 targetPos = rb.position;
-
-            // 2.0f の数値を大きくすると速く引き寄せられ、小さくするとゆっくりになる
-            targetPos.x = Mathf.Lerp(rb.position.x, _goalCenterX, Time.fixedDeltaTime * 2.0f);
-
-            // 物理演算（Rigidbody）を壊さない安全な移動方法で適用する
-            rb.MovePosition(targetPos);
-        }
-
-        float motor = 0f;
-        float brake = 0f;
-        float speed = rb.linearVelocity.magnitude;
-
-        if (throttleInput > 0f)
-        {
-            motor = (maxMotorTorque * (maxSpeed - speed)) * throttleInput;
-            vl.Log($"motor: {motor}", 0);
-        }
-        else if (throttleInput < 0f)
-        {
-            if (speed < reverseSpeedThreshold)
-            {
-                motor = maxMotorTorque * throttleInput * reverseTorqueMultiplier;
-            }
-            else
-            {
-                brake = maxBrakeTorque * -throttleInput;
-            }
-        }
-        if (hardBrake.IsPressed() && !_isGoalReached) // ゴールしている時はハードブレーキも無効化する
-        {
-            brake = maxBrakeTorque * hardBrakeMultiplier;
-            motor = maxMotorTorque * -hardBrakeMultiplier;
-            if (rb.linearVelocity.z > 0f)
-            {
-                rb.AddRelativeForce(new Vector3(0f, 0f, -1f) * hardBrakeMultiplier, ForceMode.Acceleration);
-            }
-            else
-            {
-                rb.AddRelativeForce(new Vector3(0f, 0f, 1f) * hardBrakeMultiplier, ForceMode.Acceleration);
-
-            }
-            if (rb.linearVelocity.magnitude < 3)
-            {
-                rb.linearVelocity = Vector3.zero;
-                rb.angularVelocity = Vector3.zero;
-            }
-        }
-        if (speed < boostTargetSpeed / 3.6f)
-        {
-            if (!initBoosted)
-            {
-                if (mWheel.isGrounded)
-                {
-                    motor = maxMotorTorque * 80f;
-                    brake = 0f;
-                    rb.AddRelativeForce(Vector3.forward * 20f, ForceMode.Acceleration);
-                    vl.Log($"init Boost: {speed * 3.6f} / {boostTargetSpeed}", 0);
-                }
-
-            }
-
+            _visualBaseLocalRotation = _bikeTransform.localRotation;
         }
         else
         {
-            initBoosted = true;
+            Debug.LogWarning("BikeController: bike visual root is not assigned; handling will work without chassis animation.", this);
         }
 
-        float maneuverability = Mathf.Min(rb.linearVelocity.magnitude, maneuverabilitySpeedThureshold) / maneuverabilitySpeedThureshold;
-
-        float rot = transform.rotation.eulerAngles.z;
-        if (rot > 180f) rot -= 360f;
-        float target = -steeringInput * maxLeanAngle;
-        float angleDiff = target - rot;
-        float leaning = angleDiff * leanAngleAddition;
-        vl.Log($"leanInput: {steeringInput}", 0);
-        float torqueY = steeringInput * maxLeanAngle * maneuverability;
-        vl.Log($"TorqueY: {torqueY}, rot: {rot}, leaning: {leaning}, target: {target}, gap: {angleDiff}", 0);
-
-        rb.AddRelativeForce(Vector3.right * torqueY, ForceMode.Acceleration);
-
-        int inputDir = steeringInput > 0 ? 1 : (steeringInput < 0 ? -1 : 0);
-        bool isInputting = inputDir != 0;
-
-        if (isInputting != _isSteering)
+        GameObject gameManager = GameObject.Find("GameManager");
+        if (gameManager != null)
         {
-            _isSteering = isInputting;
-            _centeringFromAngle = _bikeTransform.eulerAngles.z;
-            if (_centeringFromAngle > 180) _centeringFromAngle -= 360;
-
-            if (_steeringTimer != null)
-                Destroy(_steeringTimer);
-
-            float duration = Mathf.Abs(_centeringFromAngle) / maxLeanAngle * _leanAnimSec;
-            if (isInputting) duration += _leanAnimSec;
-
-            _steeringTimer = _leanTimerObj.AddComponent<Timer>().Initialize(duration);
-            _steeringTimer.StartTimer();
+            _viewLogger = gameManager.GetComponent<ViewLogger>();
         }
 
-        if (!isInputting)
+        InitializeAxles();
+
+        _previousForwardSpeed = GetForwardSpeedMps();
+        _previousLateralSpeed = GetLateralSpeedMps();
+    }
+
+    void OnEnable()
+    {
+        _lean?.Enable();
+    }
+
+    void OnDisable()
+    {
+        _lean?.Disable();
+        _currentLateralAcceleration = 0f;
+        SetWheelTorque(0f);
+    }
+
+    public void FixedUpdate()
+    {
+        if (_rb == null)
         {
-            Vector3 vel = rb.linearVelocity;
-            vel.x *= _steeringSlowdownMultiplier;
-            rb.linearVelocity = vel;
+            return;
         }
 
-        float prg = (_steeringTimer == null) ? 1f : _steeringTimer.Progress;
-        float targetAngle = -steeringInput * maxLeanAngle;
-        // _bikeTransform.localEulerAngles = Vector3.forward * Mathf.Lerp(_centeringFromAngle, targetAngle, prg);
-        _bikeTransform.eulerAngles = new Vector3(_bikeTransform.eulerAngles.x, _bikeTransform.eulerAngles.y, Mathf.Lerp(_centeringFromAngle, targetAngle, prg));
-        vl.Log($"Bike EulerAngles = {{Local: {_bikeTransform.localEulerAngles}, Global: {_bikeTransform.eulerAngles} }}", 0);
-
-
-
-        foreach (AxleInfo axle in axles)
+        if (transform.position.y < -100f)
         {
-            if (axle.wheel == null)
+            ResetAfterFall();
+        }
+
+        float fixedDeltaTime = Mathf.Max(Time.fixedDeltaTime, 0.0001f);
+        float forwardSpeed = GetForwardSpeedMps();
+        float lateralSpeed = GetLateralSpeedMps();
+
+        _measuredForwardAcceleration = (forwardSpeed - _previousForwardSpeed) / fixedDeltaTime;
+        _measuredLateralAcceleration = (lateralSpeed - _previousLateralSpeed) / fixedDeltaTime;
+        _previousForwardSpeed = forwardSpeed;
+        _previousLateralSpeed = lateralSpeed;
+
+        // 後退・停止操作は追加せず、常に前進するゲーム契約を維持する。
+        PreventReverseMotion(forwardSpeed);
+        ApplyForwardDrive(Mathf.Max(0f, forwardSpeed));
+        ApplyLateralHandling(lateralSpeed, fixedDeltaTime);
+        ApplyHeadingStability();
+        ApplyAirbornePitchStability();
+
+        LogDebug($"speed={forwardSpeed * 3.6f:0.0} km/h, lateral={lateralSpeed:0.00} m/s, lateralAccel={_currentLateralAcceleration:0.00} m/s\u00b2");
+    }
+
+    void LateUpdate()
+    {
+        if (_rb == null)
+        {
+            return;
+        }
+
+        float forwardSpeed = Mathf.Abs(GetForwardSpeedMps());
+        float lateralSpeed = GetLateralSpeedMps();
+        float speedLeanFactor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(_leanStartSpeed, Mathf.Max(_leanStartSpeed + 0.01f, _leanFullSpeed), forwardSpeed));
+        float gravity = Mathf.Max(0.01f, Physics.gravity.magnitude);
+
+        float inputLean = -_visualSteeringInput * _maxLeanAngle * speedLeanFactor;
+        float accelerationLean = -Mathf.Atan2(_measuredLateralAcceleration, gravity) * Mathf.Rad2Deg * speedLeanFactor;
+        accelerationLean = Mathf.Clamp(accelerationLean, -_maxLeanAngle, _maxLeanAngle);
+
+        // 横速度を止める反力は入力と逆向きになるため、見た目の反対傾斜には使わない。
+        bool hasSteeringIntent = Mathf.Abs(_visualSteeringInput) >= _inputDeadzone;
+        bool isAccelerationSupportingIntent = hasSteeringIntent &&
+            Mathf.Sign(accelerationLean) == Mathf.Sign(inputLean);
+        if (!isAccelerationSupportingIntent)
+        {
+            accelerationLean = 0f;
+        }
+
+        float targetLean = hasSteeringIntent
+            ? Mathf.Lerp(accelerationLean, inputLean, _steeringLeanBias)
+            : 0f;
+
+        float targetYaw = Mathf.Atan2(lateralSpeed, Mathf.Max(1f, forwardSpeed)) * Mathf.Rad2Deg;
+        targetYaw = Mathf.Clamp(targetYaw, -_maxVisualYaw, _maxVisualYaw);
+
+        float targetPitch = Mathf.Clamp(-_measuredForwardAcceleration * 0.1f, -_maxAccelerationPitch, _maxAccelerationPitch);
+        float targetFrontSteer = _visualSteeringInput * _maxFrontVisualSteer;
+
+        _currentVisualLean = Mathf.SmoothDampAngle(_currentVisualLean, targetLean, ref _visualLeanVelocity, _visualSmoothTime);
+        _visualYaw = Mathf.SmoothDampAngle(_visualYaw, targetYaw, ref _visualYawVelocity, _visualSmoothTime);
+        _visualPitch = Mathf.SmoothDampAngle(_visualPitch, targetPitch, ref _visualPitchVelocity, _visualSmoothTime);
+        _frontVisualSteer = Mathf.SmoothDampAngle(_frontVisualSteer, targetFrontSteer, ref _frontVisualSteerVelocity, _visualSmoothTime);
+
+        Quaternion visualReaction = Quaternion.Euler(_visualPitch, _visualYaw, _currentVisualLean);
+        if (_bikeTransform != null)
+        {
+            _bikeTransform.localRotation = _visualBaseLocalRotation * visualReaction;
+        }
+
+        SyncWheelVisuals(visualReaction);
+    }
+
+    void InitializeAxles()
+    {
+        _wheelVisuals.Clear();
+        _motorWheel = null;
+        _frontWheel = null;
+
+        for (int i = 0; i < _axles.Count; i++)
+        {
+            AxleSettings axle = _axles[i];
+            if (axle.Wheel == null)
+            {
+                Debug.LogError($"BikeController: axle {i} has no WheelCollider assigned.", this);
                 continue;
-            if (axle.motor)
-            {
-                axle.wheel.motorTorque = motor;
-                axle.wheel.brakeTorque = brake;
             }
-            else
+
+            axle.Wheel.steerAngle = 0f;
+            axle.Wheel.brakeTorque = 0f;
+
+            if (axle.IsMotor && _motorWheel == null)
             {
-                axle.wheel.motorTorque = 0;
-                axle.wheel.brakeTorque = 0;
+                _motorWheel = axle.Wheel;
+            }
+            if (axle.IsFrontWheel && _frontWheel == null)
+            {
+                _frontWheel = axle.Wheel;
+            }
+
+            if (axle.VisualWheel == null)
+            {
+                Debug.LogWarning($"BikeController: visual wheel is missing for '{axle.Wheel.name}'; physics remains active without wheel animation.", this);
+                continue;
+            }
+
+            axle.Wheel.GetWorldPose(out Vector3 posePosition, out _);
+            float initialSpinSpeed = GetForwardSpeedMps() / GetWheelWorldRadius(axle.Wheel) * Mathf.Rad2Deg;
+            _wheelVisuals.Add(new WheelVisualState
+            {
+                _collider = axle.Wheel,
+                _visual = axle.VisualWheel,
+                _isFrontWheel = axle.IsFrontWheel,
+                _restVisualLocalPosition = axle.Wheel.transform.InverseTransformPoint(axle.VisualWheel.position),
+                _restVisualRotationOffset = Quaternion.Inverse(axle.Wheel.transform.rotation) * axle.VisualWheel.rotation,
+                _restPoseDistance = Vector3.Dot(posePosition - axle.Wheel.transform.position, axle.Wheel.transform.up),
+                _spinSpeed = initialSpinSpeed,
+                _isGroundedLastFrame = axle.Wheel.isGrounded
+            });
+        }
+
+        if (_motorWheel == null)
+        {
+            Debug.LogError("BikeController: no motor axle is assigned; the bike cannot accelerate.", this);
+        }
+        if (_frontWheel == null)
+        {
+            Debug.LogWarning("BikeController: no front axle is assigned; airborne pitch correction is limited.", this);
+        }
+    }
+
+    void ApplyForwardDrive(float forwardSpeed)
+    {
+        // 速度上限は既存のkm/h設定を維持し、WheelColliderには負トルクを与えない。
+        float speedKmh = forwardSpeed * 3.6f;
+        float motorTorque = _maxMotorTorque * Mathf.Max(0f, _maxSpeed - speedKmh);
+
+        if (!_isInitialBoostComplete && forwardSpeed < _boostTargetSpeed / 3.6f && _motorWheel != null && _motorWheel.isGrounded)
+        {
+            motorTorque = _maxMotorTorque * 80f;
+            _rb.AddForce(_courseForward * _initialBoostAcceleration, ForceMode.Acceleration);
+            LogDebug($"initial boost: {speedKmh:0.0} / {_boostTargetSpeed:0.0} km/h");
+        }
+        else if (forwardSpeed >= _boostTargetSpeed / 3.6f)
+        {
+            _isInitialBoostComplete = true;
+        }
+
+        SetWheelTorque(motorTorque);
+    }
+
+    void ApplyLateralHandling(float lateralSpeed, float fixedDeltaTime)
+    {
+        // 入力値ではなく目標横速度を制御することで、離した時も自然に中央速度へ戻す。
+        float targetLateralSpeed;
+        if (_isGoalReached)
+        {
+            float positionError = _goalCenterX - _rb.position.x;
+            targetLateralSpeed = Mathf.Clamp(positionError * _autoSteerPower, -_maxLateralSpeed, _maxLateralSpeed);
+        }
+        else
+        {
+            float steeringInput = _lean != null ? _lean.ReadValue<float>() : 0f;
+            if (Mathf.Abs(steeringInput) < _inputDeadzone)
+            {
+                steeringInput = 0f;
+            }
+            targetLateralSpeed = steeringInput * _maxLateralSpeed;
+        }
+
+        _visualSteeringInput = _maxLateralSpeed > 0.001f ? targetLateralSpeed / _maxLateralSpeed : 0f;
+
+        float lateralError = targetLateralSpeed - lateralSpeed;
+        bool isSameDirection = Mathf.Abs(lateralSpeed) < 0.01f || Mathf.Sign(targetLateralSpeed) == Mathf.Sign(lateralSpeed);
+        bool isGainingSpeed = isSameDirection && Mathf.Abs(targetLateralSpeed) > Mathf.Abs(lateralSpeed);
+        float accelerationLimit = isGainingSpeed ? _lateralAcceleration : _lateralDeceleration;
+        float desiredAcceleration = Mathf.Clamp(lateralError / Mathf.Max(0.01f, _lateralResponseTime), -accelerationLimit, accelerationLimit);
+
+        _currentLateralAcceleration = Mathf.MoveTowards(
+            _currentLateralAcceleration,
+            desiredAcceleration,
+            _lateralJerk * fixedDeltaTime);
+
+        _rb.AddForce(_courseRight * _currentLateralAcceleration, ForceMode.Acceleration);
+    }
+
+    void ApplyHeadingStability()
+    {
+        Vector3 flatForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+        if (flatForward.sqrMagnitude < 0.001f)
+        {
+            return;
+        }
+
+        float headingError = Vector3.SignedAngle(flatForward, _courseForward, Vector3.up) * Mathf.Deg2Rad;
+        float yawSpeed = Vector3.Dot(_rb.angularVelocity, Vector3.up);
+        _rb.AddTorque(Vector3.up * (headingError * _headingCorrection - yawSpeed * _headingDamping), ForceMode.Acceleration);
+    }
+
+    void ApplyAirbornePitchStability()
+    {
+        // 前後輪が両方離れた時だけ姿勢を戻し、接地中のWheelCollider挙動には干渉しない。
+        if (_motorWheel == null || _frontWheel == null || _motorWheel.isGrounded || _frontWheel.isGrounded)
+        {
+            return;
+        }
+
+        Vector3 pitchForward = Vector3.ProjectOnPlane(transform.forward, _courseRight).normalized;
+        if (pitchForward.sqrMagnitude < 0.001f)
+        {
+            return;
+        }
+
+        float pitchError = Vector3.SignedAngle(pitchForward, _courseForward, _courseRight) * Mathf.Deg2Rad;
+        float pitchSpeed = Vector3.Dot(_rb.angularVelocity, _courseRight);
+        _rb.AddTorque(_courseRight * (pitchError * _airbornePitchSpring - pitchSpeed * _airbornePitchDamping), ForceMode.Acceleration);
+    }
+
+    void SetWheelTorque(float motorTorque)
+    {
+        for (int i = 0; i < _axles.Count; i++)
+        {
+            WheelCollider wheel = _axles[i].Wheel;
+            if (wheel == null)
+            {
+                continue;
+            }
+
+            wheel.steerAngle = 0f;
+            wheel.brakeTorque = 0f;
+            wheel.motorTorque = _axles[i].IsMotor ? Mathf.Max(0f, motorTorque) : 0f;
+        }
+    }
+
+    void SyncWheelVisuals(Quaternion visualReaction)
+    {
+        // ホイール中心・サスペンション・回転を分離し、回転で中心座標が振れないようにする。
+        Quaternion reactionWorld = transform.rotation * visualReaction * Quaternion.Inverse(transform.rotation);
+        float forwardSpeed = GetForwardSpeedMps();
+        float deltaTime = Time.deltaTime;
+
+        for (int i = 0; i < _wheelVisuals.Count; i++)
+        {
+            WheelVisualState state = _wheelVisuals[i];
+            if (state._collider == null || state._visual == null)
+            {
+                continue;
+            }
+
+            state._collider.GetWorldPose(out Vector3 posePosition, out _);
+            float poseDistance = Vector3.Dot(posePosition - state._collider.transform.position, state._collider.transform.up);
+            float targetSuspensionOffset = Mathf.Clamp(
+                poseDistance - state._restPoseDistance,
+                -_maxVisualSuspensionTravel,
+                _maxVisualSuspensionTravel);
+
+            state._suspensionOffset = Mathf.SmoothDamp(
+                state._suspensionOffset,
+                targetSuspensionOffset,
+                ref state._suspensionVelocity,
+                _visualSuspensionSmoothTime);
+
+            Vector3 stableCenter = state._collider.transform.TransformPoint(state._restVisualLocalPosition);
+            state._visual.position = stableCenter + state._collider.transform.up * state._suspensionOffset;
+
+            // 接地中は移動距離、空中では最後の角速度を使って回転を継続する。
+            if (state._collider.isGrounded)
+            {
+                state._spinSpeed = forwardSpeed / GetWheelWorldRadius(state._collider) * Mathf.Rad2Deg;
+            }
+            else if (state._isGroundedLastFrame)
+            {
+                float colliderSpinSpeed = Mathf.Abs(state._collider.rpm * 6f);
+                if (colliderSpinSpeed > 0.01f)
+                {
+                    state._spinSpeed = Mathf.Sign(Mathf.Approximately(forwardSpeed, 0f) ? 1f : forwardSpeed) * colliderSpinSpeed;
+                }
+            }
+            state._isGroundedLastFrame = state._collider.isGrounded;
+            state._spinAngle = Mathf.Repeat(state._spinAngle + state._spinSpeed * deltaTime, 360f);
+
+            Quaternion baseRotation = state._collider.transform.rotation * state._restVisualRotationOffset;
+            Quaternion spinRotation = Quaternion.AngleAxis(state._spinAngle, state._collider.transform.right);
+            Quaternion reactedRotation = reactionWorld * spinRotation * baseRotation;
+            if (state._isFrontWheel)
+            {
+                Vector3 steerAxis = reactionWorld * state._collider.transform.up;
+                reactedRotation = Quaternion.AngleAxis(_frontVisualSteer, steerAxis) * reactedRotation;
+            }
+            state._visual.rotation = reactedRotation;
+        }
+    }
+
+    void PreventReverseMotion(float forwardSpeed)
+    {
+        if (forwardSpeed >= 0f)
+        {
+            return;
+        }
+
+        _rb.linearVelocity -= _courseForward * forwardSpeed;
+        _previousForwardSpeed = 0f;
+    }
+
+    void ResetAfterFall()
+    {
+        _rb.position = new Vector3(0f, 5f, 0f);
+        _rb.linearVelocity = Vector3.zero;
+        _rb.angularVelocity = Vector3.zero;
+        _isInitialBoostComplete = false;
+        _currentLateralAcceleration = 0f;
+        _measuredForwardAcceleration = 0f;
+        _measuredLateralAcceleration = 0f;
+        _previousForwardSpeed = 0f;
+        _previousLateralSpeed = 0f;
+    }
+
+    float GetForwardSpeedMps()
+    {
+        return Vector3.Dot(_rb.linearVelocity, _courseForward);
+    }
+
+    float GetLateralSpeedMps()
+    {
+        return Vector3.Dot(_rb.linearVelocity, _courseRight);
+    }
+
+    bool HasConfiguredWheel()
+    {
+        for (int i = 0; i < _axles.Count; i++)
+        {
+            if (_axles[i].Wheel != null)
+            {
+                return true;
             }
         }
-        WheelCollider RWheel = axles.Find(a => a.wheel.gameObject.name == "RColl").wheel;
-        if (!RWheel.isGrounded)
+
+        return false;
+    }
+
+    bool HasGroundedWheel()
+    {
+        for (int i = 0; i < _axles.Count; i++)
         {
-            rb.AddRelativeTorque(Vector3.left * 5f, ForceMode.Acceleration);
+            WheelCollider wheel = _axles[i].Wheel;
+            if (wheel != null && wheel.enabled && wheel.isGrounded)
+            {
+                return true;
+            }
         }
-        WheelCollider FWheel = axles.Find(a => a.wheel.gameObject.name == "FColl").wheel;
-        if (!FWheel.isGrounded)
-        {
-            rb.AddRelativeTorque(Vector3.right * 5f, ForceMode.Acceleration);
-        }
-        vl.Log($"Wheel Grounding: F={FWheel.isGrounded}, R={RWheel.isGrounded}", 0);
-        vl.Log($"steerAngle: {FWheel.steerAngle}, lV.x: {rb.linearVelocity.x}", 0);
+
+        return false;
+    }
+
+    static float GetWheelWorldRadius(WheelCollider wheel)
+    {
+        Vector3 scale = wheel.transform.lossyScale;
+        float radialScale = Mathf.Max(Mathf.Abs(scale.y), Mathf.Abs(scale.z));
+        return Mathf.Max(0.01f, wheel.radius * radialScale);
+    }
+
+    void LogDebug(string message)
+    {
+        _viewLogger?.Log(message, 0f);
     }
 }
