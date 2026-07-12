@@ -36,10 +36,26 @@
 |アニメーターコントローラー|`Assets/Animation/Controllers`|
 |マテリアル|`Assets/Materials`|
 |シーン|`Assets/Scenes`|
-|スクリプト|`Assets/Scripts`|
+|スクリプト|`Assets/Project/Scripts`|
 |URPグローバルセッティング|`Assets/Settings`|
 |ユニバーサルレンダラーデータ|`Assets/Settings`|
 |URPアセット|`Assets/Settings`|
 |ボリュームプロファイル|`Assets/Settings`|
 |シェーダー|`Assets/Shaders`|
 |テクスチャ|`Assets/Textures`|
+
+## ゲームプレイパラメータ調整
+
+頻繁に調整するゲームプレイ値は、次の型付きUnityアセットにまとめています。
+
+`Assets/Project/Resources/Data/gameplay_tuning.asset`
+
+`Game.unity`や各ゲームプレイPrefabの値を変更せず、このアセットをInspectorで編集してください。GameObjectなどの参照、入力設定、Tag/Layer、シーン名、ステージ固有の座標は、それぞれのシーンまたはPrefabに残します。
+
+パラメータ調整を依頼する場合は、次の情報を送ってください。
+
+1. ブランチ名
+2. `gameplay_tuning.asset`内のセクション名とフィールド名
+3. 希望する値・挙動、またはスクリーンショット
+
+編集後は`Tools > Team305 > Validate Gameplay Tuning`を実行してください。必須セクション、値の前後関係、攻撃カーブの保存先、古いPrefab/シーン上書きの残存を確認します。

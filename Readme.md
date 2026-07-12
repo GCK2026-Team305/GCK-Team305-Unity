@@ -37,10 +37,26 @@
 |Animator Controller|`Assets/Animation/Controllers`|
 |Material|`Assets/Materials`|
 |Scene|`Assets/Scenes`|
-|Script|`Assets/Scripts`|
+|Script|`Assets/Project/Scripts`|
 |URP Global Settings|`Assets/Settings`|
 |Universal Renderer Data|`Assets/Settings`|
 |URP Asset|`Assets/Settings`|
 |Volume Profile|`Assets/Settings`|
 |Shader|`Assets/Shaders`|
 |Texture|`Assets/Textures`|
+
+## Gameplay Tuning
+
+Frequently adjusted gameplay values are stored in one typed Unity asset:
+
+`Assets/Project/Resources/Data/gameplay_tuning.asset`
+
+Edit this asset in the Inspector instead of changing values on `Game.unity` or gameplay prefabs. Object references, input bindings, tags/layers, scene names, and stage-specific positions remain on their owning scene or prefab.
+
+When requesting a parameter change, send the following information:
+
+1. Branch name
+2. Section and field name in `gameplay_tuning.asset`
+3. Requested value, intended behavior, or a screenshot
+
+Use `Tools > Team305 > Validate Gameplay Tuning` after editing. The validator checks required sections, value relationships, the attack-curve owner, and leftover legacy prefab/scene overrides.

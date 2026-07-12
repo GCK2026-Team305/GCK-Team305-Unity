@@ -1,0 +1,206 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c1c3cb9d6ec4dd0b09e6921b0b87a2d, type: 3}
+  m_Name: gameplay_tuning
+  m_EditorClassIdentifier: 
+  _bike:
+    _movement:
+      _maxSpeedKmh: 645
+      _maxMotorTorque: 1
+      _initialBoostTargetSpeedKmh: 80
+      _initialBoostAcceleration: 20
+      _maxLateralSpeed: 10
+      _lateralAcceleration: 18
+      _lateralDeceleration: 24
+      _lateralJerk: 80
+      _lateralResponseTime: 0.2
+      _inputDeadzone: 0.1
+      _headingCorrection: 12
+      _headingDamping: 6
+      _airbornePitchSpring: 10
+      _airbornePitchDamping: 5
+      _maxLeanAngle: 18
+      _steeringLeanBias: 0.75
+      _visualSmoothTime: 0.16
+      _maxVisualYaw: 3
+      _maxAccelerationPitch: 2
+      _maxFrontVisualSteer: 4
+      _maxVisualSuspensionTravel: 0.01
+      _visualSuspensionSmoothTime: 0.06
+      _leanStartSpeed: 2
+      _leanFullSpeed: 22
+      _goalAutoSteerPower: 0.5
+    _boost:
+      _maxStack: 3
+      _initialStack: 3
+      _power: 8
+      _recoveryTime: 3
+      _duration: 0.7
+      _invincibleDuration: 0.7
+    _rider:
+      _ikBlendTime: 0.12
+      _handPositionWeight: 1
+      _handRotationWeight: 1
+      _footPositionWeight: 1
+      _footRotationWeight: 0.75
+      _torsoCounterLean: 0.25
+      _maxTorsoLean: 5
+      _torsoPitchMultiplier: 1
+      _maxTorsoPitch: 4
+      _headCounterLean: 0.35
+      _maxHeadLean: 6
+      _landingCompressionPerMps: 0.008
+      _maxLandingCompression: 0.035
+      _landingRecoveryTime: 0.18
+    _dust:
+      _startSpeedMps: 1.5
+      _fullIntensitySpeedMps: 35
+      _minimumEmissionMultiplier: 0.85
+      _maximumEmissionMultiplier: 1.8
+      _effectScale: 2
+      _particleSizeMultiplier: 2
+      _particleLifetimeMultiplier: 1.35
+      _slowDensityMultiplierRange: {x: 0.65, y: 1.35}
+      _slowDensityFrequencyPerMeter: 0.12
+      _fastDensityMultiplierRange: {x: 0.85, y: 1.15}
+      _fastDensityFrequencyPerMeter: 0.45
+      _maximumSlipBoost: 0.25
+      _slipSensitivity: 2
+      _contactOffset: 0.025
+      _lateralJitter: 0.035
+      _longitudinalJitter: 0.025
+      _placementNoiseFrequencyPerMeter: 0.35
+      _upwardDirectionWeightRange: {x: 0.58, y: 0.72}
+      _directionNoiseFrequencyPerMeter: 0.18
+  _player:
+    _shockwave:
+      _requiredSpeedKmh: 50
+      _maxShockwaveSpeedKmh: 300
+    _zeroSpeed:
+      _armedSpeedKmh: 1
+      _gameOverSpeedKmh: 10
+      _duration: 0.25
+    _death:
+      _sequenceDuration: 2.8
+      _effectLifetime: 2.6
+      _bikeVelocityChange: {x: -5, y: 8, z: 7}
+      _bikeAngularVelocity: {x: 8, y: 2, z: -6}
+      _disableWheelColliders: 1
+      _riderVelocityChange: {x: 0, y: 14, z: 12}
+      _riderAngularVelocity: {x: 6, y: 4, z: -3}
+      _riderTotalMass: 65
+      _ragdollBaseRadius: 0.08
+      _ragdollColliderLengthScale: 0.65
+      _explosionScale: 4
+      _explosionPlaybackSpeed: 0.6
+      _explosionLocalOffset: {x: 0, y: 0.35, z: 0}
+      _impactPositionWeight: 0.35
+      _explosionCoreFillEnabled: 1
+      _explosionCoreFillScale: 1.1
+      _explosionCoreFillDuration: 1.35
+      _cameraFocusOnRiderEnabled: 1
+      _cameraFollowOffset: {x: 0, y: 2.1, z: -5.5}
+      _cameraFollowSmooth: 12
+      _cameraShakeDuration: 0.45
+      _cameraShakeStrength: 0.18
+  _enemy:
+    _proximity:
+      _updateInterval: 0.1
+      _cautionDistance: 200
+      _dangerDistance: 80
+      _behindIgnoreDistance: 5
+    _breakthrough:
+      _repeatContactDelay: 0.1
+    _knockback:
+      _ragdollTotalMass: 35
+      _ragdollBaseRadius: 0.055
+      _ragdollColliderLengthScale: 0.6
+      _inheritedVelocityScale: 0.55
+      _horizontalImpulsePerMps: 0.32
+      _upwardImpulse: 10.5
+      _sideImpulse: 2.25
+      _torqueImpulse: 6
+      _cleanupDelay: 10
+      _enableSlowMotion: 1
+      _slowMotionTimeScale: 0.35
+      _slowMotionDuration: 2
+      _slowMotionFadeIn: 0.05
+      _slowMotionFadeOut: 0.25
+      _knockbackDelay: 0.08
+  _enemyAttacks:
+    _bulletAttack:
+      _minAttackDistance: 40
+      _maxAttackDistance: 3000
+      _minInterval: 0.1
+      _maxInterval: 15
+      _intervalCurve:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 10
+          value: 0.012390137
+          inSlope: 0.0111252675
+          outSlope: 0.0111252675
+          tangentMode: 34
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0.33333334
+        - serializedVersion: 3
+          time: 100
+          value: 1.0136642
+          inSlope: 0.0111252675
+          outSlope: 0.0111252675
+          tangentMode: 34
+          weightedMode: 0
+          inWeight: 0.33333334
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      _enemyReachTime: 80
+      _bulletReachTime: 5
+      _randomRollRange: 80
+    _projectile:
+      _speed: 20
+      _lifetime: 30
+      _useRatio: 1
+      _slowdownSpeedKmh: 0
+      _slowdownRatio: 15
+      _absoluteDamageKmh: 5
+    _homing:
+      _homingTime: 1
+      _homingRate: 1
+    _meteoAttack:
+      _interval: 1000
+    _meteo:
+      _fallSpeed: 5
+      _useRatio: 1
+      _slowdownSpeedKmh: 0
+      _slowdownRatio: 70
+  _obstacles:
+    _oil:
+      _maxSpeedKmh: 40
+      _slowdownKmhPerSecond: 120
+    _rock:
+      _launchForce: -15
+      _useRatio: 1
+      _slowdownSpeedKmh: 0
+      _slowdownRatio: 70
+    _rockShockwave:
+      _growthSpeed: 0.5
+      _useRatio: 1
+      _slowdownSpeedKmh: 0
+      _slowdownRatio: 30
+    _rockSpawner:
+      _interval: 3
+      _delay: 0
+      _activationDistance: 1000

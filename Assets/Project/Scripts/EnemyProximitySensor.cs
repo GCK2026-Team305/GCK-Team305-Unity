@@ -5,10 +5,7 @@ public class EnemyProximitySensor : MonoBehaviour
 {
     [SerializeField] Transform playerTransform;
     [SerializeField] string enemyTag = "Enemy";
-    [SerializeField, Min(0.01f)] float updateInterval = 0.1f;
-    [SerializeField, Min(0f)] float cautionDistance = 200f;
-    [SerializeField, Min(0f)] float dangerDistance = 80f;
-    [SerializeField, Min(0f)] float behindIgnoreDistance = 5f;
+    GameplayTuning.EnemyProximityTuning tuning;
 
     Transform target;
     float currentDistanceMeters;
@@ -19,23 +16,23 @@ public class EnemyProximitySensor : MonoBehaviour
     public Transform Target => target;
     public float CurrentDistanceMeters => currentDistanceMeters;
     public EnemyProximityLevel CurrentLevel => currentLevel;
-    public float CautionDistance => cautionDistance;
-    public float DangerDistance => dangerDistance;
+    public float CautionDistance => tuning != null ? tuning.CautionDistance : 0f;
+    public float DangerDistance => tuning != null ? tuning.DangerDistance : 0f;
     public float ProximityRatio
     {
         get
         {
-            if (!HasTarget)
+            if (!HasTarget || tuning == null)
             {
                 return 0f;
             }
 
-            if (cautionDistance <= dangerDistance)
+            if (tuning.CautionDistance <= tuning.DangerDistance)
             {
-                return currentDistanceMeters <= dangerDistance ? 1f : 0f;
+                return currentDistanceMeters <= tuning.DangerDistance ? 1f : 0f;
             }
 
-            return Mathf.InverseLerp(cautionDistance, dangerDistance, currentDistanceMeters);
+            return Mathf.InverseLerp(tuning.CautionDistance, tuning.DangerDistance, currentDistanceMeters);
         }
     }
 
@@ -53,6 +50,13 @@ public class EnemyProximitySensor : MonoBehaviour
 
     void Awake()
     {
+        if (!GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning))
+        {
+            enabled = false;
+            return;
+        }
+
+        tuning = gameplayTuning.Enemy.Proximity;
         ResolvePlayerReference();
         RefreshTarget();
     }
@@ -69,7 +73,7 @@ public class EnemyProximitySensor : MonoBehaviour
 
     void RefreshTarget()
     {
-        nextRefreshTime = Time.time + updateInterval;
+        nextRefreshTime = Time.time + tuning.UpdateInterval;
 
         ResolvePlayerReference();
         if (playerTransform == null)
@@ -104,7 +108,7 @@ public class EnemyProximitySensor : MonoBehaviour
 
             Transform enemyTransform = enemy.transform;
             float forwardDistance = enemyTransform.position.z - playerPosition.z;
-            if (forwardDistance < -behindIgnoreDistance)
+            if (forwardDistance < -tuning.BehindIgnoreDistance)
             {
                 continue;
             }
@@ -158,12 +162,12 @@ public class EnemyProximitySensor : MonoBehaviour
 
     EnemyProximityLevel ResolveLevel(float distanceMeters)
     {
-        if (distanceMeters <= dangerDistance)
+        if (distanceMeters <= tuning.DangerDistance)
         {
             return EnemyProximityLevel.Danger;
         }
 
-        if (distanceMeters <= cautionDistance)
+        if (distanceMeters <= tuning.CautionDistance)
         {
             return EnemyProximityLevel.Caution;
         }
@@ -178,11 +182,4 @@ public class EnemyProximitySensor : MonoBehaviour
         currentLevel = EnemyProximityLevel.None;
     }
 
-    void OnValidate()
-    {
-        updateInterval = Mathf.Max(0.01f, updateInterval);
-        cautionDistance = Mathf.Max(0f, cautionDistance);
-        dangerDistance = Mathf.Clamp(dangerDistance, 0f, cautionDistance);
-        behindIgnoreDistance = Mathf.Max(0f, behindIgnoreDistance);
-    }
 }

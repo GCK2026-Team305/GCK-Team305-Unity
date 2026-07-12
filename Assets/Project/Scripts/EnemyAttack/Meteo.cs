@@ -1,11 +1,7 @@
-using EditorAttributes;
 using UnityEngine;
 
 public class Meteo : MonoBehaviour
 {
-    [SerializeField]
-    float _MeteoSpeed;
-
     float _MeteoDestroy = -10.0f;
 
     [SerializeField]
@@ -14,10 +10,18 @@ public class Meteo : MonoBehaviour
     GameObject _CopyDropPoint;
 
     Rigidbody _rb;
-    [Line(lineThickness: 1f)]
-    [SerializeField, Rename("割合で減速させる")] bool _useRatio;
-    [SerializeField, Clamp(0f, 25565f), HideField(nameof(_useRatio)), Suffix("km/h"), Rename("減速度")] float _slowdownSpeed;
-    [SerializeField, Clamp(0f, 100f), ShowField(nameof(_useRatio)), Suffix("%"), Rename("減速割合")] float _slowdownRatio;
+    GameplayTuning.MeteoTuning tuning;
+
+    void Awake()
+    {
+        if (!GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning))
+        {
+            enabled = false;
+            return;
+        }
+
+        tuning = gameplayTuning.EnemyAttacks.Meteo;
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -26,15 +30,9 @@ public class Meteo : MonoBehaviour
         _CopyDropPoint = Instantiate(_DropPoint, new Vector3(0f, 0.1f, transform.position.z), Quaternion.identity);
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
-
     private void FixedUpdate()
     {
-        _rb.AddForce(0.0f, -_MeteoSpeed, 0.0f);
+        _rb.AddForce(0.0f, -tuning.FallSpeed, 0.0f);
 
         if (transform.position.y < _MeteoDestroy)
         {
@@ -51,13 +49,13 @@ public class Meteo : MonoBehaviour
             if (boostStack != null && !boostStack.IsInvincible)
             {
                 Rigidbody playerRig = collision.gameObject.GetComponent<Rigidbody>();
-                if (_useRatio)
+                if (tuning.UseRatio)
                 {
-                    playerRig.linearVelocity -= Vector3.forward * (playerRig.linearVelocity.z * (_slowdownRatio * .01f));
+                    playerRig.linearVelocity -= Vector3.forward * (playerRig.linearVelocity.z * (tuning.SlowdownRatio * .01f));
                 }
                 else
                 {
-                    playerRig.linearVelocity -= Vector3.forward * (_slowdownSpeed * .28f);
+                    playerRig.linearVelocity -= Vector3.forward * (tuning.SlowdownSpeedKmh * .28f);
                 } 
             }
             Destroy(gameObject);

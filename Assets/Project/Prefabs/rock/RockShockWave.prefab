@@ -123,7 +123,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6b7d5fe6671156469897185b2a1c1c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _growthSpeed: 0.5
-  _useRatio: 1
-  _slowdownSpeed: 0
-  _slowdownRatio: 30

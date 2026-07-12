@@ -85,9 +85,10 @@ public class CurveEditor : EditorWindow
 
         if (EditorGUI.EndChangeCheck())
         {
-            Undo.RecordObject(targetObject, "Modify Curve Data");
+            Object owner = target.curveOwner != null ? target.curveOwner : targetObject;
+            Undo.RecordObject(owner, "Modify Curve Data");
             target.curve = curve;
-            EditorUtility.SetDirty(targetObject);
+            EditorUtility.SetDirty(owner);
         }
     }
 }
