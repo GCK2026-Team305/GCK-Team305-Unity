@@ -1607,6 +1607,7 @@ GameObject:
   - component: {fileID: 2109544476593644154}
   - component: {fileID: 5694437222911467165}
   - component: {fileID: 8274648381772041038}
+  - component: {fileID: 7410622069901474123}
   - component: {fileID: 5050599791037016361}
   - component: {fileID: 8522652780642233585}
   m_Layer: 5
@@ -1661,6 +1662,18 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 10
   m_TargetDisplay: 0
+--- !u!225 &7410622069901474123
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7646280055748599569}
+  m_Enabled: 1
+  m_Alpha: 0
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
 --- !u!114 &8274648381772041038
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1714,6 +1727,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56c7d5836260d9d419145c89ab7f08c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _canvasGroup: {fileID: 7410622069901474123}
   _speedUI: {fileID: 3047958931753117390}
   _enemySensorUI: {fileID: 5853485100332432236}
   _boostGaugeUI: {fileID: 7958526308954928899}
