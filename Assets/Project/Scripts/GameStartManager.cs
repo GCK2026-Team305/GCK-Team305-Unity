@@ -101,6 +101,12 @@ public class GameStartManager : MonoBehaviour
         if (bikeController != null)
             bikeController.enabled = true;
 
+        GameplayHudView gameplayHudView = FindFirstObjectByType<GameplayHudView>(
+            FindObjectsInactive.Include
+        );
+        if (gameplayHudView != null)
+            gameplayHudView.Show();
+
         Debug.Log("ゲーム開始");
     }
 }
