@@ -16,11 +16,15 @@ public class EnemyShockwaveBreakthrough : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
+        //if (other.gameObject.CompareTag("PlayerAura"))
+        //    HitStopController.Instance.Play(0.10f);
         ResolveContact(other);
     }
 
     void OnCollisionEnter(Collision collision)
     {
+        //if (collision.gameObject.CompareTag("PlayerAura"))
+        //    HitStopController.Instance.Play(0.10f);
         ResolveContact(collision.collider);
     }
 
