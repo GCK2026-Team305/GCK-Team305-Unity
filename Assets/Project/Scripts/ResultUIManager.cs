@@ -29,7 +29,6 @@ public class ResultUIManager : MonoBehaviour
 
     [Header("プレイヤー演出設定")]
     private GameObject _playerObject; // リザルト画面にいるプレイヤー
-    [SerializeField] private float _playerRunSpeed = 50f; // 走る速度
     [SerializeField] private float _runDuration = 1.5f; // 走り去る時間（フェード開始までの時間）
 
     [Header("フェードアウト設定")]
@@ -142,11 +141,6 @@ public class ResultUIManager : MonoBehaviour
     }
 
     /// <summary>
-    /// NEXT STAGEボタンが押された時にUnityのインスペクター（OnClick）から呼び出されるメソッド
-    /// </summary>
-    // (上部の変数群などは前回のままでOKです。 _playerObject や _fadeImage の変数があることを確認してください)
-
-    /// <summary>
     /// NEXT STAGEボタンが押された時に呼び出されるメソッド
     /// </summary>
     public void OnClickNextStage()
@@ -167,26 +161,20 @@ public class ResultUIManager : MonoBehaviour
     private IEnumerator NextStageTransitionRoutine()
     {
         // 1. Cinemachineの処理を削除し、代わりにすべてのカメラの親を強制的に外す！
-        // （これでカメラが車の子オブジェクトになっていたとしても、その場に置き去りにできます）
-        var allCameras = FindObjectsByType<Camera>(FindObjectsSortMode.None);
+        Camera targetCamera = Camera.main;
+        float maxDepth = float.MinValue;
         foreach (Camera cam in Camera.allCameras)
         {
             if (cam != null)
             {
+                // 1. まずカメラの親を強制的に外す（置き去りにする）
                 cam.transform.SetParent(null);
-            }
-        }
-
-        Camera targetCamera = Camera.main;
-        float maxDepth = float.MinValue;
-        // すべてのカメラの中から「一番手前に描画されている（Depthが一番高い）カメラ」を探し出す
-        foreach (Camera cam in allCameras)
-        {
-            // アクティブなカメラかつ、Depthが一番大きいものをターゲットにする
-            if (cam.gameObject.activeInHierarchy && cam.depth > maxDepth)
-            {
-                maxDepth = cam.depth;
-                targetCamera = cam;
+                // 2. ついでに、一番手前に描画されている（Depthが一番高い）カメラを見つけておく
+                if (cam.depth > maxDepth)
+                {
+                    maxDepth = cam.depth;
+                    targetCamera = cam;
+                }
             }
         }
 
