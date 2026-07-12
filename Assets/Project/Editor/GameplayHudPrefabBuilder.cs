@@ -142,26 +142,35 @@ public static class GameplayHudPrefabBuilder
             ValidateBoostState(boostGaugeUI, boostStack, 3);
 
             SpeedUI speedUI = instanceGameObject.GetComponentInChildren<SpeedUI>(true);
-            Text speedValueText = GetReference<Text>(speedUI, "_speedValueText");
-            Text speedUnitText = GetReference<Text>(speedUI, "_speedUnitText");
+            Text speedReadoutText = GetReference<Text>(speedUI, "_speedReadoutText");
             RectTransform needleRectTransform = GetReference<RectTransform>(
                 speedUI,
                 "_needleRectTransform"
             );
-            if (speedUnitText.text != "km/h" ||
-                !Mathf.Approximately(speedValueText.rectTransform.anchorMin.y, speedUnitText.rectTransform.anchorMin.y) ||
-                !Mathf.Approximately(speedValueText.rectTransform.anchorMax.y, speedUnitText.rectTransform.anchorMax.y) ||
-                speedUnitText.rectTransform.anchorMin.x < speedValueText.rectTransform.anchorMax.x)
+            if (!speedReadoutText.supportRichText ||
+                speedReadoutText.alignment != TextAnchor.MiddleCenter ||
+                speedReadoutText.horizontalOverflow != HorizontalWrapMode.Overflow ||
+                speedReadoutText.verticalOverflow != VerticalWrapMode.Truncate)
             {
                 throw new InvalidOperationException(
-                    "Speed value and km/h are not arranged on one non-overlapping baseline."
+                    "Speed readout is not configured as one centered rich-text line."
                 );
             }
-            ValidateSpeedState(speedUI, shockwaveState, rigidbody, speedValueText, needleRectTransform, 0f, 86.5f);
-            ValidateSpeedState(speedUI, shockwaveState, rigidbody, speedValueText, needleRectTransform, 100f, 18.3f);
-            ValidateSpeedState(speedUI, shockwaveState, rigidbody, speedValueText, needleRectTransform, 126f, 8.6345f);
-            ValidateSpeedState(speedUI, shockwaveState, rigidbody, speedValueText, needleRectTransform, 500f, -130.4f);
-            ValidateSpeedState(speedUI, shockwaveState, rigidbody, speedValueText, needleRectTransform, 600f, -130.4f);
+            AssertVector2(
+                speedReadoutText.rectTransform.anchorMin,
+                new Vector2(0.10f, 0.15f),
+                "SpeedReadout anchorMin"
+            );
+            AssertVector2(
+                speedReadoutText.rectTransform.anchorMax,
+                new Vector2(0.53f, 0.32f),
+                "SpeedReadout anchorMax"
+            );
+            ValidateSpeedState(speedUI, shockwaveState, rigidbody, speedReadoutText, needleRectTransform, 0f, 86.5f);
+            ValidateSpeedState(speedUI, shockwaveState, rigidbody, speedReadoutText, needleRectTransform, 100f, 18.3f);
+            ValidateSpeedState(speedUI, shockwaveState, rigidbody, speedReadoutText, needleRectTransform, 142f, 2.6865f);
+            ValidateSpeedState(speedUI, shockwaveState, rigidbody, speedReadoutText, needleRectTransform, 500f, -130.4f);
+            ValidateSpeedState(speedUI, shockwaveState, rigidbody, speedReadoutText, needleRectTransform, 600f, -130.4f);
 
             EnemySensorUI enemySensorUI = instanceGameObject.GetComponentInChildren<EnemySensorUI>(true);
             EnemyProximitySensor enemyProximitySensor = instanceGameObject.GetComponent<EnemyProximitySensor>();
@@ -343,7 +352,7 @@ public static class GameplayHudPrefabBuilder
         SpeedUI speedUI,
         PlayerShockwaveState shockwaveState,
         Rigidbody rigidbody,
-        Text speedValueText,
+        Text speedReadoutText,
         RectTransform needleRectTransform,
         float speedKmh,
         float expectedAngle
@@ -351,11 +360,11 @@ public static class GameplayHudPrefabBuilder
     {
         rigidbody.linearVelocity = Vector3.forward * (speedKmh / 3.6f);
         speedUI.SetShockwaveState(shockwaveState);
-        string expectedText = Mathf.RoundToInt(speedKmh).ToString();
-        if (speedValueText.text != expectedText)
+        string expectedText = $"{Mathf.RoundToInt(speedKmh)}<size=22> km/h</size>";
+        if (speedReadoutText.text != expectedText)
         {
             throw new InvalidOperationException(
-                $"Expected speed text {expectedText}, got {speedValueText.text}."
+                $"Expected speed text {expectedText}, got {speedReadoutText.text}."
             );
         }
 
@@ -387,6 +396,14 @@ public static class GameplayHudPrefabBuilder
         SetPrivateField(enemyProximitySensor, "currentDistanceMeters", distance);
         SetPrivateField(enemyProximitySensor, "currentLevel", level);
         enemySensorUI.SetSensor(enemyProximitySensor);
+
+        Text distanceText = GetReference<Text>(enemySensorUI, "_distanceText");
+        Text requiredSpeedText = GetReference<Text>(enemySensorUI, "_requiredSpeedText");
+        AssertColor(
+            distanceText.color,
+            requiredSpeedText.color,
+            $"distance/required-speed color at {distance} m"
+        );
 
         AssertApproximately(safeGaugeImage.fillAmount, expectedFill, $"safe gauge at {distance} m");
         AssertApproximately(
@@ -444,7 +461,7 @@ public static class GameplayHudPrefabBuilder
             new Vector2(1f, 0f),
             new Vector2(1f, 0f),
             new Vector2(-48f, 48f),
-            new Vector2(483f, 483f)
+            new Vector2(420f, 420f)
         );
 
         Image meterBaseImage = CreateImage(
@@ -462,44 +479,30 @@ public static class GameplayHudPrefabBuilder
             new Vector2(0.5f, 0.5f),
             new Vector2(0.503f, 0.486f),
             Vector2.zero,
-            new Vector2(483f, 483f)
+            new Vector2(420f, 420f)
         );
         needleImage.preserveAspect = true;
 
-        Text speedValueText = CreateText(
+        Text speedReadoutText = CreateText(
             root.transform,
-            "SpeedValue",
-            "0",
+            "SpeedReadout",
+            "0<size=22> km/h</size>",
             58f,
             FontStyle.Bold,
             Color.black
         );
         SetNormalizedRect(
-            speedValueText.rectTransform,
-            new Vector2(0.085f, 0.11f),
-            new Vector2(0.285f, 0.3f)
+            speedReadoutText.rectTransform,
+            new Vector2(0.10f, 0.15f),
+            new Vector2(0.53f, 0.32f)
         );
-        speedValueText.alignment = TextAnchor.MiddleRight;
-
-        Text speedUnitText = CreateText(
-            root.transform,
-            "SpeedUnit",
-            "km/h",
-            22f,
-            FontStyle.Bold,
-            Color.black
-        );
-        SetNormalizedRect(
-            speedUnitText.rectTransform,
-            new Vector2(0.285f, 0.11f),
-            new Vector2(0.415f, 0.3f)
-        );
-        speedUnitText.alignment = TextAnchor.MiddleLeft;
+        speedReadoutText.alignment = TextAnchor.MiddleCenter;
+        speedReadoutText.supportRichText = true;
+        speedReadoutText.resizeTextForBestFit = false;
 
         SpeedUI speedUI = root.GetComponent<SpeedUI>();
         SetReference(speedUI, "_needleRectTransform", needleImage.rectTransform);
-        SetReference(speedUI, "_speedValueText", speedValueText);
-        SetReference(speedUI, "_speedUnitText", speedUnitText);
+        SetReference(speedUI, "_speedReadoutText", speedReadoutText);
         return speedUI;
     }
 
@@ -509,10 +512,10 @@ public static class GameplayHudPrefabBuilder
         RectTransform rootRectTransform = root.GetComponent<RectTransform>();
         ConfigureRect(
             rootRectTransform,
-            new Vector2(1f, 0f),
-            new Vector2(1f, 0f),
-            new Vector2(1f, 0f),
-            new Vector2(-48f, 555f),
+            Vector2.one,
+            Vector2.one,
+            Vector2.one,
+            new Vector2(-48f, -48f),
             new Vector2(489f, 252f)
         );
 
@@ -985,6 +988,8 @@ public static class GameplayHudPrefabBuilder
             );
         }
 
+        ValidateTopRightLayout(gameplayHudPrefab);
+
         Canvas hudCanvas = gameplayHudPrefab.GetComponent<Canvas>();
         CanvasScaler canvasScaler = gameplayHudPrefab.GetComponent<CanvasScaler>();
         if (hudCanvas == null ||
@@ -1006,6 +1011,46 @@ public static class GameplayHudPrefabBuilder
                 );
             }
         }
+    }
+
+    static void ValidateTopRightLayout(GameplayHudView gameplayHudPrefab)
+    {
+        RectTransform speedometerRectTransform = gameplayHudPrefab.transform.Find(
+            "Speedometer"
+        ) as RectTransform;
+        RectTransform distancePanelRectTransform = gameplayHudPrefab.transform.Find(
+            "DistancePanel"
+        ) as RectTransform;
+        if (speedometerRectTransform == null || distancePanelRectTransform == null)
+        {
+            throw new InvalidOperationException("Gameplay HUD widget RectTransform is missing.");
+        }
+
+        SpeedUI speedUI = speedometerRectTransform.GetComponent<SpeedUI>();
+        RectTransform needleRectTransform = GetReference<RectTransform>(
+            speedUI,
+            "_needleRectTransform"
+        );
+        AssertVector2(
+            speedometerRectTransform.sizeDelta,
+            new Vector2(420f, 420f),
+            "Speedometer size"
+        );
+        AssertVector2(needleRectTransform.sizeDelta, new Vector2(420f, 420f), "Needle size");
+
+        AssertVector2(distancePanelRectTransform.anchorMin, Vector2.one, "DistancePanel anchorMin");
+        AssertVector2(distancePanelRectTransform.anchorMax, Vector2.one, "DistancePanel anchorMax");
+        AssertVector2(distancePanelRectTransform.pivot, Vector2.one, "DistancePanel pivot");
+        AssertVector2(
+            distancePanelRectTransform.anchoredPosition,
+            new Vector2(-48f, -48f),
+            "DistancePanel anchoredPosition"
+        );
+        AssertVector2(
+            distancePanelRectTransform.sizeDelta,
+            new Vector2(489f, 252f),
+            "DistancePanel size"
+        );
     }
 
     static void SetReference(UnityEngine.Object target, string propertyName, UnityEngine.Object value)
@@ -1074,6 +1119,32 @@ public static class GameplayHudPrefabBuilder
     static void AssertApproximately(float actual, float expected, string label)
     {
         if (!Mathf.Approximately(actual, expected))
+        {
+            throw new InvalidOperationException(
+                $"Unexpected {label}: expected {expected}, got {actual}."
+            );
+        }
+    }
+
+    static void AssertVector2(Vector2 actual, Vector2 expected, string label)
+    {
+        if ((actual - expected).sqrMagnitude > 0.0001f)
+        {
+            throw new InvalidOperationException(
+                $"Unexpected {label}: expected {expected}, got {actual}."
+            );
+        }
+    }
+
+    static void AssertColor(Color actual, Color expected, string label)
+    {
+        float maximumDifference = Mathf.Max(
+            Mathf.Abs(actual.r - expected.r),
+            Mathf.Abs(actual.g - expected.g),
+            Mathf.Abs(actual.b - expected.b),
+            Mathf.Abs(actual.a - expected.a)
+        );
+        if (maximumDifference > 0.001f)
         {
             throw new InvalidOperationException(
                 $"Unexpected {label}: expected {expected}, got {actual}."

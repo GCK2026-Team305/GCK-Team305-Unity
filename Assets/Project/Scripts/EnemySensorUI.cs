@@ -192,7 +192,7 @@ public sealed class EnemySensorUI : MonoBehaviour
         PositionArrow(_safeArrowImage.rectTransform, fill);
         PositionArrow(_emergencyArrowImage.rectTransform, fill);
 
-        _distanceText.color = isDanger ? _dangerTextColor : Color.white;
+        _distanceText.color = isDanger ? _dangerTextColor : _safeTextColor;
         _requiredSpeedText.color = isDanger ? _dangerTextColor : _safeTextColor;
         _breakStatusText.color = canBreak ? _safeTextColor : _dangerTextColor;
 

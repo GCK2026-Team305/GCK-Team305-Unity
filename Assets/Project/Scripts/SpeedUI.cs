@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
@@ -8,8 +9,9 @@ public sealed class SpeedUI : MonoBehaviour
 
     [Header("Designer meter")]
     [SerializeField] RectTransform _needleRectTransform;
-    [SerializeField] Text _speedValueText;
-    [SerializeField] Text _speedUnitText;
+    [FormerlySerializedAs("_speedValueText")]
+    [SerializeField] Text _speedReadoutText;
+    [SerializeField, Min(1)] int _speedUnitFontSize = 22;
     [SerializeField, Min(1f)] float _dialMaximumSpeedKmh = 500f;
     [SerializeField, Min(1f)] float _middleCalibrationSpeedKmh = 100f;
     [SerializeField] float _zeroSpeedAngle = 86.5f;
@@ -52,7 +54,7 @@ public sealed class SpeedUI : MonoBehaviour
 
     void Awake()
     {
-        if (_needleRectTransform == null || _speedValueText == null || _speedUnitText == null)
+        if (_needleRectTransform == null || _speedReadoutText == null)
         {
             Debug.LogError("SpeedUI: the designer meter references are incomplete.", this);
             enabled = false;
@@ -62,9 +64,10 @@ public sealed class SpeedUI : MonoBehaviour
         Font hudFont = JapaneseHudFont.GetOrCreate();
         if (hudFont != null)
         {
-            _speedValueText.font = hudFont;
-            _speedUnitText.font = hudFont;
+            _speedReadoutText.font = hudFont;
         }
+
+        _speedReadoutText.supportRichText = true;
 
         Refresh(true);
     }
@@ -95,7 +98,7 @@ public sealed class SpeedUI : MonoBehaviour
 
     void Refresh(bool isForced)
     {
-        if (_needleRectTransform == null || _speedValueText == null || _speedUnitText == null)
+        if (_needleRectTransform == null || _speedReadoutText == null)
         {
             return;
         }
@@ -123,7 +126,7 @@ public sealed class SpeedUI : MonoBehaviour
         if (isForced || roundedSpeedKmh != _displayedRoundedSpeedKmh)
         {
             _displayedRoundedSpeedKmh = roundedSpeedKmh;
-            _speedValueText.text = roundedSpeedKmh.ToString();
+            _speedReadoutText.text = FormatSpeedReadout(roundedSpeedKmh);
         }
 
         _needleRectTransform.localRotation = Quaternion.Euler(
@@ -150,6 +153,11 @@ public sealed class SpeedUI : MonoBehaviour
         return Mathf.Lerp(_middleSpeedAngle, _maximumSpeedAngle, secondSegment);
     }
 
+    string FormatSpeedReadout(int roundedSpeedKmh)
+    {
+        return $"{roundedSpeedKmh}<size={_speedUnitFontSize}> km/h</size>";
+    }
+
     float GetCurrentSpeedKmh()
     {
         if (_shockwaveState != null)
@@ -170,5 +178,6 @@ public sealed class SpeedUI : MonoBehaviour
             _dialMaximumSpeedKmh
         );
         _needleSmoothTime = Mathf.Max(0f, _needleSmoothTime);
+        _speedUnitFontSize = Mathf.Max(1, _speedUnitFontSize);
     }
 }
