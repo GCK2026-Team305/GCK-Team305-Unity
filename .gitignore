@@ -108,6 +108,10 @@ InitTestScene*.unity*
 .vscode
 *.slnx
 
+# Team-shared assets larger than 5 MiB are distributed outside Git.
+/[Aa]ssets/[Ee]xternal[Aa]ssets/
+/[Aa]ssets/[Ee]xternal[Aa]ssets.meta
+
 /[Aa]ssets/*
 !/[Aa]ssets/Project/
 

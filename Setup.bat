@@ -3,6 +3,16 @@ setlocal
 
 echo %~dp0
 
+set "EXTERNAL_ASSETS_DIR=%~dp0Assets\ExternalAssets"
+if not exist "%EXTERNAL_ASSETS_DIR%" (
+    mkdir "%EXTERNAL_ASSETS_DIR%"
+    if errorlevel 1 (
+        echo [ERROR] Failed to create external assets directory: "%EXTERNAL_ASSETS_DIR%"
+        exit /b 1
+    )
+)
+echo External assets directory is ready: "%EXTERNAL_ASSETS_DIR%"
+
 echo Setup Git Large File Storage...
 git lfs install
 git lfs pull
