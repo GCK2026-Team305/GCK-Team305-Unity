@@ -39,21 +39,62 @@ public static class GameplayTuningRuntimeSmoke
         {
             yield return null;
             yield return null;
+            float expectedFixedDeltaTime = Time.fixedDeltaTime;
 
             try
             {
-                ValidateRuntimeState();
+                RuntimeState state = ValidateRuntimeState();
+                state.HitStop.Play(0.05f);
+                Require(Mathf.Approximately(Time.timeScale, 0f), "HitStop did not set Time.timeScale to zero.");
+                Require(GameplaySlowMotion.IsHitStopActive, "GameplaySlowMotion did not enter HitStop state.");
+
+                GameplaySlowMotion.Play(0.5f, 0.12f, 0f, 0f);
+            }
+            catch (Exception exception)
+            {
+                Fail(exception);
+                yield break;
+            }
+
+            yield return new WaitForSecondsRealtime(0.08f);
+
+            try
+            {
+                Require(!GameplaySlowMotion.IsHitStopActive, "HitStop did not finish after its realtime duration.");
+                Require(Mathf.Approximately(Time.timeScale, 0.5f), "Slow-motion requested during HitStop did not start afterwards.");
+            }
+            catch (Exception exception)
+            {
+                Fail(exception);
+                yield break;
+            }
+
+            yield return new WaitForSecondsRealtime(0.15f);
+
+            try
+            {
+                Require(Mathf.Approximately(Time.timeScale, 1f), "Time.timeScale was not restored after HitStop and slow-motion.");
+                Require(Mathf.Approximately(Time.fixedDeltaTime, expectedFixedDeltaTime), "Time.fixedDeltaTime was not restored after HitStop and slow-motion.");
                 Debug.Log("GAMEPLAY_TUNING_RUNTIME_SMOKE: PASS");
                 ExitEditor(0);
             }
             catch (Exception exception)
             {
-                Debug.LogException(exception);
-                ExitEditor(1);
+                Fail(exception);
             }
         }
 
-        static void ValidateRuntimeState()
+        readonly struct RuntimeState
+        {
+            public RuntimeState(HitStopController hitStop)
+            {
+                HitStop = hitStop;
+            }
+
+            public HitStopController HitStop { get; }
+        }
+
+        static RuntimeState ValidateRuntimeState()
         {
             if (!GameplayTuningProvider.TryGet(out GameplayTuning tuning))
             {
@@ -75,12 +116,20 @@ public static class GameplayTuningRuntimeSmoke
             EnemyProximitySensor proximity = UnityEngine.Object.FindFirstObjectByType<EnemyProximitySensor>(
                 FindObjectsInactive.Include
             );
+            GameObject gameManager = GameObject.Find("GameManager");
+            HitStopController hitStop = gameManager != null
+                ? gameManager.GetComponent<HitStopController>()
+                : null;
+            GameObject enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Prefabs/Enemy.prefab");
+            PreHit preHit = enemyPrefab != null ? enemyPrefab.GetComponent<PreHit>() : null;
 
             Require(bike != null, "Game scene has no BikeController.");
             Require(boost != null, "Game scene has no BikeBoostStack.");
             Require(shockwave != null, "Game scene has no PlayerShockwaveState.");
             Require(death != null, "Game scene has no PlayerDeathPresentationController.");
             Require(proximity != null, "Runtime HUD has no EnemyProximitySensor.");
+            Require(hitStop != null, "GameManager has no HitStopController.");
+            Require(preHit != null, "Enemy prefab has no PreHit component.");
             Require(bike.GetComponent<BikeWheelDustController>() != null, "Rear-wheel dust bootstrap did not attach its controller.");
 
             Require(Mathf.Approximately(bike.MaxSpeed, tuning.Bike.Movement.MaxSpeedKmh), "Bike max speed does not come from gameplay tuning.");
@@ -88,6 +137,11 @@ public static class GameplayTuningRuntimeSmoke
             Require(Mathf.Approximately(shockwave.RequiredSpeedKmh, tuning.Player.Shockwave.RequiredSpeedKmh), "Shockwave threshold does not come from gameplay tuning.");
             Require(Mathf.Approximately(proximity.CautionDistance, tuning.Enemy.Proximity.CautionDistance), "Enemy caution distance does not come from gameplay tuning.");
             Require(Mathf.Approximately(proximity.DangerDistance, tuning.Enemy.Proximity.DangerDistance), "Enemy danger distance does not come from gameplay tuning.");
+            Require(tuning.Enemy.HitStop.Enabled, "Enemy HitStop tuning is disabled.");
+            Require(Mathf.Approximately(tuning.Enemy.HitStop.MaxDurationSeconds, 0.2778f), "Enemy HitStop duration was not migrated to gameplay tuning.");
+            Require(Mathf.Approximately(tuning.Enemy.HitStop.TriggerDistanceMeters, 10f), "Enemy HitStop distance was not migrated to gameplay tuning.");
+
+            return new RuntimeState(hitStop);
         }
 
         static void Require(bool condition, string message)
@@ -105,6 +159,13 @@ public static class GameplayTuningRuntimeSmoke
 #else
             Application.Quit(exitCode);
 #endif
+        }
+
+        static void Fail(Exception exception)
+        {
+            GameplaySlowMotion.ResetTimeScale();
+            Debug.LogException(exception);
+            ExitEditor(1);
         }
     }
 }

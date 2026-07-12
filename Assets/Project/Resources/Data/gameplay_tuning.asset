@@ -120,6 +120,10 @@ MonoBehaviour:
       _behindIgnoreDistance: 5
     _breakthrough:
       _repeatContactDelay: 0.1
+    _hitStop:
+      _enabled: 1
+      _maxDurationSeconds: 0.2778
+      _triggerDistanceMeters: 10
     _knockback:
       _ragdollTotalMass: 35
       _ragdollBaseRadius: 0.055
