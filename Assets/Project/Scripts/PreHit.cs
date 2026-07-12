@@ -31,10 +31,13 @@ public class PreHit : MonoBehaviour
     {
         if (_hasTriggered)
             return;
+        Rigidbody bikerb = _bike.GetComponent<Rigidbody>();
+        if (bikerb == null)
+            return;
         Debug.Log("ヒットストップ");
         _hasTriggered = true;
         // スピードに応じてヒットストップの時間を変更
-        float rate = _bike.CurrentSpeedMps / _bike.MaxSpeed;
+        float rate = bikerb.linearVelocity.magnitude / bikerb.maxLinearVelocity;
         if (rate > 1.0f)
             rate = 1.0f;
         HitStopController.Instance.Play(_hitStopSeconds * rate);
