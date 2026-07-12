@@ -122,11 +122,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efdabb08dbe127a44a9a2689f14ea069, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _MeteoSpeed: 5
   _DropPoint: {fileID: 2458734709391478448, guid: d50fee4a54297434da05e4d8f9e22ac1, type: 3}
-  _useRatio: 1
-  _slowdownSpeed: 0
-  _slowdownRatio: 70
 --- !u!54 &629653193946277417
 Rigidbody:
   m_ObjectHideFlags: 0

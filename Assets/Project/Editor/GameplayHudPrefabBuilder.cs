@@ -88,6 +88,19 @@ public static class GameplayHudPrefabBuilder
             throw new InvalidOperationException("Game scene is missing required HUD data sources.");
         }
 
+        GameplayTuning gameplayTuning = AssetDatabase.LoadAssetAtPath<GameplayTuning>(
+            "Assets/Project/Resources/Data/gameplay_tuning.asset"
+        );
+        if (gameplayTuning == null)
+        {
+            throw new InvalidOperationException("Gameplay tuning asset is missing.");
+        }
+
+        SetPrivateField(bikeController, "_tuning", gameplayTuning.Bike.Movement);
+        SetPrivateField(boostStack, "_tuning", gameplayTuning.Bike.Boost);
+        boostStack.CurrentBoostStack = gameplayTuning.Bike.Boost.InitialStack;
+        SetPrivateField(shockwaveState, "tuning", gameplayTuning.Player.Shockwave);
+
         GameObject prefabGameObject = AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH);
         GameObject instanceGameObject = PrefabUtility.InstantiatePrefab(prefabGameObject) as GameObject;
         if (instanceGameObject == null)
@@ -126,6 +139,8 @@ public static class GameplayHudPrefabBuilder
                 instanceGameObject.GetComponentInChildren<BoostGaugeUI>(true),
                 "Awake"
             );
+            EnemyProximitySensor enemyProximitySensor = instanceGameObject.GetComponent<EnemyProximitySensor>();
+            SetPrivateField(enemyProximitySensor, "tuning", gameplayTuning.Enemy.Proximity);
             gameplayHudView.Bind(bikeController, shockwaveState, boostStack, shockwaveState.transform);
 
             BoostGaugeUI boostGaugeUI = instanceGameObject.GetComponentInChildren<BoostGaugeUI>(true);
@@ -173,7 +188,6 @@ public static class GameplayHudPrefabBuilder
             ValidateSpeedState(speedUI, shockwaveState, rigidbody, speedReadoutText, needleRectTransform, 600f, -130.4f);
 
             EnemySensorUI enemySensorUI = instanceGameObject.GetComponentInChildren<EnemySensorUI>(true);
-            EnemyProximitySensor enemyProximitySensor = instanceGameObject.GetComponent<EnemyProximitySensor>();
             Image safeFrameImage = GetReference<Image>(enemySensorUI, "_safeFrameImage");
             Image emergencyFrameImage = GetReference<Image>(enemySensorUI, "_emergencyFrameImage");
             Image safeGaugeImage = GetReference<Image>(enemySensorUI, "_safeGaugeImage");

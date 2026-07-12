@@ -6,13 +6,10 @@ public class BikeBoostStack : MonoBehaviour
 {
     public KeyCode BoostKey = KeyCode.LeftShift; // キー入力割り当て
 
-    public int MaxBoostStack = 3;     // 最大スタック数
-    public int CurrentBoostStack = 3; // 所持しているスタック数
+    GameplayTuning.BikeBoostTuning _tuning;
 
-    public float BoostPower = 20f;        // ブーストのパワー
-    public float StackRecoveryTime = 3f; // スタック回復間隔
-    public float BoostTime = 0.7f;       // 加速持続
-    public float InvincibleTime = 0.7f;  // 無敵時間
+    public int MaxBoostStack => _tuning != null ? _tuning.MaxStack : 0;
+    public int CurrentBoostStack { get; set; }
 
     public bool IsInvincible { get; private set; }// 無敵状態を外部から確認できる
 
@@ -28,9 +25,15 @@ public class BikeBoostStack : MonoBehaviour
 
     void Awake()
     {
+        if (!GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning))
+        {
+            enabled = false;
+            return;
+        }
+
+        _tuning = gameplayTuning.Bike.Boost;
         rb = GetComponent<Rigidbody>();
-        // 最大スタック数を制限
-        CurrentBoostStack = Mathf.Clamp(CurrentBoostStack, 0, MaxBoostStack);
+        CurrentBoostStack = _tuning.InitialStack;
     }
 
     void Start()
@@ -62,7 +65,7 @@ public class BikeBoostStack : MonoBehaviour
         // ブースト中なら加速
         if (isBoosting)
         {
-            rb.AddForce(transform.forward * BoostPower, ForceMode.Acceleration);
+            rb.AddForce(transform.forward * _tuning.Power, ForceMode.Acceleration);
         }
     }
 
@@ -80,10 +83,10 @@ public class BikeBoostStack : MonoBehaviour
         OnBoostStackChanged?.Invoke(CurrentBoostStack);
 
         isBoosting = true;
-        boostTimer = BoostTime;
+        boostTimer = _tuning.Duration;
 
         SetInvincible(true);
-        invincibleTimer = InvincibleTime;
+        invincibleTimer = _tuning.InvincibleDuration;
     }
 
     // ブースト状態の更新関数
@@ -147,7 +150,7 @@ public class BikeBoostStack : MonoBehaviour
         recoveryTimer += Time.deltaTime;
 
         // 一定時間経過したらスタックを回復
-        if (recoveryTimer >= StackRecoveryTime)
+        if (recoveryTimer >= _tuning.RecoveryTime)
         {
             CurrentBoostStack++;
             recoveryTimer = 0f;

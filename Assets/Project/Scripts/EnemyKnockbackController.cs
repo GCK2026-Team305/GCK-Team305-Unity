@@ -13,23 +13,22 @@ public class EnemyKnockbackController : MonoBehaviour
 
     [Header("Ragdoll")]
     [SerializeField] LayerMask knockedColliderExcludeLayers;
-    [SerializeField, Min(1f)] float ragdollTotalMass = 35f;
-    [SerializeField, Min(0.01f)] float ragdollBaseRadius = 0.055f;
-    [SerializeField, Range(0.1f, 1f)] float ragdollColliderLengthScale = 0.6f;
-    [SerializeField, Range(0f, 1f)] float inheritedVelocityScale = 0.55f;
-    [SerializeField, Min(0f)] float horizontalImpulsePerMps = 0.32f;
-    [SerializeField, Min(0f)] float upwardImpulse = 10.5f;
-    [SerializeField, Min(0f)] float sideImpulse = 2.25f;
-    [SerializeField, Min(0f)] float torqueImpulse = 6f;
-    [SerializeField, Min(0f)] float cleanupDelay = 10f;
-
-    [Header("Slow Motion")]
-    [SerializeField] bool enableSlowMotion = true;
-    [SerializeField, Range(0.05f, 1f)] float slowMotionTimeScale = 0.35f;
-    [SerializeField, Min(0f)] float slowMotionDuration = 2f;
-    [SerializeField, Min(0f)] float slowMotionFadeIn = 0.05f;
-    [SerializeField, Min(0f)] float slowMotionFadeOut = 0.25f;
-    [SerializeField, Min(0f)] float knockbackDelay = 0.08f;
+    GameplayTuning.EnemyKnockbackTuning tuning;
+    float ragdollTotalMass => tuning.RagdollTotalMass;
+    float ragdollBaseRadius => tuning.RagdollBaseRadius;
+    float ragdollColliderLengthScale => tuning.RagdollColliderLengthScale;
+    float inheritedVelocityScale => tuning.InheritedVelocityScale;
+    float horizontalImpulsePerMps => tuning.HorizontalImpulsePerMps;
+    float upwardImpulse => tuning.UpwardImpulse;
+    float sideImpulse => tuning.SideImpulse;
+    float torqueImpulse => tuning.TorqueImpulse;
+    float cleanupDelay => tuning.CleanupDelay;
+    bool enableSlowMotion => tuning.EnableSlowMotion;
+    float slowMotionTimeScale => tuning.SlowMotionTimeScale;
+    float slowMotionDuration => tuning.SlowMotionDuration;
+    float slowMotionFadeIn => tuning.SlowMotionFadeIn;
+    float slowMotionFadeOut => tuning.SlowMotionFadeOut;
+    float knockbackDelay => tuning.KnockbackDelay;
 
     Rigidbody rb;
     Collider[] initialColliders;
@@ -43,6 +42,13 @@ public class EnemyKnockbackController : MonoBehaviour
 
     void Awake()
     {
+        if (!GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning))
+        {
+            enabled = false;
+            return;
+        }
+
+        tuning = gameplayTuning.Enemy.Knockback;
         rb = GetComponent<Rigidbody>();
         initialColliders = GetComponentsInChildren<Collider>(true);
         animators = GetComponentsInChildren<Animator>(true);
@@ -332,24 +338,6 @@ public class EnemyKnockbackController : MonoBehaviour
         }
 
         knockedColliderExcludeLayers = LayerMask.GetMask("Player", "Wheels", "Vehicle");
-    }
-
-    void OnValidate()
-    {
-        ragdollTotalMass = Mathf.Max(1f, ragdollTotalMass);
-        ragdollBaseRadius = Mathf.Max(0.01f, ragdollBaseRadius);
-        ragdollColliderLengthScale = Mathf.Clamp(ragdollColliderLengthScale, 0.1f, 1f);
-        inheritedVelocityScale = Mathf.Clamp01(inheritedVelocityScale);
-        horizontalImpulsePerMps = Mathf.Max(0f, horizontalImpulsePerMps);
-        upwardImpulse = Mathf.Max(0f, upwardImpulse);
-        sideImpulse = Mathf.Max(0f, sideImpulse);
-        torqueImpulse = Mathf.Max(0f, torqueImpulse);
-        cleanupDelay = Mathf.Max(0f, cleanupDelay);
-        slowMotionTimeScale = Mathf.Clamp(slowMotionTimeScale, 0.05f, 1f);
-        slowMotionDuration = Mathf.Max(0f, slowMotionDuration);
-        slowMotionFadeIn = Mathf.Max(0f, slowMotionFadeIn);
-        slowMotionFadeOut = Mathf.Max(0f, slowMotionFadeOut);
-        knockbackDelay = Mathf.Max(0f, knockbackDelay);
     }
 
     static void SetLayerRecursively(Transform root, int layer)

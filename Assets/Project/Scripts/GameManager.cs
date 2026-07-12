@@ -61,6 +61,14 @@ public class GameManager : MonoBehaviour
     /// </summary>
     public void TransitionToResult()
     {
+        GameplayHudView gameplayHudView = FindFirstObjectByType<GameplayHudView>(
+            FindObjectsInactive.Include
+        );
+        if (gameplayHudView != null)
+        {
+            gameplayHudView.Hide();
+        }
+
         PauseManager.ResetPauseState();
         // 第二引数に LoadSceneMode.Additive を指定することで、
         // 現在のゲームシーンを残したまま、ResultSceneを上に重ねて表示できる。

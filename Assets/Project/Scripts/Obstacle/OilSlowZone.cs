@@ -3,8 +3,18 @@
 public class OilSlowZone : MonoBehaviour
 {
     private string _playerTag = "Player";
-    [SerializeField] private float _oilMaxSpeedKmh = 40f;
-    [SerializeField] private float _slowdownKmhPerSecond = 120f;
+    GameplayTuning.OilTuning tuning;
+
+    void Awake()
+    {
+        if (!GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning))
+        {
+            enabled = false;
+            return;
+        }
+
+        tuning = gameplayTuning.Obstacles.Oil;
+    }
 
     void OnTriggerStay(Collider other)
     {
@@ -38,7 +48,7 @@ public class OilSlowZone : MonoBehaviour
         Vector3 velocity = rb.linearVelocity;
         Vector3 horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
         float speedMps = horizontalVelocity.magnitude;
-        float oilMaxSpeedMps = _oilMaxSpeedKmh / 3.6f;
+        float oilMaxSpeedMps = tuning.MaxSpeedKmh / 3.6f;
 
         //プレイヤーを最大で４０キロの速度になるまで落とす　oilMaxSpeedMpsで変更可能
         if (speedMps <= oilMaxSpeedMps)
@@ -47,7 +57,7 @@ public class OilSlowZone : MonoBehaviour
         }
 
         //速度を減らす
-        float slowdownMps = (_slowdownKmhPerSecond / 3.6f) * Time.fixedDeltaTime;
+        float slowdownMps = (tuning.SlowdownKmhPerSecond / 3.6f) * Time.fixedDeltaTime;
         float newSpeedMps = Mathf.MoveTowards(speedMps, oilMaxSpeedMps, slowdownMps);
         Vector3 slowedHorizontalVelocity = horizontalVelocity.normalized * newSpeedMps;
 

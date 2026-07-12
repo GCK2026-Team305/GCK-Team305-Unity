@@ -149,9 +149,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeea01c3af1c74a419c530c9baec1092, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _launchForce: -15
-  _shockWave: {fileID: 443822105243897793, guid: 8c8d270b9d9c5c04eac1ba9ccc7ed165, type: 3}
-  _rockTime: 20
-  _useRatio: 1
-  _slowdownSpeed: 0
-  _slowdownRatio: 70

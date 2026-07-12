@@ -45,106 +45,9 @@ public class BikeController : MonoBehaviour
         public bool _isGroundedLastFrame;
     }
 
-    [Header("Forward Motion")]
-    [FormerlySerializedAs("maxSpeed")]
-    [SerializeField, Suffix("km/h"), Min(0f), Rename("最高速度")]
-    float _maxSpeed = 180f;
+    GameplayTuning.BikeMovementTuning _tuning;
 
-    public float MaxSpeed => _maxSpeed;
-
-    [FormerlySerializedAs("maxMotorTorque")]
-    [SerializeField, Suffix("N\u00b7m"), Min(0f), Rename("最大モータートルク倍率")]
-    float _maxMotorTorque = 300f;
-
-    [FormerlySerializedAs("boostTargetSpeed")]
-    [SerializeField, Suffix("km/h"), Min(0f), Rename("初期ブースト目標速度")]
-    float _boostTargetSpeed = 100f;
-
-    [FormerlySerializedAs("initialBoostAcceleration")]
-    [SerializeField, Suffix("m/s\u00b2"), Min(0f), Rename("初期ブースト加速度")]
-    float _initialBoostAcceleration = 20f;
-
-    [Header("Corridor Handling")]
-    [FormerlySerializedAs("maxLateralSpeed")]
-    [SerializeField, Suffix("m/s"), Min(0.01f), Rename("最大左右移動速度")]
-    float _maxLateralSpeed = 10f;
-
-    [FormerlySerializedAs("lateralAcceleration")]
-    [SerializeField, Suffix("m/s\u00b2"), Min(0.01f), Rename("左右加速度")]
-    float _lateralAcceleration = 18f;
-
-    [FormerlySerializedAs("lateralDeceleration")]
-    [SerializeField, Suffix("m/s\u00b2"), Min(0.01f), Rename("左右減速度")]
-    float _lateralDeceleration = 24f;
-
-    [FormerlySerializedAs("lateralJerk")]
-    [SerializeField, Suffix("m/s\u00b3"), Min(0.01f), Rename("左右加速度変化上限")]
-    float _lateralJerk = 80f;
-
-    [FormerlySerializedAs("lateralResponseTime")]
-    [SerializeField, Suffix("秒"), Min(0.01f), Rename("左右速度応答時間")]
-    float _lateralResponseTime = 0.2f;
-
-    [FormerlySerializedAs("inputDeadzone")]
-    [SerializeField, Range(0f, 1f), Rename("入力デッドゾーン")]
-    float _inputDeadzone = 0.1f;
-
-    [FormerlySerializedAs("headingCorrection")]
-    [SerializeField, Min(0f), Rename("進行方向復元力")]
-    float _headingCorrection = 12f;
-
-    [FormerlySerializedAs("headingDamping")]
-    [SerializeField, Min(0f), Rename("進行方向減衰")]
-    float _headingDamping = 6f;
-
-    [FormerlySerializedAs("airbornePitchSpring")]
-    [SerializeField, Min(0f), Rename("空中ピッチ復元力")]
-    float _airbornePitchSpring = 10f;
-
-    [FormerlySerializedAs("airbornePitchDamping")]
-    [SerializeField, Min(0f), Rename("空中ピッチ減衰")]
-    float _airbornePitchDamping = 5f;
-
-    [Header("Visual Response")]
-    [FormerlySerializedAs("maxLeanAngle")]
-    [SerializeField, Range(0f, 45f), Suffix("deg"), Rename("最大傾き角度")]
-    float _maxLeanAngle = 18f;
-
-    [FormerlySerializedAs("steeringLeanBias")]
-    [SerializeField, Range(0f, 1f), Rename("入力由来の傾き比率")]
-    float _steeringLeanBias = 0.75f;
-
-    [FormerlySerializedAs("visualSmoothTime")]
-    [SerializeField, Suffix("秒"), Min(0.01f), Rename("見た目の応答時間")]
-    float _visualSmoothTime = 0.16f;
-
-    [FormerlySerializedAs("maxVisualYaw")]
-    [SerializeField, Range(0f, 15f), Suffix("deg"), Rename("最大見た目ヨー角")]
-    float _maxVisualYaw = 3f;
-
-    [FormerlySerializedAs("maxAccelerationPitch")]
-    [SerializeField, Range(0f, 10f), Suffix("deg"), Rename("最大加速ピッチ角")]
-    float _maxAccelerationPitch = 2f;
-
-    [FormerlySerializedAs("maxFrontVisualSteer")]
-    [SerializeField, Range(0f, 15f), Suffix("deg"), Rename("前輪見た目ステア角")]
-    float _maxFrontVisualSteer = 4f;
-
-    [FormerlySerializedAs("maxVisualSuspensionTravel")]
-    [SerializeField, Suffix("m"), Range(0f, 0.05f), Rename("見た目のサスペンション最大移動量")]
-    float _maxVisualSuspensionTravel = 0.01f;
-
-    [FormerlySerializedAs("visualSuspensionSmoothTime")]
-    [SerializeField, Suffix("秒"), Min(0.01f), Rename("見た目のサスペンション応答時間")]
-    float _visualSuspensionSmoothTime = 0.06f;
-
-    [FormerlySerializedAs("leanStartSpeed")]
-    [SerializeField, Suffix("m/s"), Min(0f), Rename("リーン開始速度")]
-    float _leanStartSpeed = 2f;
-
-    [FormerlySerializedAs("leanFullSpeed")]
-    [SerializeField, Suffix("m/s"), Min(0.01f), Rename("リーン最大速度")]
-    float _leanFullSpeed = 22f;
+    public float MaxSpeed => _tuning != null ? _tuning.MaxSpeedKmh : 0f;
 
     [Header("Bindings")]
     [FormerlySerializedAs("bikeTransform")]
@@ -163,10 +66,6 @@ public class BikeController : MonoBehaviour
     [FormerlySerializedAs("goalCenterX")]
     [SerializeField, Rename("道の中央のX座標")]
     float _goalCenterX;
-
-    [FormerlySerializedAs("autoSteerPower")]
-    [SerializeField, Min(0f), Rename("中央へ寄る強さ")]
-    float _autoSteerPower = 0.5f;
 
     [Header("Runtime Debug")]
     [FormerlySerializedAs("rb")]
@@ -222,9 +121,16 @@ public class BikeController : MonoBehaviour
 
     void Awake()
     {
+        if (!GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning))
+        {
+            enabled = false;
+            return;
+        }
+
+        _tuning = gameplayTuning.Bike.Movement;
         _rb = GetComponent<Rigidbody>();
         _rb.maxAngularVelocity = 5f;
-        _rb.maxLinearVelocity = _maxSpeed / 3.6f;
+        _rb.maxLinearVelocity = _tuning.MaxSpeedKmh / 3.6f;
         _rb.interpolation = RigidbodyInterpolation.Interpolate;
         _rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
 
@@ -259,6 +165,12 @@ public class BikeController : MonoBehaviour
 
     void OnEnable()
     {
+        if (_tuning == null)
+        {
+            enabled = false;
+            return;
+        }
+
         _lean?.Enable();
     }
 
@@ -309,15 +221,15 @@ public class BikeController : MonoBehaviour
 
         float forwardSpeed = Mathf.Abs(GetForwardSpeedMps());
         float lateralSpeed = GetLateralSpeedMps();
-        float speedLeanFactor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(_leanStartSpeed, Mathf.Max(_leanStartSpeed + 0.01f, _leanFullSpeed), forwardSpeed));
+        float speedLeanFactor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(_tuning.LeanStartSpeed, _tuning.LeanFullSpeed, forwardSpeed));
         float gravity = Mathf.Max(0.01f, Physics.gravity.magnitude);
 
-        float inputLean = -_visualSteeringInput * _maxLeanAngle * speedLeanFactor;
+        float inputLean = -_visualSteeringInput * _tuning.MaxLeanAngle * speedLeanFactor;
         float accelerationLean = -Mathf.Atan2(_measuredLateralAcceleration, gravity) * Mathf.Rad2Deg * speedLeanFactor;
-        accelerationLean = Mathf.Clamp(accelerationLean, -_maxLeanAngle, _maxLeanAngle);
+        accelerationLean = Mathf.Clamp(accelerationLean, -_tuning.MaxLeanAngle, _tuning.MaxLeanAngle);
 
         // 横速度を止める反力は入力と逆向きになるため、見た目の反対傾斜には使わない。
-        bool hasSteeringIntent = Mathf.Abs(_visualSteeringInput) >= _inputDeadzone;
+        bool hasSteeringIntent = Mathf.Abs(_visualSteeringInput) >= _tuning.InputDeadzone;
         bool isAccelerationSupportingIntent = hasSteeringIntent &&
             Mathf.Sign(accelerationLean) == Mathf.Sign(inputLean);
         if (!isAccelerationSupportingIntent)
@@ -326,19 +238,19 @@ public class BikeController : MonoBehaviour
         }
 
         float targetLean = hasSteeringIntent
-            ? Mathf.Lerp(accelerationLean, inputLean, _steeringLeanBias)
+            ? Mathf.Lerp(accelerationLean, inputLean, _tuning.SteeringLeanBias)
             : 0f;
 
         float targetYaw = Mathf.Atan2(lateralSpeed, Mathf.Max(1f, forwardSpeed)) * Mathf.Rad2Deg;
-        targetYaw = Mathf.Clamp(targetYaw, -_maxVisualYaw, _maxVisualYaw);
+        targetYaw = Mathf.Clamp(targetYaw, -_tuning.MaxVisualYaw, _tuning.MaxVisualYaw);
 
-        float targetPitch = Mathf.Clamp(-_measuredForwardAcceleration * 0.1f, -_maxAccelerationPitch, _maxAccelerationPitch);
-        float targetFrontSteer = _visualSteeringInput * _maxFrontVisualSteer;
+        float targetPitch = Mathf.Clamp(-_measuredForwardAcceleration * 0.1f, -_tuning.MaxAccelerationPitch, _tuning.MaxAccelerationPitch);
+        float targetFrontSteer = _visualSteeringInput * _tuning.MaxFrontVisualSteer;
 
-        _currentVisualLean = Mathf.SmoothDampAngle(_currentVisualLean, targetLean, ref _visualLeanVelocity, _visualSmoothTime);
-        _visualYaw = Mathf.SmoothDampAngle(_visualYaw, targetYaw, ref _visualYawVelocity, _visualSmoothTime);
-        _visualPitch = Mathf.SmoothDampAngle(_visualPitch, targetPitch, ref _visualPitchVelocity, _visualSmoothTime);
-        _frontVisualSteer = Mathf.SmoothDampAngle(_frontVisualSteer, targetFrontSteer, ref _frontVisualSteerVelocity, _visualSmoothTime);
+        _currentVisualLean = Mathf.SmoothDampAngle(_currentVisualLean, targetLean, ref _visualLeanVelocity, _tuning.VisualSmoothTime);
+        _visualYaw = Mathf.SmoothDampAngle(_visualYaw, targetYaw, ref _visualYawVelocity, _tuning.VisualSmoothTime);
+        _visualPitch = Mathf.SmoothDampAngle(_visualPitch, targetPitch, ref _visualPitchVelocity, _tuning.VisualSmoothTime);
+        _frontVisualSteer = Mathf.SmoothDampAngle(_frontVisualSteer, targetFrontSteer, ref _frontVisualSteerVelocity, _tuning.VisualSmoothTime);
 
         Quaternion visualReaction = Quaternion.Euler(_visualPitch, _visualYaw, _currentVisualLean);
         if (_bikeTransform != null)
@@ -411,15 +323,15 @@ public class BikeController : MonoBehaviour
     {
         // 速度上限は既存のkm/h設定を維持し、WheelColliderには負トルクを与えない。
         float speedKmh = forwardSpeed * 3.6f;
-        float motorTorque = _maxMotorTorque * Mathf.Max(0f, _maxSpeed - speedKmh);
+        float motorTorque = _tuning.MaxMotorTorque * Mathf.Max(0f, _tuning.MaxSpeedKmh - speedKmh);
 
-        if (!_isInitialBoostComplete && forwardSpeed < _boostTargetSpeed / 3.6f && _motorWheel != null && _motorWheel.isGrounded)
+        if (!_isInitialBoostComplete && forwardSpeed < _tuning.InitialBoostTargetSpeedKmh / 3.6f && _motorWheel != null && _motorWheel.isGrounded)
         {
-            motorTorque = _maxMotorTorque * 80f;
-            _rb.AddForce(_courseForward * _initialBoostAcceleration, ForceMode.Acceleration);
-            LogDebug($"initial boost: {speedKmh:0.0} / {_boostTargetSpeed:0.0} km/h");
+            motorTorque = _tuning.MaxMotorTorque * 80f;
+            _rb.AddForce(_courseForward * _tuning.InitialBoostAcceleration, ForceMode.Acceleration);
+            LogDebug($"initial boost: {speedKmh:0.0} / {_tuning.InitialBoostTargetSpeedKmh:0.0} km/h");
         }
-        else if (forwardSpeed >= _boostTargetSpeed / 3.6f)
+        else if (forwardSpeed >= _tuning.InitialBoostTargetSpeedKmh / 3.6f)
         {
             _isInitialBoostComplete = true;
         }
@@ -434,30 +346,30 @@ public class BikeController : MonoBehaviour
         if (_isGoalReached)
         {
             float positionError = _goalCenterX - _rb.position.x;
-            targetLateralSpeed = Mathf.Clamp(positionError * _autoSteerPower, -_maxLateralSpeed, _maxLateralSpeed);
+            targetLateralSpeed = Mathf.Clamp(positionError * _tuning.GoalAutoSteerPower, -_tuning.MaxLateralSpeed, _tuning.MaxLateralSpeed);
         }
         else
         {
             float steeringInput = _lean != null ? _lean.ReadValue<float>() : 0f;
-            if (Mathf.Abs(steeringInput) < _inputDeadzone)
+            if (Mathf.Abs(steeringInput) < _tuning.InputDeadzone)
             {
                 steeringInput = 0f;
             }
-            targetLateralSpeed = steeringInput * _maxLateralSpeed;
+            targetLateralSpeed = steeringInput * _tuning.MaxLateralSpeed;
         }
 
-        _visualSteeringInput = _maxLateralSpeed > 0.001f ? targetLateralSpeed / _maxLateralSpeed : 0f;
+        _visualSteeringInput = targetLateralSpeed / _tuning.MaxLateralSpeed;
 
         float lateralError = targetLateralSpeed - lateralSpeed;
         bool isSameDirection = Mathf.Abs(lateralSpeed) < 0.01f || Mathf.Sign(targetLateralSpeed) == Mathf.Sign(lateralSpeed);
         bool isGainingSpeed = isSameDirection && Mathf.Abs(targetLateralSpeed) > Mathf.Abs(lateralSpeed);
-        float accelerationLimit = isGainingSpeed ? _lateralAcceleration : _lateralDeceleration;
-        float desiredAcceleration = Mathf.Clamp(lateralError / Mathf.Max(0.01f, _lateralResponseTime), -accelerationLimit, accelerationLimit);
+        float accelerationLimit = isGainingSpeed ? _tuning.LateralAcceleration : _tuning.LateralDeceleration;
+        float desiredAcceleration = Mathf.Clamp(lateralError / _tuning.LateralResponseTime, -accelerationLimit, accelerationLimit);
 
         _currentLateralAcceleration = Mathf.MoveTowards(
             _currentLateralAcceleration,
             desiredAcceleration,
-            _lateralJerk * fixedDeltaTime);
+            _tuning.LateralJerk * fixedDeltaTime);
 
         _rb.AddForce(_courseRight * _currentLateralAcceleration, ForceMode.Acceleration);
     }
@@ -472,7 +384,7 @@ public class BikeController : MonoBehaviour
 
         float headingError = Vector3.SignedAngle(flatForward, _courseForward, Vector3.up) * Mathf.Deg2Rad;
         float yawSpeed = Vector3.Dot(_rb.angularVelocity, Vector3.up);
-        _rb.AddTorque(Vector3.up * (headingError * _headingCorrection - yawSpeed * _headingDamping), ForceMode.Acceleration);
+        _rb.AddTorque(Vector3.up * (headingError * _tuning.HeadingCorrection - yawSpeed * _tuning.HeadingDamping), ForceMode.Acceleration);
     }
 
     void ApplyAirbornePitchStability()
@@ -491,7 +403,7 @@ public class BikeController : MonoBehaviour
 
         float pitchError = Vector3.SignedAngle(pitchForward, _courseForward, _courseRight) * Mathf.Deg2Rad;
         float pitchSpeed = Vector3.Dot(_rb.angularVelocity, _courseRight);
-        _rb.AddTorque(_courseRight * (pitchError * _airbornePitchSpring - pitchSpeed * _airbornePitchDamping), ForceMode.Acceleration);
+        _rb.AddTorque(_courseRight * (pitchError * _tuning.AirbornePitchSpring - pitchSpeed * _tuning.AirbornePitchDamping), ForceMode.Acceleration);
     }
 
     void SetWheelTorque(float motorTorque)
@@ -529,14 +441,14 @@ public class BikeController : MonoBehaviour
             float poseDistance = Vector3.Dot(posePosition - state._collider.transform.position, state._collider.transform.up);
             float targetSuspensionOffset = Mathf.Clamp(
                 poseDistance - state._restPoseDistance,
-                -_maxVisualSuspensionTravel,
-                _maxVisualSuspensionTravel);
+                -_tuning.MaxVisualSuspensionTravel,
+                _tuning.MaxVisualSuspensionTravel);
 
             state._suspensionOffset = Mathf.SmoothDamp(
                 state._suspensionOffset,
                 targetSuspensionOffset,
                 ref state._suspensionVelocity,
-                _visualSuspensionSmoothTime);
+                _tuning.VisualSuspensionSmoothTime);
 
             Vector3 stableCenter = state._collider.transform.TransformPoint(state._restVisualLocalPosition);
             state._visual.position = stableCenter + state._collider.transform.up * state._suspensionOffset;

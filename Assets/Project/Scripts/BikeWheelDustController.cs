@@ -18,32 +18,7 @@ public sealed class BikeWheelDustController : MonoBehaviour
         public bool _isEmitting;
     }
 
-    [Header("Speed Response")]
-    [SerializeField, Min(0f)] float _startSpeedMps = 1.5f;
-    [SerializeField, Min(0.01f)] float _fullIntensitySpeedMps = 35f;
-    [SerializeField, Min(0f)] float _minimumEmissionMultiplier = 0.85f;
-    [SerializeField, Min(0f)] float _maximumEmissionMultiplier = 1.8f;
-
-    [Header("Visibility")]
-    [SerializeField, Min(0.01f)] float _effectScale = 2f;
-    [SerializeField, Min(0.01f)] float _particleSizeMultiplier = 2f;
-    [SerializeField, Min(0.01f)] float _particleLifetimeMultiplier = 1.35f;
-
-    [Header("Natural Variation")]
-    [SerializeField] Vector2 _slowDensityMultiplierRange = new Vector2(0.65f, 1.35f);
-    [SerializeField, Min(0f)] float _slowDensityFrequencyPerMeter = 0.12f;
-    [SerializeField] Vector2 _fastDensityMultiplierRange = new Vector2(0.85f, 1.15f);
-    [SerializeField, Min(0f)] float _fastDensityFrequencyPerMeter = 0.45f;
-    [SerializeField, Range(0f, 1f)] float _maximumSlipBoost = 0.25f;
-    [SerializeField, Min(0f)] float _slipSensitivity = 2f;
-
-    [Header("Placement")]
-    [SerializeField, Min(0f)] float _contactOffset = 0.025f;
-    [SerializeField, Min(0f)] float _lateralJitter = 0.035f;
-    [SerializeField, Min(0f)] float _longitudinalJitter = 0.025f;
-    [SerializeField, Min(0f)] float _placementNoiseFrequencyPerMeter = 0.35f;
-    [SerializeField] Vector2 _upwardDirectionWeightRange = new Vector2(0.58f, 0.72f);
-    [SerializeField, Min(0f)] float _directionNoiseFrequencyPerMeter = 0.18f;
+    GameplayTuning.BikeDustTuning _tuning;
 
     readonly List<WheelDustState> _wheelDustStates = new List<WheelDustState>();
 
@@ -51,6 +26,13 @@ public sealed class BikeWheelDustController : MonoBehaviour
 
     void Awake()
     {
+        if (!GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning))
+        {
+            enabled = false;
+            return;
+        }
+
+        _tuning = gameplayTuning.Bike.Dust;
         _rigidbody = GetComponent<Rigidbody>();
         CreateWheelEffects();
     }
@@ -104,7 +86,7 @@ public sealed class BikeWheelDustController : MonoBehaviour
         GameObject effect = Instantiate(dustPrefab);
         effect.name = $"{dustPrefab.name}_{rearWheel.name}";
         effect.transform.SetParent(transform, true);
-        effect.transform.localScale *= _effectScale;
+        effect.transform.localScale *= _tuning.EffectScale;
 
         ParticleSystem[] particleSystems = effect.GetComponentsInChildren<ParticleSystem>(true);
         if (particleSystems.Length == 0)
@@ -122,8 +104,8 @@ public sealed class BikeWheelDustController : MonoBehaviour
             ParticleSystem.MainModule main = particleSystem.main;
             main.playOnAwake = false;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.startSizeMultiplier *= _particleSizeMultiplier;
-            main.startLifetimeMultiplier *= _particleLifetimeMultiplier;
+            main.startSizeMultiplier *= _tuning.ParticleSizeMultiplier;
+            main.startLifetimeMultiplier *= _tuning.ParticleLifetimeMultiplier;
 
             ParticleSystem.EmissionModule emission = particleSystem.emission;
             baseEmissionRates[particleIndex] = emission.rateOverTimeMultiplier;
@@ -152,7 +134,7 @@ public sealed class BikeWheelDustController : MonoBehaviour
         Vector3 contactVelocity = _rigidbody.GetPointVelocity(hit.point);
         Vector3 surfaceVelocity = Vector3.ProjectOnPlane(contactVelocity, hit.normal);
         float speed = surfaceVelocity.magnitude;
-        if (speed < _startSpeedMps)
+        if (speed < _tuning.StartSpeedMps)
         {
             SetEmission(state, false, 0f);
             return;
@@ -170,17 +152,17 @@ public sealed class BikeWheelDustController : MonoBehaviour
         float lateralOffset = SampleSignedNoise(
             state._noiseSeed + 71f,
             state._noiseDistance,
-            _placementNoiseFrequencyPerMeter) * _lateralJitter;
+            _tuning.PlacementNoiseFrequencyPerMeter) * _tuning.LateralJitter;
         float longitudinalOffset = SampleSignedNoise(
             state._noiseSeed + 113f,
             state._noiseDistance,
-            _placementNoiseFrequencyPerMeter * 0.73f) * _longitudinalJitter;
+            _tuning.PlacementNoiseFrequencyPerMeter * 0.73f) * _tuning.LongitudinalJitter;
         float upwardDirectionWeight = SampleNoiseRange(
-            _upwardDirectionWeightRange,
-            SampleNoise(state._noiseSeed + 157f, state._noiseDistance, _directionNoiseFrequencyPerMeter));
+            _tuning.UpwardDirectionWeightRange,
+            SampleNoise(state._noiseSeed + 157f, state._noiseDistance, _tuning.DirectionNoiseFrequencyPerMeter));
 
         Vector3 effectPosition = hit.point +
-            hit.normal * _contactOffset +
+            hit.normal * _tuning.ContactOffset +
             surfaceRight * lateralOffset +
             surfaceForward * longitudinalOffset;
         state._effectRoot.SetPositionAndRotation(
@@ -189,18 +171,17 @@ public sealed class BikeWheelDustController : MonoBehaviour
                 Vector3.forward,
                 GetEmissionDirection(surfaceVelocity, hit.normal, upwardDirectionWeight)));
 
-        float fullIntensitySpeed = Mathf.Max(_startSpeedMps + 0.01f, _fullIntensitySpeedMps);
-        float speedFactor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(_startSpeedMps, fullIntensitySpeed, speed));
+        float speedFactor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(_tuning.StartSpeedMps, _tuning.FullIntensitySpeedMps, speed));
         float baseEmissionMultiplier = Mathf.Lerp(
-            _minimumEmissionMultiplier,
-            Mathf.Max(_minimumEmissionMultiplier, _maximumEmissionMultiplier),
+            _tuning.MinimumEmissionMultiplier,
+            _tuning.MaximumEmissionMultiplier,
             speedFactor);
         float slowDensityMultiplier = SampleNoiseRange(
-            _slowDensityMultiplierRange,
-            SampleNoise(state._noiseSeed + 11f, state._noiseDistance, _slowDensityFrequencyPerMeter));
+            _tuning.SlowDensityMultiplierRange,
+            SampleNoise(state._noiseSeed + 11f, state._noiseDistance, _tuning.SlowDensityFrequencyPerMeter));
         float fastDensityMultiplier = SampleNoiseRange(
-            _fastDensityMultiplierRange,
-            SampleNoise(state._noiseSeed + 37f, state._noiseDistance, _fastDensityFrequencyPerMeter));
+            _tuning.FastDensityMultiplierRange,
+            SampleNoise(state._noiseSeed + 37f, state._noiseDistance, _tuning.FastDensityFrequencyPerMeter));
         float emissionMultiplier = baseEmissionMultiplier *
             slowDensityMultiplier *
             fastDensityMultiplier *
@@ -259,8 +240,8 @@ public sealed class BikeWheelDustController : MonoBehaviour
             combinedSlip = 0f;
         }
 
-        float slipFactor = Mathf.Clamp01(combinedSlip * _slipSensitivity);
-        return 1f + slipFactor * _maximumSlipBoost;
+        float slipFactor = Mathf.Clamp01(combinedSlip * _tuning.SlipSensitivity);
+        return 1f + slipFactor * _tuning.MaximumSlipBoost;
     }
 
     static float SampleNoise(float seed, float distance, float frequencyPerMeter)

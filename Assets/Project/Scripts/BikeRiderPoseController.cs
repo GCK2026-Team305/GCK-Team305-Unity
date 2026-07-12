@@ -45,50 +45,7 @@ public sealed class BikeRiderPoseController : MonoBehaviour
     [FormerlySerializedAs("lookTarget")]
     [SerializeField] Transform _lookTarget;
 
-    [Header("IK")]
-    [FormerlySerializedAs("ikBlendTime")]
-    [SerializeField, Min(0.01f)] float _ikBlendTime = 0.12f;
-
-    [FormerlySerializedAs("handPositionWeight")]
-    [SerializeField, Range(0f, 1f)] float _handPositionWeight = 1f;
-
-    [FormerlySerializedAs("handRotationWeight")]
-    [SerializeField, Range(0f, 1f)] float _handRotationWeight = 1f;
-
-    [FormerlySerializedAs("footPositionWeight")]
-    [SerializeField, Range(0f, 1f)] float _footPositionWeight = 1f;
-
-    [FormerlySerializedAs("footRotationWeight")]
-    [SerializeField, Range(0f, 1f)] float _footRotationWeight = 0.75f;
-
-    [Header("Body Response")]
-    [FormerlySerializedAs("torsoCounterLean")]
-    [SerializeField, Range(0f, 1f)] float _torsoCounterLean = 0.25f;
-
-    [FormerlySerializedAs("maxTorsoLean")]
-    [SerializeField, Min(0f)] float _maxTorsoLean = 5f;
-
-    [FormerlySerializedAs("torsoPitchMultiplier")]
-    [SerializeField, Range(0f, 4f)] float _torsoPitchMultiplier = 1f;
-
-    [FormerlySerializedAs("maxTorsoPitch")]
-    [SerializeField, Min(0f)] float _maxTorsoPitch = 4f;
-
-    [FormerlySerializedAs("headCounterLean")]
-    [SerializeField, Range(0f, 1f)] float _headCounterLean = 0.35f;
-
-    [FormerlySerializedAs("maxHeadLean")]
-    [SerializeField, Min(0f)] float _maxHeadLean = 6f;
-
-    [Header("Landing")]
-    [FormerlySerializedAs("landingCompressionPerMps")]
-    [SerializeField, Min(0f)] float _landingCompressionPerMps = 0.008f;
-
-    [FormerlySerializedAs("maxLandingCompression")]
-    [SerializeField, Min(0f)] float _maxLandingCompression = 0.035f;
-
-    [FormerlySerializedAs("landingRecoveryTime")]
-    [SerializeField, Min(0.01f)] float _landingRecoveryTime = 0.18f;
+    GameplayTuning.BikeRiderTuning _tuning;
 
     Animator _animator;
     Transform _hips;
@@ -105,6 +62,13 @@ public sealed class BikeRiderPoseController : MonoBehaviour
 
     void Awake()
     {
+        if (!GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning))
+        {
+            enabled = false;
+            return;
+        }
+
+        _tuning = gameplayTuning.Bike.Rider;
         _animator = GetComponent<Animator>();
         ResolveMotionSource();
         ValidateHumanoid();
@@ -134,7 +98,7 @@ public sealed class BikeRiderPoseController : MonoBehaviour
             return;
         }
 
-        _ikWeight = Mathf.MoveTowards(_ikWeight, 1f, Time.deltaTime / Mathf.Max(0.01f, _ikBlendTime));
+        _ikWeight = Mathf.MoveTowards(_ikWeight, 1f, Time.deltaTime / _tuning.IkBlendTime);
         UpdateLandingResponse();
     }
 
@@ -146,9 +110,9 @@ public sealed class BikeRiderPoseController : MonoBehaviour
         }
 
         float headLean = Mathf.Clamp(
-            -_bikeController.VisualLeanDegrees * _headCounterLean,
-            -_maxHeadLean,
-            _maxHeadLean);
+            -_bikeController.VisualLeanDegrees * _tuning.HeadCounterLean,
+            -_tuning.MaxHeadLean,
+            _tuning.MaxHeadLean);
         _head.rotation = Quaternion.AngleAxis(headLean, _seat.forward) * _head.rotation;
     }
 
@@ -161,10 +125,10 @@ public sealed class BikeRiderPoseController : MonoBehaviour
 
         // 体幹補正を先に適用し、その後IKで手足の接触点を再固定する。
         ApplyBodyResponse();
-        ApplyLimbIK(AvatarIKGoal.LeftHand, AvatarIKHint.LeftElbow, _leftHandGrip, _leftElbowHint, _handPositionWeight, _handRotationWeight);
-        ApplyLimbIK(AvatarIKGoal.RightHand, AvatarIKHint.RightElbow, _rightHandGrip, _rightElbowHint, _handPositionWeight, _handRotationWeight);
-        ApplyLimbIK(AvatarIKGoal.LeftFoot, AvatarIKHint.LeftKnee, _leftFootPeg, _leftKneeHint, _footPositionWeight, _footRotationWeight);
-        ApplyLimbIK(AvatarIKGoal.RightFoot, AvatarIKHint.RightKnee, _rightFootPeg, _rightKneeHint, _footPositionWeight, _footRotationWeight);
+        ApplyLimbIK(AvatarIKGoal.LeftHand, AvatarIKHint.LeftElbow, _leftHandGrip, _leftElbowHint, _tuning.HandPositionWeight, _tuning.HandRotationWeight);
+        ApplyLimbIK(AvatarIKGoal.RightHand, AvatarIKHint.RightElbow, _rightHandGrip, _rightElbowHint, _tuning.HandPositionWeight, _tuning.HandRotationWeight);
+        ApplyLimbIK(AvatarIKGoal.LeftFoot, AvatarIKHint.LeftKnee, _leftFootPeg, _leftKneeHint, _tuning.FootPositionWeight, _tuning.FootRotationWeight);
+        ApplyLimbIK(AvatarIKGoal.RightFoot, AvatarIKHint.RightKnee, _rightFootPeg, _rightKneeHint, _tuning.FootPositionWeight, _tuning.FootRotationWeight);
 
         if (_lookTarget != null)
         {
@@ -236,7 +200,7 @@ public sealed class BikeRiderPoseController : MonoBehaviour
         {
             // 着地直前の落下速度だけを使い、通常走行の上下動は誇張しない。
             float impactSpeed = Mathf.Max(0f, -_lastAirborneVerticalSpeed);
-            _landingCompression = Mathf.Min(_maxLandingCompression, impactSpeed * _landingCompressionPerMps);
+            _landingCompression = Mathf.Min(_tuning.MaxLandingCompression, impactSpeed * _tuning.LandingCompressionPerMps);
             _landingCompressionVelocity = 0f;
             _lastAirborneVerticalSpeed = 0f;
         }
@@ -246,7 +210,7 @@ public sealed class BikeRiderPoseController : MonoBehaviour
             _landingCompression,
             0f,
             ref _landingCompressionVelocity,
-            _landingRecoveryTime);
+            _tuning.LandingRecoveryTime);
     }
 
     void ApplyBodyResponse()
@@ -266,13 +230,13 @@ public sealed class BikeRiderPoseController : MonoBehaviour
         }
 
         float torsoLean = Mathf.Clamp(
-            -_bikeController.VisualLeanDegrees * _torsoCounterLean,
-            -_maxTorsoLean,
-            _maxTorsoLean);
+            -_bikeController.VisualLeanDegrees * _tuning.TorsoCounterLean,
+            -_tuning.MaxTorsoLean,
+            _tuning.MaxTorsoLean);
         float torsoPitch = Mathf.Clamp(
-            _bikeController.VisualPitchDegrees * _torsoPitchMultiplier,
-            -_maxTorsoPitch,
-            _maxTorsoPitch);
+            _bikeController.VisualPitchDegrees * _tuning.TorsoPitchMultiplier,
+            -_tuning.MaxTorsoPitch,
+            _tuning.MaxTorsoPitch);
 
         Quaternion leanRotation = Quaternion.AngleAxis(torsoLean, _seat.forward);
         Quaternion pitchRotation = Quaternion.AngleAxis(torsoPitch, _seat.right);

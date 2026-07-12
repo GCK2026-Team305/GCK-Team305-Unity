@@ -1,15 +1,22 @@
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 public class HomingBullet : Bullet
 {
-    [SerializeField] float _homingTime = 5.0f;
-    [SerializeField, Range(0.0f, 1.0f)] float _homingRate = 0.5f;
-
     BikeController _bike;
-
     TrailRenderer _trailRenderer;
+    GameplayTuning.HomingTuning _homingTuning;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        if (!enabled)
+        {
+            return;
+        }
+
+        GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning);
+        _homingTuning = gameplayTuning.EnemyAttacks.Homing;
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -20,16 +27,20 @@ public class HomingBullet : Bullet
         _trailRenderer = GetComponent<TrailRenderer>();
 
         _bike = GameObject.FindAnyObjectByType<BikeController>();
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-
+        if (_bike == null || _trailRenderer == null)
+        {
+            Debug.LogError("HomingBullet requires an active BikeController and TrailRenderer.", this);
+            enabled = false;
+        }
     }
 
     protected override void FixedUpdate()
     {
+        if (_bike == null || rb == null)
+        {
+            return;
+        }
+
         Vector3 bikePos = _bike.transform.position;
         float bikeSpeed = _bike.CurrentSpeedMps;
 
@@ -38,11 +49,13 @@ public class HomingBullet : Bullet
         if (distance == 0.0f)
             distance = Mathf.Epsilon;
 
-        float bulletReachTime = distance / (bikeSpeed + _bulletSpped);
+        float closingSpeed = Mathf.Max(0.01f, bikeSpeed + _bulletSpped);
+        float bulletReachTime = distance / closingSpeed;
 
-        if (_homingTime < bulletReachTime)
+        if (_homingTuning.HomingTime < bulletReachTime)
         {
-            float speedX = (bikePos.x - transform.position.x) / (bulletReachTime * _homingRate);
+            float denominator = Mathf.Max(0.01f, bulletReachTime * _homingTuning.HomingRate);
+            float speedX = (bikePos.x - transform.position.x) / denominator;
 
             rb.linearVelocity = new Vector3(speedX, 0.0f, -_bulletSpped);
         }
