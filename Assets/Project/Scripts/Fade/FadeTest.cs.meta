@@ -1,0 +1,12 @@
+fileFormatVersion: 2
+guid: 9d5c03b7c6da04f438c770ae11e3f83b
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - sandSmokeFade: {fileID: 8186643980951928048, guid: baa6f146c974e6144a984d774fdf3ffc, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

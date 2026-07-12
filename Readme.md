@@ -21,6 +21,15 @@
 - Wait a minute...
 - then Open
 
+## Asset Size Policy
+
+- Files committed to this repository must be no larger than 5 MiB (5,242,880 bytes).
+- Files larger than 5 MiB must not be committed, including through Git LFS.
+- `Assets/Project/Resources/PauseAudio/pause_bgm.wav` is the only legacy Git LFS exception and must not be replaced without updating the repository policy.
+- Put larger shared materials in `Assets/ExternalAssets`. This local folder is excluded from Git and is created by `Setup.bat`.
+- Share external materials as a ZIP whose paths start at `Assets/ExternalAssets`. Include every Unity `.meta` file so that all members receive the same asset GUIDs, then extract the ZIP at the repository root before opening the project.
+- Do not commit the external ZIP, its extracted files, or links to a team-specific distribution channel.
+
 ## File Storage Policy
 |File Type|Folder Path|
 |:--|:--|
