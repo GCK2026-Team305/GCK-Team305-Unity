@@ -25,6 +25,9 @@ public class PlayerDeathPresentationController : MonoBehaviour
     [Header("Rider Ragdoll")]
     [SerializeField] Transform _riderRoot;
     [SerializeField] Animator _riderAnimator;
+    [SerializeField] string _riderRootName = "PlayerArmature";
+    [FormerlySerializedAs("_createRuntimeRagdoll")]
+    [SerializeField] bool _isRuntimeRagdollEnabled = true;
     [SerializeField] Vector3 _riderVelocityChange = new Vector3(0f, 14f, 12f);
     [SerializeField] Vector3 _riderAngularVelocity = new Vector3(6f, 4f, -3f);
     [SerializeField, Min(1f)] float _riderTotalMass = 65f;
@@ -71,11 +74,14 @@ public class PlayerDeathPresentationController : MonoBehaviour
         _shockwaveAuraView = GetComponent<ShockwaveAuraView>();
         _animators = GetComponentsInChildren<Animator>(true);
         _wheelColliders = GetComponentsInChildren<WheelCollider>(true);
-        if (_riderRoot == null || _riderAnimator == null)
+        // 明示参照を優先し、旧シーンだけ名前検索へフォールバックする。
+        if (_riderRoot == null)
         {
-            Debug.LogError(
-                "PlayerDeathPresentationController requires explicit rider root and Animator references; rider ragdoll will remain disabled.",
-                this);
+            _riderRoot = FindChildByName(transform, _riderRootName);
+        }
+        if (_riderAnimator == null && _riderRoot != null)
+        {
+            _riderAnimator = _riderRoot.GetComponentInChildren<Animator>(true);
         }
         if (_riderRoot != null)
         {
@@ -185,24 +191,25 @@ public class PlayerDeathPresentationController : MonoBehaviour
         }
 
         Vector3 inheritedVelocity = _rb != null ? _rb.linearVelocity : Vector3.zero;
-        // Riderは有効なHumanoid Avatarだけを契約とし、失敗時は車体から切り離さない。
-        RuntimeHumanoidRagdoll.BuildResult ragdoll = RuntimeHumanoidRagdoll.Build(
-            _riderAnimator,
-            _riderRoot,
-            _riderTotalMass,
-            _ragdollBaseRadius,
-            _ragdollColliderLengthScale,
-            default);
+        _riderRoot.SetParent(null, true);
 
-        if (ragdoll.Bodies == null || ragdoll.Bodies.Length == 0)
+        DisableRiderControlComponents(_riderRoot);
+
+        Transform focusTarget = _riderRoot;
+        if (_isRuntimeRagdollEnabled)
         {
-            return _riderRoot;
+            // Humanoid Avatar経由で解決し、旧Enemy用の名前検索はBuild内部で維持する。
+            RuntimeHumanoidRagdoll.BuildResult ragdoll = RuntimeHumanoidRagdoll.Build(
+                _riderAnimator,
+                _riderRoot,
+                _riderTotalMass,
+                _ragdollBaseRadius,
+                _ragdollColliderLengthScale,
+                default);
+            focusTarget = ragdoll.FocusTarget;
+            ApplyRiderImpulse(ragdoll.Bodies, inheritedVelocity);
         }
 
-        _riderRoot.SetParent(null, true);
-        DisableRiderControlComponents(_riderRoot);
-        Transform focusTarget = ragdoll.FocusTarget;
-        ApplyRiderImpulse(ragdoll.Bodies, inheritedVelocity);
         return focusTarget != null ? focusTarget : _riderRoot;
     }
 
@@ -749,6 +756,26 @@ public class PlayerDeathPresentationController : MonoBehaviour
         _cameraShakeDuration = Mathf.Max(0f, _cameraShakeDuration);
         _cameraShakeStrength = Mathf.Max(0f, _cameraShakeStrength);
         _impactPositionWeight = Mathf.Clamp01(_impactPositionWeight);
+    }
+
+    static Transform FindChildByName(Transform root, string childName)
+    {
+        if (root == null || string.IsNullOrEmpty(childName))
+        {
+            return null;
+        }
+
+        Transform[] children = root.GetComponentsInChildren<Transform>(true);
+        for (int i = 0; i < children.Length; i++)
+        {
+            Transform child = children[i];
+            if (child != null && child.name == childName)
+            {
+                return child;
+            }
+        }
+
+        return null;
     }
 
 }
