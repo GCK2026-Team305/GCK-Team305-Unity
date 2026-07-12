@@ -42,8 +42,33 @@ public static class RuntimeHumanoidRagdoll
         LayerMask colliderExcludeLayers,
         float maxAngularVelocity = 20f)
     {
-        // Animatorを持たない既存Enemy向けに、従来のボーン名検索を維持する。
-        return Build(null, root, totalMass, baseRadius, colliderLengthScale, colliderExcludeLayers, maxAngularVelocity);
+        // Animatorを持たない既存Enemy専用の、明示的なボーン名契約。
+        if (root == null)
+        {
+            return new BuildResult(new Rigidbody[0], null);
+        }
+
+        Dictionary<string, Transform> bones = new();
+        CacheBones(root, bones);
+        ResolvedRagdollBone[] resolvedBones = new ResolvedRagdollBone[_boneSettings.Length];
+        for (int i = 0; i < _boneSettings.Length; i++)
+        {
+            RagdollBoneSettings settings = _boneSettings[i];
+            resolvedBones[i] = new ResolvedRagdollBone(
+                settings,
+                GetBone(bones, settings.Name),
+                GetBone(bones, settings.ParentName),
+                GetBone(bones, settings.EndBoneName));
+        }
+
+        return BuildResolved(
+            root,
+            resolvedBones,
+            totalMass,
+            baseRadius,
+            colliderLengthScale,
+            colliderExcludeLayers,
+            maxAngularVelocity);
     }
 
     public static BuildResult Build(
@@ -57,21 +82,75 @@ public static class RuntimeHumanoidRagdoll
     {
         if (root == null)
         {
+            Debug.LogError("Rider ragdoll creation was cancelled: rider root is null.");
             return new BuildResult(new Rigidbody[0], null);
         }
 
-        Dictionary<string, Transform> bones = new();
+        if (humanoidAnimator == null ||
+            humanoidAnimator.avatar == null ||
+            !humanoidAnimator.avatar.isValid ||
+            !humanoidAnimator.avatar.isHuman)
+        {
+            Debug.LogError(
+                "Rider ragdoll creation was cancelled: Animator must have a valid Humanoid Avatar.",
+                root);
+            return new BuildResult(new Rigidbody[0], null);
+        }
+
+        ResolvedRagdollBone[] resolvedBones = new ResolvedRagdollBone[_boneSettings.Length];
+        List<string> missingBones = new();
+        for (int i = 0; i < _boneSettings.Length; i++)
+        {
+            RagdollBoneSettings settings = _boneSettings[i];
+            Transform bone = GetHumanoidBone(humanoidAnimator, root, settings.Bone);
+            Transform parent = GetHumanoidBone(humanoidAnimator, root, settings.ParentBone);
+            Transform end = GetHumanoidBone(humanoidAnimator, root, settings.EndBone);
+
+            AddMissingHumanoidBone(missingBones, settings.Bone, bone);
+            AddMissingHumanoidBone(missingBones, settings.ParentBone, parent);
+            AddMissingHumanoidBone(missingBones, settings.EndBone, end);
+            resolvedBones[i] = new ResolvedRagdollBone(settings, bone, parent, end);
+        }
+
+        if (missingBones.Count > 0)
+        {
+            Debug.LogError(
+                $"Rider ragdoll creation was cancelled: Humanoid Avatar is missing required bones: " +
+                $"{string.Join(", ", missingBones)}.",
+                root);
+            return new BuildResult(new Rigidbody[0], null);
+        }
+
+        return BuildResolved(
+            root,
+            resolvedBones,
+            totalMass,
+            baseRadius,
+            colliderLengthScale,
+            colliderExcludeLayers,
+            maxAngularVelocity);
+    }
+
+    static BuildResult BuildResolved(
+        Transform root,
+        ResolvedRagdollBone[] resolvedBones,
+        float totalMass,
+        float baseRadius,
+        float colliderLengthScale,
+        LayerMask colliderExcludeLayers,
+        float maxAngularVelocity)
+    {
         List<Rigidbody> bodies = new();
-        CacheBones(root, bones);
 
         float massScale = Mathf.Max(1f, totalMass) / TOTAL_MASS_WEIGHT;
         float safeBaseRadius = Mathf.Max(0.01f, baseRadius);
         float safeColliderLengthScale = Mathf.Clamp(colliderLengthScale, 0.1f, 1f);
 
-        for (int i = 0; i < _boneSettings.Length; i++)
+        for (int i = 0; i < resolvedBones.Length; i++)
         {
-            RagdollBoneSettings settings = _boneSettings[i];
-            Transform bone = ResolveBone(humanoidAnimator, root, bones, settings.Bone, settings.Name);
+            ResolvedRagdollBone resolved = resolvedBones[i];
+            RagdollBoneSettings settings = resolved.Settings;
+            Transform bone = resolved.Bone;
             if (bone == null)
             {
                 continue;
@@ -101,9 +180,7 @@ public static class RuntimeHumanoidRagdoll
                 collider,
                 bone,
                 settings,
-                humanoidAnimator,
-                root,
-                bones,
+                resolved.End,
                 safeBaseRadius,
                 safeColliderLengthScale);
             collider.enabled = true;
@@ -114,16 +191,17 @@ public static class RuntimeHumanoidRagdoll
         }
 
         // 先に全ボーンへRigidbodyとColliderを作り、次のループでJointを接続する。
-        for (int i = 0; i < _boneSettings.Length; i++)
+        for (int i = 0; i < resolvedBones.Length; i++)
         {
-            RagdollBoneSettings settings = _boneSettings[i];
+            ResolvedRagdollBone resolved = resolvedBones[i];
+            RagdollBoneSettings settings = resolved.Settings;
             if (settings.ParentBone == HumanBodyBones.LastBone && string.IsNullOrEmpty(settings.ParentName))
             {
                 continue;
             }
 
-            Transform bone = ResolveBone(humanoidAnimator, root, bones, settings.Bone, settings.Name);
-            Transform parent = ResolveBone(humanoidAnimator, root, bones, settings.ParentBone, settings.ParentName);
+            Transform bone = resolved.Bone;
+            Transform parent = resolved.Parent;
             if (bone == null || parent == null)
             {
                 continue;
@@ -154,12 +232,42 @@ public static class RuntimeHumanoidRagdoll
             joint.highTwistLimit = highTwistLimit;
         }
 
-        Transform focusTarget =
-            ResolveBone(humanoidAnimator, root, bones, HumanBodyBones.Chest, "Chest") ??
-            ResolveBone(humanoidAnimator, root, bones, HumanBodyBones.Spine, "Spine") ??
-            ResolveBone(humanoidAnimator, root, bones, HumanBodyBones.Hips, "Hips") ??
-            root;
+        Transform focusTarget = GetResolvedBone(resolvedBones, HumanBodyBones.Chest) ??
+            GetResolvedBone(resolvedBones, HumanBodyBones.Spine) ??
+            GetResolvedBone(resolvedBones, HumanBodyBones.Hips) ?? root;
         return new BuildResult(bodies.ToArray(), focusTarget);
+    }
+
+    static Transform GetHumanoidBone(Animator animator, Transform root, HumanBodyBones humanBone)
+    {
+        if (humanBone == HumanBodyBones.LastBone)
+        {
+            return null;
+        }
+
+        Transform bone = animator.GetBoneTransform(humanBone);
+        return bone != null && (bone == root || bone.IsChildOf(root)) ? bone : null;
+    }
+
+    static void AddMissingHumanoidBone(List<string> missingBones, HumanBodyBones humanBone, Transform bone)
+    {
+        if (humanBone != HumanBodyBones.LastBone && bone == null && !missingBones.Contains(humanBone.ToString()))
+        {
+            missingBones.Add(humanBone.ToString());
+        }
+    }
+
+    static Transform GetResolvedBone(ResolvedRagdollBone[] resolvedBones, HumanBodyBones humanBone)
+    {
+        for (int i = 0; i < resolvedBones.Length; i++)
+        {
+            if (resolvedBones[i].Settings.Bone == humanBone)
+            {
+                return resolvedBones[i].Bone;
+            }
+        }
+
+        return null;
     }
 
     static void CacheBones(Transform root, Dictionary<string, Transform> bones)
@@ -180,45 +288,14 @@ public static class RuntimeHumanoidRagdoll
         return bones.TryGetValue(boneName, out Transform bone) ? bone : null;
     }
 
-    static Transform ResolveBone(
-        Animator humanoidAnimator,
-        Transform root,
-        Dictionary<string, Transform> legacyBones,
-        HumanBodyBones humanBone,
-        string legacyName)
-    {
-        // Humanoid Avatarを優先し、非Humanoidまたは旧Prefabのみ名前検索へフォールバックする。
-        if (humanBone != HumanBodyBones.LastBone &&
-            humanoidAnimator != null &&
-            humanoidAnimator.avatar != null &&
-            humanoidAnimator.avatar.isValid &&
-            humanoidAnimator.avatar.isHuman)
-        {
-            Transform bone = humanoidAnimator.GetBoneTransform(humanBone);
-            if (bone == null && humanBone == HumanBodyBones.Chest)
-            {
-                bone = humanoidAnimator.GetBoneTransform(HumanBodyBones.UpperChest);
-            }
-            if (bone != null && (bone == root || bone.IsChildOf(root)))
-            {
-                return bone;
-            }
-        }
-
-        return GetBone(legacyBones, legacyName);
-    }
-
     static void ConfigureBoneCollider(
         CapsuleCollider collider,
         Transform bone,
         RagdollBoneSettings settings,
-        Animator humanoidAnimator,
-        Transform root,
-        Dictionary<string, Transform> bones,
+        Transform endBone,
         float baseRadius,
         float colliderLengthScale)
     {
-        Transform endBone = ResolveBone(humanoidAnimator, root, bones, settings.EndBone, settings.EndBoneName);
         Vector3 localEnd = endBone != null ? bone.InverseTransformPoint(endBone.position) : Vector3.up * baseRadius * 2f;
         int direction = GetLargestAxis(localEnd);
         float localLength = Mathf.Abs(GetAxisValue(localEnd, direction));
@@ -255,6 +332,26 @@ public static class RuntimeHumanoidRagdoll
     {
         Vector3 scale = target.lossyScale;
         return Mathf.Max(0.001f, Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
+    }
+
+    readonly struct ResolvedRagdollBone
+    {
+        public ResolvedRagdollBone(
+            RagdollBoneSettings settings,
+            Transform bone,
+            Transform parent,
+            Transform end)
+        {
+            Settings = settings;
+            Bone = bone;
+            Parent = parent;
+            End = end;
+        }
+
+        public RagdollBoneSettings Settings { get; }
+        public Transform Bone { get; }
+        public Transform Parent { get; }
+        public Transform End { get; }
     }
 
     readonly struct RagdollBoneSettings
