@@ -119,6 +119,758 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1001 &151821596
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1000
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 151821599}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &151821597 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 151821596}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &151821598 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 151821596}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &151821599
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 151821598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &261446575
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1200
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 261446578}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &261446576 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 261446575}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &261446577 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 261446575}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &261446578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 261446577}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &308298602
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 350
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 308298605}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &308298603 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 308298602}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &308298604 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 308298602}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &308298605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 308298604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &333308081
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 200
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 333308084}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &333308082 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 333308081}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &333308083 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 333308081}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &333308084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 333308083}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &381097333
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.28
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3800
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 381097336}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &381097334 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 381097333}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &381097335 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 381097333}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &381097336
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 381097335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &489293033
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.20
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 4100
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 489293036}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &489293034 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 489293033}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &489293035 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 489293033}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &489293036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 489293035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &551934282
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3400
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 551934285}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &551934283 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 551934282}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &551934284 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 551934282}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &551934285
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 551934284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &573231561
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 573231564}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &573231562 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 573231561}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &573231563 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 573231561}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &573231564
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 573231563}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
 --- !u!1 &604014226
 GameObject:
   m_ObjectHideFlags: 0
@@ -153,9 +905,9 @@ MonoBehaviour:
   renderPartRadius: 1200
   _partsGenerateTarget: {fileID: 708903440}
   parts:
-  - {fileID: 6040227924553012337, guid: 1b2199860aa058d4797b9dc9d77c183f, type: 3}
-  - {fileID: 6040227924553012337, guid: 1111212ff84e6244baead70ef9646816, type: 3}
-  - {fileID: 6040227924553012337, guid: 17a2106a7a5a9754eb871bed759f73b0, type: 3}
+  - {fileID: 6040227924553012337, guid: cd0ba4d6b5160924a9a67841f5ffcba9, type: 3}
+  - {fileID: 6040227924553012337, guid: 8fb6fcac58ba6be49a908509ec40c14c, type: 3}
+  - {fileID: 6040227924553012337, guid: ddb8befaa8f860240b48237ff54b6c21, type: 3}
   firstPartPos: {x: 0, y: 0, z: 0}
   placePos: {x: 0, y: 0, z: 0}
   placedParts: []
@@ -205,6 +957,1097 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821487851}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &851553781
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 851553782}
+  m_Layer: 0
+  m_Name: StageTool_PlacedObjects
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &851553782
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 851553781}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 573231562}
+  - {fileID: 333308082}
+  - {fileID: 308298603}
+  - {fileID: 2137642471}
+  - {fileID: 1518642491}
+  - {fileID: 985175357}
+  - {fileID: 151821597}
+  - {fileID: 261446576}
+  - {fileID: 1761688507}
+  - {fileID: 1587220634}
+  - {fileID: 948690747}
+  - {fileID: 917139245}
+  - {fileID: 1747055438}
+  - {fileID: 1588635350}
+  - {fileID: 1887570190}
+  - {fileID: 2003088215}
+  - {fileID: 1512960053}
+  - {fileID: 1887620765}
+  - {fileID: 551934283}
+  - {fileID: 1831175500}
+  - {fileID: 964149977}
+  - {fileID: 1688879544}
+  - {fileID: 381097334}
+  - {fileID: 1981076591}
+  - {fileID: 489293034}
+  - {fileID: 2088050300}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &917139244
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.13
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2000
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 917139247}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &917139245 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 917139244}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &917139246 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 917139244}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &917139247
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 917139246}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &948690746
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.12
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1800
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 948690749}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &948690747 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 948690746}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &948690748 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 948690746}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &948690749
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 948690748}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &964149976
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -7
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3700
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 964149979}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &964149977 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 964149976}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &964149978 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 964149976}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &964149979
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 964149978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &985175356
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1000
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 985175359}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &985175357 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 985175356}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &985175358 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 985175356}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &985175359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 985175358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &1512960052
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.26
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3000
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1512960055}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &1512960053 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1512960052}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1512960054 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1512960052}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1512960055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1512960054}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &1518642490
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 850
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1518642493}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &1518642491 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1518642490}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1518642492 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1518642490}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1518642493
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1518642492}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &1587220633
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.11
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1800
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1587220636}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &1587220634 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1587220633}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1587220635 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1587220633}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1587220636
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1587220635}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &1588635349
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.24
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2200
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1588635352}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &1588635350 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1588635349}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1588635351 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1588635349}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1588635352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1588635351}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &1688879543
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.27
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3800
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1688879546}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &1688879544 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1688879543}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1688879545 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1688879543}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1688879546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1688879545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &1747055437
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.23
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2000
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1747055440}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &1747055438 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1747055437}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1747055439 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1747055437}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1747055440
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1747055439}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &1761688506
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1200
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1761688509}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &1761688507 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1761688506}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1761688508 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1761688506}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1761688509
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1761688508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
 --- !u!1 &1821487850
 GameObject:
   m_ObjectHideFlags: 0
@@ -237,6 +2080,664 @@ Transform:
   - {fileID: 708903440}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1831175499
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.17
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3700
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1831175502}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &1831175500 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1831175499}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1831175501 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1831175499}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1831175502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1831175501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &1887570189
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2200
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1887570192}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &1887570190 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1887570189}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1887570191 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1887570189}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1887570192
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1887570191}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &1887620764
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3200
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1887620767}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &1887620765 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1887620764}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1887620766 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1887620764}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1887620767
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1887620766}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &1981076590
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.19
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 4000
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1981076593}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &1981076591 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1981076590}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1981076592 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 1981076590}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1981076593
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1981076592}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &2003088214
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.14
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2800
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2003088217}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &2003088215 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 2003088214}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2003088216 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 2003088214}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2003088217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2003088216}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &2088050299
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.21
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 4200
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2088050302}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &2088050300 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 2088050299}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2088050301 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 2088050299}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2088050302
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2088050301}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
+--- !u!1001 &2137642470
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 851553782}
+    m_Modifications:
+    - target: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_Name
+      value: StageToolObj_Oil.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 850
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2137642473}
+  m_SourcePrefab: {fileID: 100100000, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+--- !u!4 &2137642471 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6593677245651767777, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 2137642470}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2137642472 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}
+  m_PrefabInstance: {fileID: 2137642470}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2137642473
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2137642472}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8090552ed1fec904ca0342519692bfcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabPath: Assets/Project/Prefabs/Obstacle/Oil.prefab
+  isCombinedMesh: 0
+  tilePositions:
+  - {x: -22, y: 77}
 --- !u!1 &2114283753834967212
 GameObject:
   m_ObjectHideFlags: 0
@@ -397,3 +2898,4 @@ SceneRoots:
   - {fileID: 2114283753834967213}
   - {fileID: 1821487851}
   - {fileID: 604014228}
+  - {fileID: 851553782}
