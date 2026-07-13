@@ -1,87 +1,77 @@
-﻿using UnityEngine;
-using TMPro; // TextMeshProを使用している場合（不要な場合はUnityEngine.UIのTextに変更）
-using System.Collections;
-using UnityEngine.UI; // Image（フェード用）を扱うために追加
-using UnityEngine.SceneManagement; // シーン遷移や現在のシーン名を取得するために追加
+﻿using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 /// <summary>
 /// リザルトシーンでのUI表示を管理するマネージャー
+/// (BaseUIManager を継承しているため、ボタン配列やフェード機能が最初から備わっています)
 /// </summary>
-public class ResultUIManager : MonoBehaviour
+public class ResultUIManager : BaseUIManager
 {
     [Header("UI参照")]
-    [SerializeField] private TextMeshProUGUI _scoreText; // 「敵撃破数：XX / YY」表示用
-    [SerializeField] private TextMeshProUGUI _resultMessageText; // 「クリア」や「次ステージ解放なし」表示用
+    [SerializeField] private TextMeshProUGUI _scoreText;
+    [SerializeField] private TextMeshProUGUI _resultMessageText;
 
     [Header("クリア条件設定")]
-    [SerializeField] private int _requiredClearCount = 5; // β版想定：次のステージに進むための必要撃破数
+    [SerializeField] private int _requiredClearCount = 5;
 
     [Header("スライドインさせるUI要素（上から順番に登録）")]
-    [SerializeField] private RectTransform[] _slideElements; // スコア、Nextボタンなどを登録
-    [SerializeField] private float _slideDuration = 0.5f;    // 1つのUIが移動完了するまでの時間
-    [SerializeField] private float _delayBetweenItems = 0.3f; // 次のUIが動き始めるまでの待機時間
-    [SerializeField] private float _startPosX = 1500f;       // スライド開始位置（画面右外）
+    [SerializeField] private RectTransform[] _slideElements;
+    [SerializeField] private float _slideDuration = 0.5f;
+    [SerializeField] private float _delayBetweenItems = 0.3f;
+    [SerializeField] private float _startPosX = 1500f;
+
+    // ※ 親クラスに移動したため _menuButtons と _fadeImage, _fadeDuration は削除済
 
     [Header("次ステージ遷移・演出設定")]
-    [SerializeField] private GameObject _nextStageButtonObject; // NEXT STAGEボタンのGameObject
-    [SerializeField] private string _finalStageName = "Stage_Proto_Savanna"; // 最終ステージ名
-    [SerializeField] private string _nextStageName = "Stage_Proto_Savanna"; // 次に遷移するステージ名
+    [SerializeField] private Button _nextStageButton; // 最終ステージでの非表示判定用
+    [SerializeField] private string _finalStageName = "Stage_Proto_Savanna";
+    [SerializeField] private string _nextStageName = "Stage_Proto_Savanna";
+    [SerializeField] private string _titleReturnSceneName = "TitleScene";
 
     [Header("プレイヤー演出設定")]
-    private GameObject _playerObject; // リザルト画面にいるプレイヤー
-    [SerializeField] private float _runDuration = 1.5f; // 走り去る時間（フェード開始までの時間）
-
-    [Header("フェードアウト設定")]
-    [SerializeField] private Image _fadeImage; // フェード用の真っ黒な画像（初期はアルファ0）
-    [SerializeField] private float _fadeDuration = 1f; // フェードアウトにかかる時間
+    private GameObject _playerObject;
+    [SerializeField] private float _runDuration = 1.5f;
 
 
     private void Start()
     {
-        // "Player" タグがついているオブジェクトを探す
         _playerObject = GameObject.FindWithTag("Player");
 
-        if (_playerObject == null)
-        {
-            Debug.LogWarning("プレイヤーが見つかりませんでした。");
-        }
+        if (_nextStageButton == null) Debug.LogError("ResultUIManager: NEXT STAGEボタンが割り当てられていません！");
+        // _menuButtons は親クラスの変数なので、そのまま使えます
+        if (_menuButtons == null || _menuButtons.Length == 0) Debug.LogWarning("ResultUIManager: メニューボタンの配列が設定されていません！");
 
-        // 現在のシーン名を取得し、最終ステージならNEXT STAGEボタンを非表示にする
+        // 親クラスの「全ボタン無効化」を呼ぶ
+        DisableAllButtons();
+
+        // 最終ステージならNEXT STAGEボタンを非表示にする
         string currentSceneName = PlayerPrefs.GetString("SelectedStageScene", "");
         if (currentSceneName == _finalStageName)
         {
-            if (_nextStageButtonObject != null)
-            {
-                _nextStageButtonObject.SetActive(false);
-            }
+            if (_nextStageButton != null) _nextStageButton.gameObject.SetActive(false);
         }
 
+        // ゲーム結果の表示設定
         if (GameManager.Instance != null)
         {
             int defeated = GameManager.Instance.DefeatedEnemyCount;
             int total = GameManager.Instance.TotalEnemyCount;
 
-            // 撃破数の表示
-            if (_scoreText != null)
-            {
-                _scoreText.text = $"SCORE:{defeated} / {total}";
-            }
+            if (_scoreText != null) _scoreText.text = $"SCORE:{defeated} / {total}";
 
-            // β版以降のクリア（次ステージ解放）条件の判定
             if (_resultMessageText != null)
             {
                 if (defeated >= _requiredClearCount)
-                {
                     _resultMessageText.text = "CLEAR NEXT STAGE";
-                }
                 else
-                {
                     _resultMessageText.text = "CLEAR";
-                }
             }
         }
 
-        // 全UI要素を画面外（右側）に配置しておく
+        // UI要素を画面外に配置し、順番にスライドインさせるコルーチンを開始
         if (_slideElements != null)
         {
             foreach (RectTransform rect in _slideElements)
@@ -93,9 +83,24 @@ public class ResultUIManager : MonoBehaviour
                     rect.anchoredPosition = pos;
                 }
             }
-
-            // 順番にスライドインさせるコルーチンを開始
             StartCoroutine(SlideInElementsRoutine());
+        }
+    }
+
+    /// <summary>
+    /// シーン遷移に入る際にリザルトUIを非表示にする
+    /// </summary>
+    private void HideResultUI()
+    {
+        if (_scoreText != null) _scoreText.gameObject.SetActive(false);
+        if (_resultMessageText != null) _resultMessageText.gameObject.SetActive(false);
+
+        if (_slideElements != null)
+        {
+            foreach (var rect in _slideElements)
+            {
+                if (rect != null) rect.gameObject.SetActive(false);
+            }
         }
     }
 
@@ -108,36 +113,26 @@ public class ResultUIManager : MonoBehaviour
         {
             if (_slideElements[i] != null)
             {
-                // 1つの要素をスライドインさせる（入れ子で別のコルーチンを呼び出す）
-                StartCoroutine(SlideSingleElementRoutine(_slideElements[i], _startPosX, 0f));
+                // ★ここで親クラス(BaseUIManager)の SlideElementRoutine を呼び出します！
+                Vector2 startPos = new Vector2(_startPosX, _slideElements[i].anchoredPosition.y);
+                Vector2 targetPos = new Vector2(0f, _slideElements[i].anchoredPosition.y);
+
+                StartCoroutine(SlideElementRoutine(_slideElements[i], startPos, targetPos, _slideDuration));
             }
 
-            // 次のUIのスライドを開始するまで指定時間待機する
-            yield return new WaitForSeconds(_delayBetweenItems);
-        }
-    }
-
-    /// <summary>
-    /// 単一のUI要素を指定位置までスライドさせる
-    /// </summary>
-    private IEnumerator SlideSingleElementRoutine(RectTransform rect, float startX, float targetX)
-    {
-        float elapsedTime = 0f;
-        Vector2 startPos = new Vector2(startX, rect.anchoredPosition.y);
-        Vector2 targetPos = new Vector2(targetX, rect.anchoredPosition.y);
-
-        while (elapsedTime < _slideDuration)
-        {
-            float t = elapsedTime / _slideDuration;
-            t = Mathf.SmoothStep(0f, 1f, t);
-
-            rect.anchoredPosition = Vector2.Lerp(startPos, targetPos, t);
-            elapsedTime += Time.deltaTime;
-            yield return null;
+            // 最後の要素以外はディレイを入れる
+            if (i < _slideElements.Length - 1)
+            {
+                yield return new WaitForSeconds(_delayBetweenItems);
+            }
         }
 
-        // 最後にズレを防ぐため、確実に目標位置へ合わせる
-        rect.anchoredPosition = targetPos;
+        // 最後の要素が目標位置に到達するまで待機する
+        yield return new WaitForSeconds(_slideDuration);
+
+        // スライドインが完全に完了したら一括で有効化し、初期フォーカスをセット（親クラスの機能）
+        EnableAllButtons();
+        SetInitialFocus();
     }
 
     /// <summary>
@@ -145,14 +140,30 @@ public class ResultUIManager : MonoBehaviour
     /// </summary>
     public void OnClickNextStage()
     {
-        // ボタン連打防止
-        if (_nextStageButtonObject != null)
-        {
-            _nextStageButtonObject.SetActive(false);
-        }
-
-        // 演出とシーン遷移のコルーチンを開始
+        DisableAllButtons();
+        HideResultUI();
         StartCoroutine(NextStageTransitionRoutine());
+    }
+
+    /// <summary>
+    /// Title Return ボタンが押された時に呼び出されるメソッド
+    /// </summary>
+    public void OnClickTitleReturn()
+    {
+        DisableAllButtons();
+        HideResultUI();
+        StartCoroutine(TitleReturnTransitionRoutine());
+    }
+
+    /// <summary>
+    /// タイトル等へ戻る遷移コルーチン
+    /// </summary>
+    private IEnumerator TitleReturnTransitionRoutine()
+    {
+        // ★親クラス(BaseUIManager)のフェード処理を呼んで待つだけ！
+        yield return StartCoroutine(FadeOutRoutine());
+
+        SceneManager.LoadScene(_titleReturnSceneName);
     }
 
     /// <summary>
@@ -160,16 +171,14 @@ public class ResultUIManager : MonoBehaviour
     /// </summary>
     private IEnumerator NextStageTransitionRoutine()
     {
-        // 1. Cinemachineの処理を削除し、代わりにすべてのカメラの親を強制的に外す！
+        // 1. すべてのカメラの親を強制的に外す
         Camera targetCamera = Camera.main;
         float maxDepth = float.MinValue;
         foreach (Camera cam in Camera.allCameras)
         {
             if (cam != null)
             {
-                // 1. まずカメラの親を強制的に外す（置き去りにする）
                 cam.transform.SetParent(null);
-                // 2. ついでに、一番手前に描画されている（Depthが一番高い）カメラを見つけておく
                 if (cam.depth > maxDepth)
                 {
                     maxDepth = cam.depth;
@@ -183,36 +192,20 @@ public class ResultUIManager : MonoBehaviour
         // 2. 指定時間、カメラの視線だけプレイヤーを追い続ける
         while (elapsedTime < _runDuration)
         {
-            // ループの中では、上で見つけた targetCamera だけを回す（毎フレーム探さないので超軽量！）
             if (targetCamera != null && _playerObject != null)
             {
                 targetCamera.transform.LookAt(_playerObject.transform);
             }
-
             elapsedTime += Time.deltaTime;
-            yield return null; // 1フレーム待機
+            yield return null;
         }
 
-        // 3. 画面のフェードアウト処理
-        if (_fadeImage != null)
-        {
-            _fadeImage.gameObject.SetActive(true);
-            float fadeTime = 0f;
-            Color fadeColor = _fadeImage.color;
+        // 3. ★親クラス(BaseUIManager)のフェード処理を呼んで待つだけ！
+        yield return StartCoroutine(FadeOutRoutine());
 
-            while (fadeTime < _fadeDuration)
-            {
-                fadeTime += Time.deltaTime;
-                fadeColor.a = Mathf.Clamp01(fadeTime / _fadeDuration);
-                _fadeImage.color = fadeColor;
-                yield return null;
-            }
-        }
-
-        // 4. 次のシーン（ステージ）へ確実な遷移を行う
+        // 4. 次のシーン（ステージ）へ遷移
         PlayerPrefs.SetString("SelectedStageScene", _nextStageName);
         PlayerPrefs.Save();
         SceneManager.LoadScene("Game");
     }
-
 }
