@@ -47,6 +47,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
     Rigidbody _rb;
     BikeController _bikeController;
     BikeBoostStack _bikeBoostStack;
+    BikeExhaustFlameController _bikeExhaustFlameController;
     ShockwaveAuraView _shockwaveAuraView;
     Animator[] _animators;
     WheelCollider[] _wheelColliders;
@@ -65,6 +66,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
         _rb = GetComponent<Rigidbody>();
         _bikeController = GetComponent<BikeController>();
         _bikeBoostStack = GetComponent<BikeBoostStack>();
+        _bikeExhaustFlameController = GetComponent<BikeExhaustFlameController>();
         _shockwaveAuraView = GetComponent<ShockwaveAuraView>();
         _animators = GetComponentsInChildren<Animator>(true);
         _wheelColliders = GetComponentsInChildren<WheelCollider>(true);
@@ -146,6 +148,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
     {
         SetComponentEnabled(_bikeController, false);
         SetComponentEnabled(_bikeBoostStack, false);
+        SetComponentEnabled(_bikeExhaustFlameController, false);
         SetComponentEnabled(_shockwaveAuraView, false);
         // Animatorより先にIKを止め、死亡フレームで姿勢制御とRagdoll物理を競合させない。
         _riderPoseController?.PrepareForRagdoll();
