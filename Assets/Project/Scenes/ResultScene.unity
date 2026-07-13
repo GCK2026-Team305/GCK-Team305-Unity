@@ -247,8 +247,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -737,8 +737,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -802,8 +802,9 @@ GameObject:
   - component: {fileID: 1391622802}
   - component: {fileID: 1391622801}
   - component: {fileID: 1391622800}
+  - component: {fileID: 1391622803}
   m_Layer: 5
-  m_Name: Button
+  m_Name: TitleReturn
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -923,6 +924,28 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1391622798}
   m_CullTransparentMesh: 1
+--- !u!114 &1391622803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1391622798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cba0f87b1b8e8724b96fa16c1a814246, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _targetText: {fileID: 707196490}
+  _normalColor: {r: 1, g: 1, b: 1, a: 1}
+  _selectedColor: {r: 1, g: 0.49019608, b: 0, a: 1}
+  _pressedColor: {r: 0.8, g: 0.8, b: 0.8, a: 1}
+  _disabledColor: {r: 0.4, g: 0.4, b: 0.4, a: 1}
+  _targetTransform: {fileID: 0}
+  _normalScaleMulti: 1
+  _selectedScaleMulti: 1.15
+  _pressedScaleMulti: 0.95
+  _scaleSpeed: 15
 --- !u!1 &1441977374
 GameObject:
   m_ObjectHideFlags: 0
@@ -1010,6 +1033,7 @@ GameObject:
   - component: {fileID: 1570801314}
   - component: {fileID: 1570801313}
   - component: {fileID: 1570801312}
+  - component: {fileID: 1570801316}
   m_Layer: 5
   m_Name: NextStage
   m_TagString: Untagged
@@ -1131,6 +1155,28 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -161}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1570801316
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1570801311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cba0f87b1b8e8724b96fa16c1a814246, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _targetText: {fileID: 1316148136}
+  _normalColor: {r: 1, g: 1, b: 1, a: 1}
+  _selectedColor: {r: 1, g: 0.49019608, b: 0, a: 1}
+  _pressedColor: {r: 0.8, g: 0.8, b: 0.8, a: 1}
+  _disabledColor: {r: 0.4, g: 0.4, b: 0.4, a: 1}
+  _targetTransform: {fileID: 0}
+  _normalScaleMulti: 1
+  _selectedScaleMulti: 1.15
+  _pressedScaleMulti: 0.95
+  _scaleSpeed: 15
 --- !u!1 &1935688552
 GameObject:
   m_ObjectHideFlags: 0
@@ -1174,10 +1220,13 @@ MonoBehaviour:
   _slideDuration: 0.5
   _delayBetweenItems: 1
   _startPosX: 1000
-  _nextStageButtonObject: {fileID: 1570801311}
+  _menuButtons:
+  - {fileID: 1570801312}
+  - {fileID: 1391622800}
+  _nextStageButton: {fileID: 1570801312}
   _finalStageName: Stage_Proto_Savanna
   _nextStageName: Stage_Proto_Savanna
-  _playerRunSpeed: 5
+  _titleReturnSceneName: TitleScene
   _runDuration: 1.5
   _fadeImage: {fileID: 1441977375}
   _fadeDuration: 1
