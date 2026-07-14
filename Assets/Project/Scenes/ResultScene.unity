@@ -874,10 +874,10 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 688059057}
-        m_TargetAssemblyTypeName: SceneTransitionController, Assembly-CSharp
-        m_MethodName: LoadTargetScene
-        m_Mode: 5
+      - m_Target: {fileID: 1935688553}
+        m_TargetAssemblyTypeName: ResultUIManager, Assembly-CSharp
+        m_MethodName: OnClickTitleReturn
+        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -1209,6 +1209,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c7abf749da8475c4f8afce1afb8c6543, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _menuButtons:
+  - {fileID: 1570801312}
+  - {fileID: 1391622800}
+  _fadeImage: {fileID: 1441977375}
+  _fadeDuration: 1
   _scoreText: {fileID: 828383620}
   _resultMessageText: {fileID: 1031083512}
   _requiredClearCount: 50
@@ -1220,16 +1225,11 @@ MonoBehaviour:
   _slideDuration: 0.5
   _delayBetweenItems: 1
   _startPosX: 1000
-  _menuButtons:
-  - {fileID: 1570801312}
-  - {fileID: 1391622800}
   _nextStageButton: {fileID: 1570801312}
   _finalStageName: Stage_Proto_Savanna
   _nextStageName: Stage_Proto_Savanna
   _titleReturnSceneName: TitleScene
   _runDuration: 1.5
-  _fadeImage: {fileID: 1441977375}
-  _fadeDuration: 1
 --- !u!114 &1935688554
 MonoBehaviour:
   m_ObjectHideFlags: 0
