@@ -17,7 +17,7 @@ jobs:
   release_edit_title:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Edit Pull Request Title
@@ -30,9 +30,12 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
+          if [[ "$PR_TITLE" =~ ^: ]] || [[ "$PR_TITLE" =~ ^\[ ]]; then
+              exit 0
+          fi
           PREFIX=""
           if [ "$BASE_BRANCH" != "$DEFAULT_BRANCH" ]; then
-              PREFIX="❗️"
+              PREFIX=":exclamation: "
           fi
           if [[ "$PR_TITLE" =~ ^([0-9#,\ :]+):(.*)$ ]]; then
               RAW_ISSUES=$(echo "${BASH_REMATCH[1]}" | tr -d ' ')
@@ -47,7 +50,7 @@ jobs:
                   if [ -z "$FIX_TEXT" ]; then
                       FIX_TEXT="fix: $issue"
                   else
-                      FIX_TEXT="${FIX_TEXT}"$'\n'"fix: $issue"
+                      FIX_TEXT="${FIX_TEXT}"$'\n'"fix $issue"
                   fi
               done
               
@@ -61,6 +64,6 @@ jobs:
               NEW_TITLE="[${BASE_BRANCH} <- ${HEAD_BRANCH}] \"${CLEAN_CONTENT}\""
               NEW_BODY="$PR_BODY"
           fi
-
+          gh pr edit "$PR_NUMBER" --add-reviewer "nhs240037"
           gh pr edit "$PR_NUMBER" --title "$NEW_TITLE" --body "$NEW_BODY"
 
