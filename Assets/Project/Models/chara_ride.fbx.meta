@@ -3,7 +3,32 @@ guid: bc557023d3b11f545b0f96c0b819e587
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_helmet
+    second: {fileID: 2100000, guid: 9fcce82f7629b844b99d526fe07d73a2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_leather1
+    second: {fileID: 2100000, guid: 8f60bade062a77c45b11bce3209cce21, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_leather2
+    second: {fileID: 2100000, guid: 47dc84677b81a9e45b40b87b0e84d422, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_metal
+    second: {fileID: 2100000, guid: 817962a0759407647ab84242a0259ce6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_skin
+    second: {fileID: 2100000, guid: b7a600194639f7e4fa6d9d42800d7902, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
