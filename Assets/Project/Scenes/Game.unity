@@ -3303,7 +3303,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d1a1c7096cea7e459a059fa30a921a3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _stageScene: Stage_Proto_Savanna
+  _stageScene: Stage_1
 --- !u!4 &1542281337
 Transform:
   m_ObjectHideFlags: 0

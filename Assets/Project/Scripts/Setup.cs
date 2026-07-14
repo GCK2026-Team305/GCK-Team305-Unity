@@ -9,6 +9,13 @@ public class Setup : MonoBehaviour
     void Start()
     {
         string selectedStageScene = PlayerPrefs.GetString(StageSelect.SelectedStageKey, _stageScene);
+        if (selectedStageScene == "Stage_Proto" || selectedStageScene == "Stage_Proto_Savanna")
+        {
+            selectedStageScene = _stageScene;
+            PlayerPrefs.SetString(StageSelect.SelectedStageKey, selectedStageScene);
+            PlayerPrefs.Save();
+        }
+
         SceneManager.LoadScene(selectedStageScene, LoadSceneMode.Additive);
     }
 
