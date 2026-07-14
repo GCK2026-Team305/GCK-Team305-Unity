@@ -1,21 +1,21 @@
-using EditorAttributes;
+ï»¿using EditorAttributes;
 using UnityEngine;
 
 public class Rock : MonoBehaviour
 {
-    [SerializeField]float _launchForce;
+    [SerializeField] float _launchForce;
     [SerializeField] GameObject _shockWave;
     [SerializeField] float _rockTime;
 
     BikeController _bike;
 
-    bool _canShockWave = true;  // ÕŒ‚”g‚ğo‚·‚©
+    bool _canShockWave = true;  // è¡æ’ƒæ³¢ã‚’å‡ºã™ã‹
 
     Rigidbody _rb;
     [Line(lineThickness: 1f)]
-    [SerializeField, Rename("Š„‡‚ÅŒ¸‘¬‚³‚¹‚é")] bool _useRatio;
-    [SerializeField, Clamp(0f, 25565f), HideField(nameof(_useRatio)), Suffix("km/h"), Rename("Œ¸‘¬“x")] float _slowdownSpeed;
-    [SerializeField, Clamp(0f, 100f), ShowField(nameof(_useRatio)), Suffix("%"), Rename("Œ¸‘¬Š„‡")] float _slowdownRatio;
+    [SerializeField, Rename("å‰²åˆã§æ¸›é€Ÿã•ã›ã‚‹")] bool _useRatio;
+    [SerializeField, Clamp(0f, 25565f), HideField(nameof(_useRatio)), Suffix("km/h"), Rename("æ¸›é€Ÿåº¦")] float _slowdownSpeed;
+    [SerializeField, Clamp(0f, 100f), ShowField(nameof(_useRatio)), Suffix("%"), Rename("æ¸›é€Ÿå‰²åˆ")] float _slowdownRatio;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -31,7 +31,7 @@ public class Rock : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if(transform.position.x < -50.0f||_bike.transform.position.z > transform.position.z)
+        if (transform.position.x < -50.0f || _bike.transform.position.z > transform.position.z)
         {
             Destroy(gameObject);
         }

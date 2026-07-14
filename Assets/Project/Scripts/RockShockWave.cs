@@ -1,25 +1,25 @@
-using EditorAttributes;
+ï»¿using EditorAttributes;
 using UnityEngine;
 
 public class RockShockWave : MonoBehaviour
 {
-    [SerializeField] float _growthSpeed = 0.1f;  // ‘å‚«‚­‚È‚Á‚Ä‚¢‚­‘¬“x
+    [SerializeField] float _growthSpeed = 0.1f;  // å¤§ãããªã£ã¦ã„ãé€Ÿåº¦
 
     [Line(lineThickness: 1f)]
-    [SerializeField, Rename("Š„‡‚ÅŒ¸‘¬‚³‚¹‚é")] bool _useRatio;
-    [SerializeField, Clamp(0f, 25565f), HideField(nameof(_useRatio)), Suffix("km/h"), Rename("Œ¸‘¬“x")] float _slowdownSpeed;
-    [SerializeField, Clamp(0f, 100f), ShowField(nameof(_useRatio)), Suffix("%"), Rename("Œ¸‘¬Š„‡")] float _slowdownRatio;
+    [SerializeField, Rename("å‰²åˆã§æ¸›é€Ÿã•ã›ã‚‹")] bool _useRatio;
+    [SerializeField, Clamp(0f, 25565f), HideField(nameof(_useRatio)), Suffix("km/h"), Rename("æ¸›é€Ÿåº¦")] float _slowdownSpeed;
+    [SerializeField, Clamp(0f, 100f), ShowField(nameof(_useRatio)), Suffix("%"), Rename("æ¸›é€Ÿå‰²åˆ")] float _slowdownRatio;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+
     }
 
     // Update is called once per frame
     void Update()
     {
-        if(transform.localScale.x >= 20.0f)
+        if (transform.localScale.x >= 20.0f)
             Destroy(gameObject);
     }
 

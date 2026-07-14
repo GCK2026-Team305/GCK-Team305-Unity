@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 public class EnemyAttackMeteo : MonoBehaviour
 {
@@ -20,7 +20,7 @@ public class EnemyAttackMeteo : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        // ƒQ[ƒ€‚ªƒXƒ^[ƒg‚µ‚Ä‚¢‚È‚¯‚ê‚ÎAŠÔ‚ği‚ß‚È‚¢(Œ‚‚½‚È‚¢)
+        // ã‚²ãƒ¼ãƒ ãŒã‚¹ã‚¿ãƒ¼ãƒˆã—ã¦ã„ãªã‘ã‚Œã°ã€æ™‚é–“ã‚’é€²ã‚ãªã„(æ’ƒãŸãªã„)
         if (!GameStartManager.IsGameStarted || PauseManager.IsPaused) return;
 
         if (time > _interval)
