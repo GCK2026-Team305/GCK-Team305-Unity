@@ -38,7 +38,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
     bool _isExplosionCoreFillEnabled => _tuning.ExplosionCoreFillEnabled;
     float _explosionCoreFillScale => _tuning.ExplosionCoreFillScale;
     float _explosionCoreFillDuration => _tuning.ExplosionCoreFillDuration;
-    bool _isCameraFocusOnRiderEnabled => _tuning.CameraFocusOnRiderEnabled;
+    bool _isCameraFocusOnBikeEnabled => _tuning.CameraFocusOnBikeEnabled;
     Vector3 _cameraFollowOffset => _tuning.CameraFollowOffset;
     float _cameraFollowSmooth => _tuning.CameraFollowSmooth;
     float _cameraShakeDuration => _tuning.CameraShakeDuration;
