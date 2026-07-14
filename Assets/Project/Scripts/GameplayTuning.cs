@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [CreateAssetMenu(fileName = "gameplay_tuning", menuName = "Team305/Gameplay Tuning")]
 public sealed class GameplayTuning : ScriptableObject
@@ -524,7 +525,7 @@ public sealed class GameplayTuning : ScriptableObject
     public sealed class PlayerDeathTuning
     {
         [Header("タイミング")]
-        [SerializeField, Range(1f, 3f), InspectorName("シーケンス時間 (秒)"), Tooltip("ゲームオーバー遷移までの演出時間。")]
+        [SerializeField, Range(1f, 6f), InspectorName("シーケンス時間 (秒)"), Tooltip("ゲームオーバー遷移までの演出時間。")]
         float _sequenceDuration = 2.8f;
         [SerializeField, Min(0f), InspectorName("エフェクト寿命 (秒)"), Tooltip("爆発エフェクトを残す時間。")]
         float _effectLifetime = 2.6f;
@@ -535,6 +536,18 @@ public sealed class GameplayTuning : ScriptableObject
         Vector3 _bikeAngularVelocity = new Vector3(8f, 2f, -6f);
         [SerializeField, InspectorName("車輪Colliderを無効化"), Tooltip("死亡演出中に車輪Colliderを無効化する。")]
         bool _disableWheelColliders = true;
+        [Header("バイク分解")]
+        [SerializeField, Min(0.1f), InspectorName("破片質量"), Tooltip("分解した各バイク部品のRigidbody質量。")]
+        float _bikeBreakupPieceMass = 4f;
+        [SerializeField, Min(0f), InspectorName("外向き速度"), Tooltip("爆発中心から外へ飛ばす速度。")]
+        float _bikeBreakupOutwardSpeed = 7f;
+        [SerializeField, Min(0f), InspectorName("上向き速度"), Tooltip("分解した部品へ加える上向き速度。")]
+        float _bikeBreakupUpwardSpeed = 6f;
+        [SerializeField, Min(0f), InspectorName("前向き速度"), Tooltip("分解した部品へ残す進行方向速度。")]
+        float _bikeBreakupForwardSpeed = 4f;
+        [SerializeField, Min(0f), InspectorName("破片角速度"), Tooltip("分解した部品の回転速度。")]
+        float _bikeBreakupAngularSpeed = 11f;
+        [Header("ライダー")]
         [SerializeField, InspectorName("ライダー速度変化"), Tooltip("死亡時にライダーへ加える速度変化。")]
         Vector3 _riderVelocityChange = new Vector3(0f, 14f, 12f);
         [SerializeField, InspectorName("ライダー角速度"), Tooltip("死亡時にライダーへ設定する角速度。")]
@@ -560,9 +573,10 @@ public sealed class GameplayTuning : ScriptableObject
         float _explosionCoreFillScale = 1.1f;
         [SerializeField, Min(0.1f), InspectorName("爆発コア時間 (秒)"), Tooltip("追加コアの寿命。")]
         float _explosionCoreFillDuration = 1.35f;
-        [SerializeField, InspectorName("ライダーをカメラ追跡"), Tooltip("死亡中にカメラをライダーへ向ける。")]
-        bool _cameraFocusOnRiderEnabled = true;
-        [SerializeField, InspectorName("カメラオフセット"), Tooltip("ライダー基準のカメラ位置。")]
+        [FormerlySerializedAs("_cameraFocusOnRiderEnabled")]
+        [SerializeField, InspectorName("バイクをカメラ追跡"), Tooltip("死亡中にカメラを分解したバイクへ向ける。")]
+        bool _cameraFocusOnBikeEnabled = true;
+        [SerializeField, InspectorName("カメラオフセット"), Tooltip("バイク基準のカメラ位置。")]
         Vector3 _cameraFollowOffset = new Vector3(0f, 2.1f, -5.5f);
         [SerializeField, Min(0f), InspectorName("カメラ追従速度"), Tooltip("死亡カメラの追従速度。")]
         float _cameraFollowSmooth = 12f;
@@ -576,6 +590,11 @@ public sealed class GameplayTuning : ScriptableObject
         public Vector3 BikeVelocityChange => _bikeVelocityChange;
         public Vector3 BikeAngularVelocity => _bikeAngularVelocity;
         public bool DisableWheelColliders => _disableWheelColliders;
+        public float BikeBreakupPieceMass => _bikeBreakupPieceMass;
+        public float BikeBreakupOutwardSpeed => _bikeBreakupOutwardSpeed;
+        public float BikeBreakupUpwardSpeed => _bikeBreakupUpwardSpeed;
+        public float BikeBreakupForwardSpeed => _bikeBreakupForwardSpeed;
+        public float BikeBreakupAngularSpeed => _bikeBreakupAngularSpeed;
         public Vector3 RiderVelocityChange => _riderVelocityChange;
         public Vector3 RiderAngularVelocity => _riderAngularVelocity;
         public float RiderTotalMass => _riderTotalMass;
@@ -588,7 +607,7 @@ public sealed class GameplayTuning : ScriptableObject
         public bool ExplosionCoreFillEnabled => _explosionCoreFillEnabled;
         public float ExplosionCoreFillScale => _explosionCoreFillScale;
         public float ExplosionCoreFillDuration => _explosionCoreFillDuration;
-        public bool CameraFocusOnRiderEnabled => _cameraFocusOnRiderEnabled;
+        public bool CameraFocusOnBikeEnabled => _cameraFocusOnBikeEnabled;
         public Vector3 CameraFollowOffset => _cameraFollowOffset;
         public float CameraFollowSmooth => _cameraFollowSmooth;
         public float CameraShakeDuration => _cameraShakeDuration;
@@ -596,13 +615,26 @@ public sealed class GameplayTuning : ScriptableObject
 
         internal void Normalize()
         {
-            _sequenceDuration = Mathf.Clamp(_sequenceDuration, 1f, 3f);
+            _sequenceDuration = Mathf.Clamp(_sequenceDuration, 1f, 6f);
             _effectLifetime = Mathf.Max(0f, _effectLifetime);
+            _bikeBreakupPieceMass = Mathf.Max(0.1f, _bikeBreakupPieceMass);
+            _bikeBreakupOutwardSpeed = Mathf.Max(0f, _bikeBreakupOutwardSpeed);
+            _bikeBreakupUpwardSpeed = Mathf.Max(0f, _bikeBreakupUpwardSpeed);
+            _bikeBreakupForwardSpeed = Mathf.Max(0f, _bikeBreakupForwardSpeed);
+            _bikeBreakupAngularSpeed = Mathf.Max(0f, _bikeBreakupAngularSpeed);
             _riderTotalMass = Mathf.Max(1f, _riderTotalMass);
             _ragdollBaseRadius = Mathf.Max(0.01f, _ragdollBaseRadius);
             _ragdollColliderLengthScale = Mathf.Clamp(_ragdollColliderLengthScale, 0.1f, 1f);
         }
-        internal void Validate(List<string> errors) { RequirePositive(errors, "Player/Death/SequenceDuration", _sequenceDuration); }
+        internal void Validate(List<string> errors)
+        {
+            RequirePositive(errors, "Player/Death/SequenceDuration", _sequenceDuration);
+            RequirePositive(errors, "Player/Death/BikeBreakupPieceMass", _bikeBreakupPieceMass);
+            RequireNonNegative(errors, "Player/Death/BikeBreakupOutwardSpeed", _bikeBreakupOutwardSpeed);
+            RequireNonNegative(errors, "Player/Death/BikeBreakupUpwardSpeed", _bikeBreakupUpwardSpeed);
+            RequireNonNegative(errors, "Player/Death/BikeBreakupForwardSpeed", _bikeBreakupForwardSpeed);
+            RequireNonNegative(errors, "Player/Death/BikeBreakupAngularSpeed", _bikeBreakupAngularSpeed);
+        }
     }
 
     [Serializable]
