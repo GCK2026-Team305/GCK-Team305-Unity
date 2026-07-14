@@ -58,7 +58,7 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
         // ゲームがスタートしていなければ、時間を進めない(撃たない)
         if (!GameStartManager.IsGameStarted || PauseManager.IsPaused) return;
 
-        if (_bike == null || tuning == null)
+        if (_bike == null || tuning == null || gameObject.tag == "Untagged")
         {
             return;
         }
@@ -101,7 +101,7 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
             float reachTime = distance / Mathf.Max(0.01f, _bikeSpeed * 3.6f);
             if (tuning.EnemyReachTime > reachTime && distance > tuning.MinAttackDistance)
             {
-                
+
                 if (time > 7.0f)
                 {
                     if (tuning.RandomRollRange - 1 == Random.Range(1, tuning.RandomRollRange))

@@ -23,6 +23,10 @@ public class HomingBullet : Bullet
     {
         Destroy(gameObject, _bulletTime);
         rb = GetComponent<Rigidbody>();
+        if (Mathf.Abs(transform.position.x) > 10f)
+        {
+            Destroy(gameObject);
+        }
 
         _trailRenderer = GetComponent<TrailRenderer>();
 

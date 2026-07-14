@@ -30,6 +30,10 @@ public class Bullet : MonoBehaviour
     protected virtual void FixedUpdate()
     {
         rb.AddForce(0.0f, 0.0f, -_bulletSpped);
+        if (Mathf.Abs(transform.position.x) > 10f)
+        {
+            Destroy(gameObject);
+        }
     }
 
     private void OnTriggerEnter(Collider collision)
@@ -51,6 +55,10 @@ public class Bullet : MonoBehaviour
                     playerRig.linearVelocity -= Vector3.forward * (tuning.SlowdownSpeedKmh * .28f);
                 }
             }
+            Destroy(gameObject);
+        }
+        if (collision.gameObject.CompareTag("OutArea"))
+        {
             Destroy(gameObject);
         }
     }
