@@ -48,7 +48,7 @@ jobs:
               FIX_TEXT=""
               for issue in "${ISSUE_ARRAY[@]}"; do
                   if [ -z "$FIX_TEXT" ]; then
-                      FIX_TEXT="fix: $issue"
+                      FIX_TEXT="fix $issue"
                   else
                       FIX_TEXT="${FIX_TEXT}"$'\n'"fix $issue"
                   fi
