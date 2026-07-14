@@ -3,18 +3,28 @@ using UnityEngine;
 public class RockSpawn : MonoBehaviour
 {
     [SerializeField] GameObject _spawnObject;
-    [SerializeField] float _spawnInterval = 3.0f;
-    [SerializeField] float _spawnDelay = 0.0f;
-    [SerializeField] float _spawnDis = 500.0f;
     [SerializeField] Vector3 _scale = new Vector3(1.0f,1.0f,1.0f);
 
     bool _canSpawn = true;
     BikeController _bike;
+    GameplayTuning.RockSpawnerTuning tuning;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        if (!GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning))
+        {
+            enabled = false;
+            return;
+        }
+
+        tuning = gameplayTuning.Obstacles.RockSpawner;
         _bike = GameObject.FindAnyObjectByType<BikeController>();
+        if (_bike == null)
+        {
+            Debug.LogError("RockSpawn requires an active BikeController.", this);
+            enabled = false;
+        }
     }
 
     // Update is called once per frame
@@ -22,8 +32,13 @@ public class RockSpawn : MonoBehaviour
     {
         if (_canSpawn)
         {
-            InvokeRepeating(nameof(SpawnObject), _spawnDelay, _spawnInterval);
+            InvokeRepeating(nameof(SpawnObject), tuning.Delay, tuning.Interval);
             _canSpawn = false;
+        }
+
+        if (_bike == null)
+        {
+            return;
         }
 
         float dis = transform.position.z - _bike.transform.position.z;
@@ -37,7 +52,7 @@ public class RockSpawn : MonoBehaviour
     {
         float dis = transform.position.z - _bike.transform.position.z;
 
-        if (dis < _spawnDis)
+        if (dis < tuning.ActivationDistance)
         { 
             GameObject obj = Instantiate(_spawnObject, transform.position, transform.rotation); 
             obj.transform.localScale = _scale;

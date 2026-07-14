@@ -142,21 +142,6 @@ MonoBehaviour:
   knockedColliderExcludeLayers:
     serializedVersion: 2
     m_Bits: 448
-  ragdollTotalMass: 35
-  ragdollBaseRadius: 0.055
-  ragdollColliderLengthScale: 0.6
-  inheritedVelocityScale: 0.55
-  horizontalImpulsePerMps: 0.32
-  upwardImpulse: 10.5
-  sideImpulse: 2.25
-  torqueImpulse: 6
-  cleanupDelay: 10
-  enableSlowMotion: 1
-  slowMotionTimeScale: 0.35
-  slowMotionDuration: 2
-  slowMotionFadeIn: 0.05
-  slowMotionFadeOut: 0.25
-  knockbackDelay: 0.08
 --- !u!54 &2299916888867380501
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -244,37 +229,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _bullet: {fileID: 1495023940236055423, guid: 2ead9587bb319844fb063a90e81a1128, type: 3}
   offset: {x: 0, y: 0.51, z: 0}
-  _minAttackDistance: 40
-  _maxAttackDistance: 3000
-  _minInterval: 0.1
-  _maxInterval: 15
-  _attackIntarvalCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 10
-      value: 0.012390137
-      inSlope: 0.0111252675
-      outSlope: 0.0111252675
-      tangentMode: 34
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 100
-      value: 1.0136642
-      inSlope: 0.0111252675
-      outSlope: 0.0111252675
-      tangentMode: 34
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  _enemyReachTime: 80
-  _bulletReachTime: 5
-  ramdom: 80
 --- !u!114 &7269366848107168893
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -288,7 +242,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gameOverSceneName: GameOver
-  repeatContactDelay: 0.1
 --- !u!1 &272798967419073488
 GameObject:
   m_ObjectHideFlags: 0

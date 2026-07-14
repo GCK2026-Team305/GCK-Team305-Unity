@@ -783,20 +783,6 @@ MonoBehaviour:
   _leftKneeHint: {fileID: 0}
   _rightKneeHint: {fileID: 0}
   _lookTarget: {fileID: 0}
-  _ikBlendTime: 0.12
-  _handPositionWeight: 1
-  _handRotationWeight: 1
-  _footPositionWeight: 1
-  _footRotationWeight: 0.75
-  _torsoCounterLean: 0.25
-  _maxTorsoLean: 5
-  _torsoPitchMultiplier: 1
-  _maxTorsoPitch: 4
-  _headCounterLean: 0.35
-  _maxHeadLean: 6
-  _landingCompressionPerMps: 0.008
-  _maxLandingCompression: 0.035
-  _landingRecoveryTime: 0.18
 --- !u!1 &2207179236081489094
 GameObject:
   m_ObjectHideFlags: 0

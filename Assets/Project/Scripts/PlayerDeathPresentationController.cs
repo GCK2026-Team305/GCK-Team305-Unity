@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
@@ -10,49 +9,40 @@ public class PlayerDeathPresentationController : MonoBehaviour
     const float MIN_SEQUENCE_DURATION = 1f;
     const float MAX_SEQUENCE_DURATION = 3f;
 
-    [Header("Timing")]
-    [SerializeField, Min(MIN_SEQUENCE_DURATION)] float _sequenceDuration = 2.8f;
-    [SerializeField, Min(0f)] float _effectLifetime = 4f;
-
-    [Header("Bike Physics")]
-    [FormerlySerializedAs("_deathVelocityChange")]
-    [SerializeField] Vector3 _bikeVelocityChange = new Vector3(-5f, 8f, 7f);
-    [FormerlySerializedAs("_deathAngularVelocity")]
-    [SerializeField] Vector3 _bikeAngularVelocity = new Vector3(8f, 2f, -6f);
-    [FormerlySerializedAs("_disableWheelCollidersOnDeath")]
-    [SerializeField] bool _isDisablingWheelCollidersOnDeath = true;
-
     [Header("Rider Ragdoll")]
     [SerializeField] Transform _riderRoot;
     [SerializeField] Animator _riderAnimator;
-    [SerializeField] Vector3 _riderVelocityChange = new Vector3(0f, 14f, 12f);
-    [SerializeField] Vector3 _riderAngularVelocity = new Vector3(6f, 4f, -3f);
-    [SerializeField, Min(1f)] float _riderTotalMass = 65f;
-    [SerializeField, Min(0.01f)] float _ragdollBaseRadius = 0.08f;
-    [SerializeField, Range(0.1f, 1f)] float _ragdollColliderLengthScale = 0.65f;
 
     [Header("Effect")]
     [SerializeField] GameObject _explosionEffectPrefab;
-    [SerializeField, Min(0.1f)] float _explosionScale = 4f;
-    [SerializeField, Range(0.1f, 2f)] float _explosionPlaybackSpeed = 0.6f;
-    [SerializeField] Vector3 _explosionLocalOffset = new Vector3(0f, 0.35f, 0f);
-    [SerializeField, Range(0f, 1f)] float _impactPositionWeight = 0.35f;
-    [FormerlySerializedAs("_spawnExplosionCoreFill")]
-    [SerializeField] bool _isExplosionCoreFillEnabled = true;
-    [SerializeField, Min(0.1f)] float _explosionCoreFillScale = 1.1f;
-    [SerializeField, Min(0.1f)] float _explosionCoreFillDuration = 1.35f;
-
-    [Header("Camera")]
-    [FormerlySerializedAs("_focusCameraOnRider")]
-    [SerializeField] bool _isCameraFocusOnRiderEnabled = true;
-    [SerializeField] Vector3 _cameraFollowOffset = new Vector3(0f, 2.1f, -5.5f);
-    [SerializeField, Min(0f)] float _cameraFollowSmooth = 12f;
-    [SerializeField, Min(0f)] float _cameraShakeDuration = 0.45f;
-    [SerializeField, Min(0f)] float _cameraShakeStrength = 0.18f;
 
     [Header("UI")]
     [SerializeField] string _zeroSpeedReasonText = "速度不足";
     [SerializeField] string _lowSpeedEnemyContactReasonText = "速度不足で接触";
+
+    GameplayTuning.PlayerDeathTuning _tuning;
+    float _sequenceDuration => _tuning.SequenceDuration;
+    float _effectLifetime => _tuning.EffectLifetime;
+    Vector3 _bikeVelocityChange => _tuning.BikeVelocityChange;
+    Vector3 _bikeAngularVelocity => _tuning.BikeAngularVelocity;
+    bool _isDisablingWheelCollidersOnDeath => _tuning.DisableWheelColliders;
+    Vector3 _riderVelocityChange => _tuning.RiderVelocityChange;
+    Vector3 _riderAngularVelocity => _tuning.RiderAngularVelocity;
+    float _riderTotalMass => _tuning.RiderTotalMass;
+    float _ragdollBaseRadius => _tuning.RagdollBaseRadius;
+    float _ragdollColliderLengthScale => _tuning.RagdollColliderLengthScale;
+    float _explosionScale => _tuning.ExplosionScale;
+    float _explosionPlaybackSpeed => _tuning.ExplosionPlaybackSpeed;
+    Vector3 _explosionLocalOffset => _tuning.ExplosionLocalOffset;
+    float _impactPositionWeight => _tuning.ImpactPositionWeight;
+    bool _isExplosionCoreFillEnabled => _tuning.ExplosionCoreFillEnabled;
+    float _explosionCoreFillScale => _tuning.ExplosionCoreFillScale;
+    float _explosionCoreFillDuration => _tuning.ExplosionCoreFillDuration;
+    bool _isCameraFocusOnRiderEnabled => _tuning.CameraFocusOnRiderEnabled;
+    Vector3 _cameraFollowOffset => _tuning.CameraFollowOffset;
+    float _cameraFollowSmooth => _tuning.CameraFollowSmooth;
+    float _cameraShakeDuration => _tuning.CameraShakeDuration;
+    float _cameraShakeStrength => _tuning.CameraShakeStrength;
 
     Rigidbody _rb;
     BikeController _bikeController;
@@ -65,6 +55,13 @@ public class PlayerDeathPresentationController : MonoBehaviour
 
     void Awake()
     {
+        if (!GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning))
+        {
+            enabled = false;
+            return;
+        }
+
+        _tuning = gameplayTuning.Player.Death;
         _rb = GetComponent<Rigidbody>();
         _bikeController = GetComponent<BikeController>();
         _bikeBoostStack = GetComponent<BikeBoostStack>();
@@ -85,6 +82,12 @@ public class PlayerDeathPresentationController : MonoBehaviour
 
     public bool TryPlay(DeathCauseType deathCauseType, string gameOverSceneName, Vector3 impactSourcePosition)
     {
+        if (_tuning == null)
+        {
+            Debug.LogError("PlayerDeathPresentationController cannot play without gameplay tuning.", this);
+            return false;
+        }
+
         if (_isPlaying)
         {
             return true;
@@ -732,23 +735,6 @@ public class PlayerDeathPresentationController : MonoBehaviour
             DeathCauseType.LowSpeedEnemyContact => _lowSpeedEnemyContactReasonText,
             _ => _zeroSpeedReasonText
         };
-    }
-
-    void OnValidate()
-    {
-        _sequenceDuration = Mathf.Clamp(_sequenceDuration, MIN_SEQUENCE_DURATION, MAX_SEQUENCE_DURATION);
-        _effectLifetime = Mathf.Max(0f, _effectLifetime);
-        _riderTotalMass = Mathf.Max(1f, _riderTotalMass);
-        _ragdollBaseRadius = Mathf.Max(0.01f, _ragdollBaseRadius);
-        _ragdollColliderLengthScale = Mathf.Clamp(_ragdollColliderLengthScale, 0.1f, 1f);
-        _explosionScale = Mathf.Max(0.1f, _explosionScale);
-        _explosionPlaybackSpeed = Mathf.Clamp(_explosionPlaybackSpeed, 0.1f, 2f);
-        _explosionCoreFillScale = Mathf.Max(0.1f, _explosionCoreFillScale);
-        _explosionCoreFillDuration = Mathf.Max(0.1f, _explosionCoreFillDuration);
-        _cameraFollowSmooth = Mathf.Max(0f, _cameraFollowSmooth);
-        _cameraShakeDuration = Mathf.Max(0f, _cameraShakeDuration);
-        _cameraShakeStrength = Mathf.Max(0f, _cameraShakeStrength);
-        _impactPositionWeight = Mathf.Clamp01(_impactPositionWeight);
     }
 
 }

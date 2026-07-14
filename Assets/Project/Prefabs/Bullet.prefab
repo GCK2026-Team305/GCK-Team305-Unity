@@ -124,13 +124,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c3c5adcaac5bbc41a3e9389724ac4dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _bulletSpped: 20
-  _bulletTime: 30
   _hitEffect: {fileID: 5942996845154224259, guid: 943b54a7cc52f4746ae3b8afe6323fa7, type: 3}
-  _useRatio: 1
-  _slowdownSpeed: 0
-  _slowdownRatio: 15
-  _absoluteDamage: 5
 --- !u!54 &1147967482272211831
 Rigidbody:
   m_ObjectHideFlags: 0

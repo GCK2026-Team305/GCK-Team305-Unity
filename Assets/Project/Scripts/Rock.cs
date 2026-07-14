@@ -1,37 +1,37 @@
-﻿using EditorAttributes;
 using UnityEngine;
 
 public class Rock : MonoBehaviour
 {
-    [SerializeField] float _launchForce;
-    [SerializeField] GameObject _shockWave;
-    [SerializeField] float _rockTime;
-
     BikeController _bike;
-
-    bool _canShockWave = true;  // 衝撃波を出すか
-
     Rigidbody _rb;
-    [Line(lineThickness: 1f)]
-    [SerializeField, Rename("割合で減速させる")] bool _useRatio;
-    [SerializeField, Clamp(0f, 25565f), HideField(nameof(_useRatio)), Suffix("km/h"), Rename("減速度")] float _slowdownSpeed;
-    [SerializeField, Clamp(0f, 100f), ShowField(nameof(_useRatio)), Suffix("%"), Rename("減速割合")] float _slowdownRatio;
+    GameplayTuning.RockTuning tuning;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        if (!GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning))
+        {
+            enabled = false;
+            return;
+        }
+
+        tuning = gameplayTuning.Obstacles.Rock;
         _bike = GameObject.FindAnyObjectByType<BikeController>();
         _rb = GetComponent<Rigidbody>();
-        //_rb.constraints = RigidbodyConstraints.FreezePositionZ;
-        _rb.AddForce(_launchForce, 0.0f, 0.0f, ForceMode.Impulse);
+        if (_bike == null || _rb == null)
+        {
+            Debug.LogError("Rock requires an active BikeController and Rigidbody.", this);
+            enabled = false;
+            return;
+        }
 
-        //Destroy(gameObject, _rockTime);
+        _rb.AddForce(tuning.LaunchForce, 0.0f, 0.0f, ForceMode.Impulse);
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (transform.position.x < -50.0f || _bike.transform.position.z > transform.position.z)
+        if (_bike != null && (transform.position.x < -50.0f || _bike.transform.position.z > transform.position.z))
         {
             Destroy(gameObject);
         }
@@ -42,27 +42,23 @@ public class Rock : MonoBehaviour
         if (collision.gameObject.CompareTag("Player"))
         {
             BikeBoostStack boostStack = collision.gameObject.GetComponent<BikeBoostStack>();
-            if (!boostStack.IsInvincible && boostStack)
+            if (boostStack != null && !boostStack.IsInvincible)
             {
                 Rigidbody playerRig = collision.gameObject.GetComponent<Rigidbody>();
-                if (_useRatio)
+                if (playerRig == null)
                 {
-                    playerRig.linearVelocity -= Vector3.forward * (playerRig.linearVelocity.z * (_slowdownRatio * .01f));
+                    return;
+                }
+
+                if (tuning.UseRatio)
+                {
+                    playerRig.linearVelocity -= Vector3.forward * (playerRig.linearVelocity.z * (tuning.SlowdownRatio * .01f));
                 }
                 else
                 {
-                    playerRig.linearVelocity -= Vector3.forward * (_slowdownSpeed * .28f);
+                    playerRig.linearVelocity -= Vector3.forward * (tuning.SlowdownSpeedKmh * .28f);
                 }
             }
         }
-
-        //if (_canShockWave)
-        //{
-        //    if (collision.gameObject.CompareTag("Road") || collision.gameObject.CompareTag("Player"))
-        //    {
-        //        Instantiate(_shockWave, new Vector3(transform.position.x, 0.1f, transform.position.z), Quaternion.identity);
-        //        _canShockWave = false;
-        //    }
-        //}
     }
 }

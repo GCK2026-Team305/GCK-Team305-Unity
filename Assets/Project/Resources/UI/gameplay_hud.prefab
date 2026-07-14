@@ -1711,10 +1711,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerTransform: {fileID: 0}
   enemyTag: Enemy
-  updateInterval: 0.1
-  cautionDistance: 200
-  dangerDistance: 80
-  behindIgnoreDistance: 5
 --- !u!114 &8522652780642233585
 MonoBehaviour:
   m_ObjectHideFlags: 0

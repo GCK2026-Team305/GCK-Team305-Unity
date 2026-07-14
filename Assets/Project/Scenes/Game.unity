@@ -1579,30 +1579,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d72b2837788e40d4e9b6241c5ff4603b, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  _maxSpeed: 645
-  _maxMotorTorque: 1
-  _boostTargetSpeed: 80
-  _initialBoostAcceleration: 20
-  _maxLateralSpeed: 10
-  _lateralAcceleration: 18
-  _lateralDeceleration: 24
-  _lateralJerk: 80
-  _lateralResponseTime: 0.2
-  _inputDeadzone: 0.1
-  _headingCorrection: 12
-  _headingDamping: 6
-  _airbornePitchSpring: 10
-  _airbornePitchDamping: 5
-  _maxLeanAngle: 18
-  _steeringLeanBias: 0.75
-  _visualSmoothTime: 0.16
-  _maxVisualYaw: 3
-  _maxAccelerationPitch: 2
-  _maxFrontVisualSteer: 4
-  _maxVisualSuspensionTravel: 0.01
-  _visualSuspensionSmoothTime: 0.06
-  _leanStartSpeed: 2
-  _leanFullSpeed: 22
   _bikeTransform: {fileID: 947471158}
   _lean:
     m_Name: Lean
@@ -1647,7 +1623,6 @@ MonoBehaviour:
     _isMotor: 1
     _isFrontWheel: 0
   _goalCenterX: 0
-  _autoSteerPower: 0.5
   _rb: {fileID: 0}
   _isInitialBoostComplete: 0
   _motorWheel: {fileID: 0}
@@ -3695,7 +3670,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 705e496f6a20d0c4b80f422c53fa5930, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  _interval: 1000
   _meteo: {fileID: 2532168575629782891, guid: 1b3b3173dbde32947a1399d37afdd9fc, type: 3}
 --- !u!1 &1599269839
 GameObject:
@@ -5600,12 +5574,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   BoostKey: 32
-  MaxBoostStack: 3
-  CurrentBoostStack: 3
-  BoostPower: 8
-  StackRecoveryTime: 3
-  BoostTime: 0.7
-  InvincibleTime: 0.7
 --- !u!114 &4696088714375243774
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5645,8 +5613,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 58e36b362ee34a538ad5487be68c1d1b, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  requiredSpeedKmh: 50
-  maxShockwaveSpeedKmh: 300
 --- !u!114 &4696088714375243776
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5679,9 +5645,6 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   shockwaveState: {fileID: 4696088714375243775}
   gameOverSceneName: GameOver
-  armedSpeedKmh: 1
-  gameOverSpeedKmh: 10
-  zeroSpeedDuration: 0.25
 --- !u!114 &4696088714375243778
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5694,31 +5657,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0037b5225674ab79b2cf7b90f01952d, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  _sequenceDuration: 2.8
-  _effectLifetime: 2.6
-  _bikeVelocityChange: {x: -5, y: 8, z: 7}
-  _bikeAngularVelocity: {x: 8, y: 2, z: -6}
-  _isDisablingWheelCollidersOnDeath: 1
   _riderRoot: {fileID: 740932861}
   _riderAnimator: {fileID: 740932862}
-  _riderVelocityChange: {x: 0, y: 14, z: 12}
-  _riderAngularVelocity: {x: 6, y: 4, z: -3}
-  _riderTotalMass: 65
-  _ragdollBaseRadius: 0.08
-  _ragdollColliderLengthScale: 0.65
   _explosionEffectPrefab: {fileID: 1864017516657732696, guid: 8bd0d38e61c0312429e415a26068fa8f, type: 3}
-  _explosionScale: 4
-  _explosionPlaybackSpeed: 0.6
-  _explosionLocalOffset: {x: 0, y: 0.35, z: 0}
-  _impactPositionWeight: 0.35
-  _isExplosionCoreFillEnabled: 1
-  _explosionCoreFillScale: 1.1
-  _explosionCoreFillDuration: 1.35
-  _isCameraFocusOnRiderEnabled: 1
-  _cameraFollowOffset: {x: 0, y: 2.1, z: -5.5}
-  _cameraFollowSmooth: 12
-  _cameraShakeDuration: 0.45
-  _cameraShakeStrength: 0.18
   _zeroSpeedReasonText: "\u901F\u5EA6\u4E0D\u8DB3"
   _lowSpeedEnemyContactReasonText: "\u901F\u5EA6\u4E0D\u8DB3\u3067\u63A5\u89E6"
 --- !u!23 &4698817129982554080

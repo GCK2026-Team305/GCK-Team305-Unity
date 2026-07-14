@@ -1,19 +1,18 @@
-﻿using EditorAttributes;
 using UnityEngine;
 
 public class RockShockWave : MonoBehaviour
 {
-    [SerializeField] float _growthSpeed = 0.1f;  // 大きくなっていく速度
+    GameplayTuning.RockShockwaveTuning tuning;
 
-    [Line(lineThickness: 1f)]
-    [SerializeField, Rename("割合で減速させる")] bool _useRatio;
-    [SerializeField, Clamp(0f, 25565f), HideField(nameof(_useRatio)), Suffix("km/h"), Rename("減速度")] float _slowdownSpeed;
-    [SerializeField, Clamp(0f, 100f), ShowField(nameof(_useRatio)), Suffix("%"), Rename("減速割合")] float _slowdownRatio;
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    void Awake()
     {
+        if (!GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning))
+        {
+            enabled = false;
+            return;
+        }
 
+        tuning = gameplayTuning.Obstacles.RockShockwave;
     }
 
     // Update is called once per frame
@@ -25,7 +24,7 @@ public class RockShockWave : MonoBehaviour
 
     private void FixedUpdate()
     {
-        transform.localScale = new Vector3(transform.localScale.x + _growthSpeed, 0.01f, transform.localScale.z + _growthSpeed);
+        transform.localScale = new Vector3(transform.localScale.x + tuning.GrowthSpeed, 0.01f, transform.localScale.z + tuning.GrowthSpeed);
     }
 
     private void OnTriggerEnter(Collider collision)
@@ -33,16 +32,21 @@ public class RockShockWave : MonoBehaviour
         if (collision.gameObject.CompareTag("Player"))
         {
             BikeBoostStack boostStack = collision.gameObject.GetComponent<BikeBoostStack>();
-            if (!boostStack.IsInvincible && boostStack)
+            if (boostStack != null && !boostStack.IsInvincible)
             {
                 Rigidbody playerRig = collision.gameObject.GetComponent<Rigidbody>();
-                if (_useRatio)
+                if (playerRig == null)
                 {
-                    playerRig.linearVelocity -= Vector3.forward * (playerRig.linearVelocity.z * (_slowdownRatio * .01f));
+                    return;
+                }
+
+                if (tuning.UseRatio)
+                {
+                    playerRig.linearVelocity -= Vector3.forward * (playerRig.linearVelocity.z * (tuning.SlowdownRatio * .01f));
                 }
                 else
                 {
-                    playerRig.linearVelocity -= Vector3.forward * (_slowdownSpeed * .28f);
+                    playerRig.linearVelocity -= Vector3.forward * (tuning.SlowdownSpeedKmh * .28f);
                 }
             }
         }

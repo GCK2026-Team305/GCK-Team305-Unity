@@ -7,4 +7,5 @@ public interface ICurceEditable
     float minLimitY { get; }
     float maxLimitY { get; }
     AnimationCurve curve { get; set; }
+    Object curveOwner { get; }
 }

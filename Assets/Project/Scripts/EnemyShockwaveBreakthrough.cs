@@ -4,13 +4,20 @@ using UnityEngine;
 public class EnemyShockwaveBreakthrough : MonoBehaviour
 {
     [SerializeField, SceneDropdown] string gameOverSceneName = "GameOver";
-    [SerializeField, Min(0f)] float repeatContactDelay = 0.1f;
 
     EnemyKnockbackController knockbackController;
+    GameplayTuning.EnemyBreakthroughTuning tuning;
     float lastContactTime = -999f;
 
     void Awake()
     {
+        if (!GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning))
+        {
+            enabled = false;
+            return;
+        }
+
+        tuning = gameplayTuning.Enemy.Breakthrough;
         knockbackController = GetComponent<EnemyKnockbackController>();
     }
 
@@ -26,7 +33,7 @@ public class EnemyShockwaveBreakthrough : MonoBehaviour
 
     void ResolveContact(Collider other)
     {
-        if (other == null || Time.time - lastContactTime < repeatContactDelay)
+        if (other == null || Time.time - lastContactTime < tuning.RepeatContactDelay)
         {
             return;
         }
