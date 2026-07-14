@@ -35,22 +35,29 @@ public static class GameplayTuningRuntimeSmoke
 
     sealed class Runner : MonoBehaviour
     {
+        string wheelVisualFailure;
+
+        void OnEnable()
+        {
+            Application.logMessageReceived += CaptureWheelVisualFailure;
+        }
+
+        void OnDisable()
+        {
+            Application.logMessageReceived -= CaptureWheelVisualFailure;
+        }
+
         IEnumerator Start()
         {
             yield return null;
             yield return null;
             float expectedFixedDeltaTime = Time.fixedDeltaTime;
+            RuntimeState state = default;
 
             try
             {
-                RuntimeState state = ValidateRuntimeState();
-                if (!state.IsHitStopEnabled)
-                {
-                    Debug.Log("GAMEPLAY_TUNING_RUNTIME_SMOKE: HitStop overlap checks skipped because Enemy/HitStop is disabled in gameplay tuning.");
-                    Debug.Log("GAMEPLAY_TUNING_RUNTIME_SMOKE: PASS");
-                    ExitEditor(0);
-                    yield break;
-                }
+                state = ValidateRuntimeState();
+                ValidateBikeTransformsFinite(state.Bike, "before HitStop");
 
                 state.HitStop.Play(0.05f);
                 Require(Mathf.Approximately(Time.timeScale, 0f), "HitStop did not set Time.timeScale to zero.");
@@ -70,6 +77,8 @@ public static class GameplayTuningRuntimeSmoke
             {
                 Require(!GameplaySlowMotion.IsHitStopActive, "HitStop did not finish after its realtime duration.");
                 Require(Mathf.Approximately(Time.timeScale, 0.5f), "Slow-motion requested during HitStop did not start afterwards.");
+                Require(string.IsNullOrEmpty(wheelVisualFailure), $"Bike wheel visuals produced an invalid transform during HitStop: {wheelVisualFailure}");
+                ValidateBikeTransformsFinite(state.Bike, "after HitStop");
             }
             catch (Exception exception)
             {
@@ -83,6 +92,8 @@ public static class GameplayTuningRuntimeSmoke
             {
                 Require(Mathf.Approximately(Time.timeScale, 1f), "Time.timeScale was not restored after HitStop and slow-motion.");
                 Require(Mathf.Approximately(Time.fixedDeltaTime, expectedFixedDeltaTime), "Time.fixedDeltaTime was not restored after HitStop and slow-motion.");
+                Require(string.IsNullOrEmpty(wheelVisualFailure), $"Bike wheel visuals produced an invalid transform while restoring time: {wheelVisualFailure}");
+                ValidateBikeTransformsFinite(state.Bike, "after time restoration");
                 Debug.Log("GAMEPLAY_TUNING_RUNTIME_SMOKE: PASS");
                 ExitEditor(0);
             }
@@ -94,14 +105,14 @@ public static class GameplayTuningRuntimeSmoke
 
         readonly struct RuntimeState
         {
-            public RuntimeState(HitStopController hitStop, bool isHitStopEnabled)
+            public RuntimeState(BikeController bike, HitStopController hitStop)
             {
+                Bike = bike;
                 HitStop = hitStop;
-                IsHitStopEnabled = isHitStopEnabled;
             }
 
+            public BikeController Bike { get; }
             public HitStopController HitStop { get; }
-            public bool IsHitStopEnabled { get; }
         }
 
         static RuntimeState ValidateRuntimeState()
@@ -147,6 +158,8 @@ public static class GameplayTuningRuntimeSmoke
             Require(proximity != null, "Runtime HUD has no EnemyProximitySensor.");
             Require(hitStop != null, "GameManager has no HitStopController.");
             Require(preHit != null, "Enemy prefab has no PreHit component.");
+            Require(tuning.Enemy?.HitStop != null, "Gameplay tuning has no Enemy/HitStop settings.");
+            Require(tuning.Enemy.HitStop.Enabled, "Enemy/HitStop must be enabled for the runtime smoke.");
             Require(bike.GetComponent<BikeWheelDustController>() != null, "Rear-wheel dust bootstrap did not attach its controller.");
             Require(exhaust.EffectRootCount == 2, "Bike exhaust flame must bind exactly two effect roots.");
             Require(exhaust.ParticleSystemCount >= 2, "Bike exhaust flame effects contain fewer than two ParticleSystems.");
@@ -166,7 +179,51 @@ public static class GameplayTuningRuntimeSmoke
             Require(Mathf.Approximately(shockwave.RequiredSpeedKmh, tuning.Player.Shockwave.RequiredSpeedKmh), "Shockwave threshold does not come from gameplay tuning.");
             Require(Mathf.Approximately(proximity.CautionDistance, tuning.Enemy.Proximity.CautionDistance), "Enemy caution distance does not come from gameplay tuning.");
             Require(Mathf.Approximately(proximity.DangerDistance, tuning.Enemy.Proximity.DangerDistance), "Enemy danger distance does not come from gameplay tuning.");
-            return new RuntimeState(hitStop, tuning.Enemy.HitStop.Enabled);
+            return new RuntimeState(bike, hitStop);
+        }
+
+        void CaptureWheelVisualFailure(string condition, string stackTrace, LogType logType)
+        {
+            bool comesFromWheelSync = stackTrace.IndexOf("SyncWheelVisuals", StringComparison.Ordinal) >= 0;
+            bool containsInvalidValue =
+                condition.IndexOf("NaN", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                condition.IndexOf("not valid", StringComparison.OrdinalIgnoreCase) >= 0;
+
+            if (comesFromWheelSync && containsInvalidValue)
+            {
+                wheelVisualFailure ??= condition;
+            }
+        }
+
+        static void ValidateBikeTransformsFinite(BikeController bike, string phase)
+        {
+            Require(bike != null, $"BikeController was destroyed {phase}.");
+
+            Transform[] transforms = bike.GetComponentsInChildren<Transform>(true);
+            Require(transforms.Length > 1, "BikeController has no visual child transforms to validate.");
+
+            for (int i = 0; i < transforms.Length; i++)
+            {
+                Transform current = transforms[i];
+                Require(IsFinite(current.position), $"Bike transform '{current.name}' has an invalid world position {phase}.");
+                Require(IsFinite(current.rotation), $"Bike transform '{current.name}' has an invalid world rotation {phase}.");
+                Require(IsFinite(current.localScale), $"Bike transform '{current.name}' has an invalid local scale {phase}.");
+            }
+        }
+
+        static bool IsFinite(Vector3 value)
+        {
+            return IsFinite(value.x) && IsFinite(value.y) && IsFinite(value.z);
+        }
+
+        static bool IsFinite(Quaternion value)
+        {
+            return IsFinite(value.x) && IsFinite(value.y) && IsFinite(value.z) && IsFinite(value.w);
+        }
+
+        static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
 
         static void ValidateNitroMarker(GameObject marker, BikeController bike, Transform bikeVisualRoot, string label)

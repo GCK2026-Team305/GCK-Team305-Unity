@@ -671,8 +671,13 @@ public sealed class GameplayTuning : ScriptableObject
 
         internal void Validate(List<string> errors)
         {
-            RequireNonNegative(errors, "Enemy/HitStop/MaxDurationSeconds", _maxDurationSeconds);
-            RequireNonNegative(errors, "Enemy/HitStop/TriggerDistanceMeters", _triggerDistanceMeters);
+            if (!_enabled)
+            {
+                errors.Add("Enemy/HitStop must be enabled for production gameplay.");
+            }
+
+            RequirePositive(errors, "Enemy/HitStop/MaxDurationSeconds", _maxDurationSeconds);
+            RequirePositive(errors, "Enemy/HitStop/TriggerDistanceMeters", _triggerDistanceMeters);
         }
     }
 

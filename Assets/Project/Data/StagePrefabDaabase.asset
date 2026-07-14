@@ -12,4 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29d8ff86a5023c54f9525f44fd2419c9, type: 3}
   m_Name: StagePrefabDaabase
   m_EditorClassIdentifier: 
-  entries: []
+  entries:
+  - prefabName: 
+    prefabPath: Assets/Project/Prefabs/Obstaacle/Oil.prefab
+    prefab: {fileID: 6282225517635426535, guid: 225818ed55e94e04aa24d12332da5216, type: 3}

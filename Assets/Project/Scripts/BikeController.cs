@@ -220,6 +220,12 @@ public class BikeController : MonoBehaviour
             return;
         }
 
+        float visualDeltaTime = Time.deltaTime;
+        if (visualDeltaTime <= 0f || float.IsNaN(visualDeltaTime) || float.IsInfinity(visualDeltaTime))
+        {
+            return;
+        }
+
         float forwardSpeed = Mathf.Abs(GetForwardSpeedMps());
         float lateralSpeed = GetLateralSpeedMps();
         float speedLeanFactor = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(_tuning.LeanStartSpeed, _tuning.LeanFullSpeed, forwardSpeed));
@@ -248,10 +254,10 @@ public class BikeController : MonoBehaviour
         float targetPitch = Mathf.Clamp(-_measuredForwardAcceleration * 0.1f, -_tuning.MaxAccelerationPitch, _tuning.MaxAccelerationPitch);
         float targetFrontSteer = _visualSteeringInput * _tuning.MaxFrontVisualSteer;
 
-        _currentVisualLean = Mathf.SmoothDampAngle(_currentVisualLean, targetLean, ref _visualLeanVelocity, _tuning.VisualSmoothTime);
-        _visualYaw = Mathf.SmoothDampAngle(_visualYaw, targetYaw, ref _visualYawVelocity, _tuning.VisualSmoothTime);
-        _visualPitch = Mathf.SmoothDampAngle(_visualPitch, targetPitch, ref _visualPitchVelocity, _tuning.VisualSmoothTime);
-        _frontVisualSteer = Mathf.SmoothDampAngle(_frontVisualSteer, targetFrontSteer, ref _frontVisualSteerVelocity, _tuning.VisualSmoothTime);
+        _currentVisualLean = Mathf.SmoothDampAngle(_currentVisualLean, targetLean, ref _visualLeanVelocity, _tuning.VisualSmoothTime, Mathf.Infinity, visualDeltaTime);
+        _visualYaw = Mathf.SmoothDampAngle(_visualYaw, targetYaw, ref _visualYawVelocity, _tuning.VisualSmoothTime, Mathf.Infinity, visualDeltaTime);
+        _visualPitch = Mathf.SmoothDampAngle(_visualPitch, targetPitch, ref _visualPitchVelocity, _tuning.VisualSmoothTime, Mathf.Infinity, visualDeltaTime);
+        _frontVisualSteer = Mathf.SmoothDampAngle(_frontVisualSteer, targetFrontSteer, ref _frontVisualSteerVelocity, _tuning.VisualSmoothTime, Mathf.Infinity, visualDeltaTime);
 
         Quaternion visualReaction = Quaternion.Euler(_visualPitch, _visualYaw, _currentVisualLean);
         if (_bikeTransform != null)
@@ -259,7 +265,7 @@ public class BikeController : MonoBehaviour
             _bikeTransform.localRotation = _visualBaseLocalRotation * visualReaction;
         }
 
-        SyncWheelVisuals(visualReaction);
+        SyncWheelVisuals(visualReaction, visualDeltaTime);
     }
 
     void InitializeAxles()
@@ -423,12 +429,11 @@ public class BikeController : MonoBehaviour
         }
     }
 
-    void SyncWheelVisuals(Quaternion visualReaction)
+    void SyncWheelVisuals(Quaternion visualReaction, float deltaTime)
     {
         // ホイール中心・サスペンション・回転を分離し、回転で中心座標が振れないようにする。
         Quaternion reactionWorld = transform.rotation * visualReaction * Quaternion.Inverse(transform.rotation);
         float forwardSpeed = GetForwardSpeedMps();
-        float deltaTime = Time.deltaTime;
 
         for (int i = 0; i < _wheelVisuals.Count; i++)
         {
@@ -449,7 +454,9 @@ public class BikeController : MonoBehaviour
                 state._suspensionOffset,
                 targetSuspensionOffset,
                 ref state._suspensionVelocity,
-                _tuning.VisualSuspensionSmoothTime);
+                _tuning.VisualSuspensionSmoothTime,
+                Mathf.Infinity,
+                deltaTime);
 
             Vector3 stableCenter = state._collider.transform.TransformPoint(state._restVisualLocalPosition);
             state._visual.position = stableCenter + state._collider.transform.up * state._suspensionOffset;
