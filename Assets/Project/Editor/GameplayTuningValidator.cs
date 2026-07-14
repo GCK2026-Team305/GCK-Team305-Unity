@@ -14,12 +14,14 @@ public static class GameplayTuningValidator
         {
             "  _maxSpeed:", "  _maxMotorTorque:", "  _boostTargetSpeed:",
             "  MaxBoostStack:", "  BoostPower:", "  requiredSpeedKmh:",
-            "  armedSpeedKmh:", "  _sequenceDuration:", "  _interval: 1000"
+            "  armedSpeedKmh:", "  _sequenceDuration:", "  _interval: 1000",
+            "  _enable:"
         },
         ["Assets/Project/Prefabs/Enemy.prefab"] = new[]
         {
             "  ragdollTotalMass:", "  slowMotionTimeScale:", "  _minAttackDistance:",
-            "  _attackIntarvalCurve:", "  repeatContactDelay:"
+            "  _attackIntarvalCurve:", "  repeatContactDelay:",
+            "  _hitStopSeconds:", "  _preHitDist:"
         },
         ["Assets/Project/Prefabs/bike_rider.prefab"] = new[]
         {

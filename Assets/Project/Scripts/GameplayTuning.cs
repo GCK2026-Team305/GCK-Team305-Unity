@@ -545,12 +545,14 @@ public sealed class GameplayTuning : ScriptableObject
     {
         [SerializeField] EnemyProximityTuning _proximity = new EnemyProximityTuning();
         [SerializeField] EnemyBreakthroughTuning _breakthrough = new EnemyBreakthroughTuning();
+        [SerializeField] EnemyHitStopTuning _hitStop = new EnemyHitStopTuning();
         [SerializeField] EnemyKnockbackTuning _knockback = new EnemyKnockbackTuning();
         public EnemyProximityTuning Proximity => _proximity;
         public EnemyBreakthroughTuning Breakthrough => _breakthrough;
+        public EnemyHitStopTuning HitStop => _hitStop;
         public EnemyKnockbackTuning Knockback => _knockback;
-        internal void Normalize() { _proximity ??= new EnemyProximityTuning(); _breakthrough ??= new EnemyBreakthroughTuning(); _knockback ??= new EnemyKnockbackTuning(); _proximity.Normalize(); _breakthrough.Normalize(); _knockback.Normalize(); }
-        internal void Validate(List<string> errors) { if (_proximity == null) errors.Add("Enemy/Proximity is missing."); else _proximity.Validate(errors); if (_breakthrough == null) errors.Add("Enemy/Breakthrough is missing."); else _breakthrough.Validate(errors); if (_knockback == null) errors.Add("Enemy/Knockback is missing."); else _knockback.Validate(errors); }
+        internal void Normalize() { _proximity ??= new EnemyProximityTuning(); _breakthrough ??= new EnemyBreakthroughTuning(); _hitStop ??= new EnemyHitStopTuning(); _knockback ??= new EnemyKnockbackTuning(); _proximity.Normalize(); _breakthrough.Normalize(); _hitStop.Normalize(); _knockback.Normalize(); }
+        internal void Validate(List<string> errors) { if (_proximity == null) errors.Add("Enemy/Proximity is missing."); else _proximity.Validate(errors); if (_breakthrough == null) errors.Add("Enemy/Breakthrough is missing."); else _breakthrough.Validate(errors); if (_hitStop == null) errors.Add("Enemy/HitStop is missing."); else _hitStop.Validate(errors); if (_knockback == null) errors.Add("Enemy/Knockback is missing."); else _knockback.Validate(errors); }
     }
 
     [Serializable]
@@ -580,6 +582,33 @@ public sealed class GameplayTuning : ScriptableObject
         public float RepeatContactDelay => _repeatContactDelay;
         internal void Normalize() { _repeatContactDelay = Mathf.Max(0f, _repeatContactDelay); }
         internal void Validate(List<string> errors) { RequireNonNegative(errors, "Enemy/Breakthrough/RepeatContactDelay", _repeatContactDelay); }
+    }
+
+    [Serializable]
+    public sealed class EnemyHitStopTuning
+    {
+        [SerializeField, InspectorName("有効"), Tooltip("敵への先行ヒットストップを有効化する。")]
+        bool _enabled = true;
+        [SerializeField, Min(0f), InspectorName("最大継続時間 (秒)"), Tooltip("最高速度時のヒットストップ時間。")]
+        float _maxDurationSeconds = 0.2778f;
+        [SerializeField, Min(0f), InspectorName("発動距離 (m)"), Tooltip("敵との距離がこの値未満になると一度だけ発動する。")]
+        float _triggerDistanceMeters = 10f;
+
+        public bool Enabled => _enabled;
+        public float MaxDurationSeconds => _maxDurationSeconds;
+        public float TriggerDistanceMeters => _triggerDistanceMeters;
+
+        internal void Normalize()
+        {
+            _maxDurationSeconds = Mathf.Max(0f, _maxDurationSeconds);
+            _triggerDistanceMeters = Mathf.Max(0f, _triggerDistanceMeters);
+        }
+
+        internal void Validate(List<string> errors)
+        {
+            RequireNonNegative(errors, "Enemy/HitStop/MaxDurationSeconds", _maxDurationSeconds);
+            RequireNonNegative(errors, "Enemy/HitStop/TriggerDistanceMeters", _triggerDistanceMeters);
+        }
     }
 
     [Serializable]
