@@ -1908,6 +1908,30 @@ MonoBehaviour:
       m_Groups: 
       m_Action: Lean
       m_Flags: 8
+    - m_Name: 1D Axis
+      m_Id: c13dd013-85f4-45a4-b009-988882faac78
+      m_Path: 1DAxis
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Lean
+      m_Flags: 4
+    - m_Name: negative
+      m_Id: 01dcda74-fbe2-4fa8-a784-14884f3f73d2
+      m_Path: <Gamepad>/leftStick/left
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Lean
+      m_Flags: 8
+    - m_Name: positive
+      m_Id: 6085b672-b92c-4bd5-8ad1-ce8af26045eb
+      m_Path: <Gamepad>/leftStick/right
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Lean
+      m_Flags: 8
     m_Flags: 0
   _axles:
   - _wheel: {fileID: 1027547331}
@@ -5335,7 +5359,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: -0.022, z: 0}
   m_LocalScale: {x: 1.3988136, y: 1.3988136, z: 1.3988136}
-  m_ConstrainProportionsScale: 1
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 947471158}
   - {fileID: 699419454}
@@ -5961,6 +5985,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   BoostKey: 32
+  _iaBoost:
+    m_Name: Ia Boost
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: be6cadeb-aa45-4659-86f1-cbf7ec78d5bb
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 3fef5126-4bc1-4d61-b642-43ee72cf2d87
+      m_Path: <Gamepad>/buttonEast
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Ia Boost
+      m_Flags: 0
+    m_Flags: 0
 --- !u!114 &4696088714375243774
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6072,8 +6113,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f3b75e8bdb5bd8c428835eaf7c68ddd1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _bikeController: {fileID: 826603585}
   _bikeBoostStack: {fileID: 4696088714375243773}
   _effectRoots:

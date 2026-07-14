@@ -1,10 +1,12 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody))]
 public class BikeBoostStack : MonoBehaviour
 {
     public KeyCode BoostKey = KeyCode.LeftShift; // キー入力割り当て
+    [SerializeField] InputAction _iaBoost;
 
     GameplayTuning.BikeBoostTuning _tuning;
 
@@ -41,6 +43,12 @@ public class BikeBoostStack : MonoBehaviour
         // ゲーム開始時にUIへ初期スタック数を通知する
         OnBoostStackChanged?.Invoke(CurrentBoostStack);
         OnInvincibleChanged?.Invoke(IsInvincible);
+        _iaBoost.Enable();
+    }
+
+    void OnDestroy()
+    {
+        _iaBoost.Disable();
     }
 
     void Update()
@@ -55,6 +63,10 @@ public class BikeBoostStack : MonoBehaviour
         UpdateInvincibleTimer();
 
         if (Input.GetKeyDown(BoostKey))
+        {
+            TryBoost();
+        }
+        if (_iaBoost.WasPressedThisFrame())
         {
             TryBoost();
         }
