@@ -81,6 +81,16 @@ MonoBehaviour:
       _placementNoiseFrequencyPerMeter: 0.35
       _upwardDirectionWeightRange: {x: 0.58, y: 0.72}
       _directionNoiseFrequencyPerMeter: 0.18
+    _exhaust:
+      _startSpeedMps: 1.5
+      _fullIntensitySpeedMps: 35
+      _minimumEmissionMultiplier: 0.65
+      _maximumEmissionMultiplier: 1
+      _invincibleEmissionMultiplier: 2
+      _invincibleThicknessMultiplier: 1.2
+      _invincibleLengthMultiplier: 1.4
+      _invincibleSpeedMultiplier: 1.25
+      _invincibleSimulationSpeedMultiplier: 1.15
   _player:
     _shockwave:
       _requiredSpeedKmh: 50

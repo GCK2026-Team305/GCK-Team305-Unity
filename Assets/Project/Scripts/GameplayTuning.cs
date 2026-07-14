@@ -5,7 +5,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "gameplay_tuning", menuName = "Team305/Gameplay Tuning")]
 public sealed class GameplayTuning : ScriptableObject
 {
-    public const string ResourcePath = "Data/gameplay_tuning";
+    public const string RESOURCE_PATH = "Data/gameplay_tuning";
 
     [SerializeField] BikeTuning _bike = new BikeTuning();
     [SerializeField] PlayerTuning _player = new PlayerTuning();
@@ -62,11 +62,13 @@ public sealed class GameplayTuning : ScriptableObject
         [SerializeField] BikeBoostTuning _boost = new BikeBoostTuning();
         [SerializeField] BikeRiderTuning _rider = new BikeRiderTuning();
         [SerializeField] BikeDustTuning _dust = new BikeDustTuning();
+        [SerializeField] BikeExhaustSettings _exhaust = new BikeExhaustSettings();
 
         public BikeMovementTuning Movement => _movement;
         public BikeBoostTuning Boost => _boost;
         public BikeRiderTuning Rider => _rider;
         public BikeDustTuning Dust => _dust;
+        public BikeExhaustSettings Exhaust => _exhaust;
 
         internal void Normalize()
         {
@@ -74,10 +76,12 @@ public sealed class GameplayTuning : ScriptableObject
             _boost ??= new BikeBoostTuning();
             _rider ??= new BikeRiderTuning();
             _dust ??= new BikeDustTuning();
+            _exhaust ??= new BikeExhaustSettings();
             _movement.Normalize();
             _boost.Normalize();
             _rider.Normalize();
             _dust.Normalize();
+            _exhaust.Normalize();
         }
 
         internal void Validate(List<string> errors)
@@ -86,6 +90,7 @@ public sealed class GameplayTuning : ScriptableObject
             if (_boost == null) errors.Add("Bike/Boost is missing."); else _boost.Validate(errors);
             if (_rider == null) errors.Add("Bike/Rider is missing."); else _rider.Validate(errors);
             if (_dust == null) errors.Add("Bike/Dust is missing."); else _dust.Validate(errors);
+            if (_exhaust == null) errors.Add("Bike/Exhaust is missing."); else _exhaust.Validate(errors);
         }
     }
 
@@ -394,6 +399,66 @@ public sealed class GameplayTuning : ScriptableObject
             if (_fullIntensitySpeedMps <= _startSpeedMps) errors.Add("Bike/Dust FullIntensitySpeed must exceed StartSpeed.");
             if (_maximumEmissionMultiplier < _minimumEmissionMultiplier) errors.Add("Bike/Dust emission multiplier range is reversed.");
             RequirePositive(errors, "Bike/Dust/EffectScale", _effectScale);
+        }
+    }
+
+    [Serializable]
+    public sealed class BikeExhaustSettings
+    {
+        [Header("速度")]
+        [SerializeField, Min(0f), InspectorName("発生開始速度 (m/s)"), Tooltip("マフラー火炎を表示し始める速度。")]
+        float _startSpeedMps = 1.5f;
+        [SerializeField, Min(0.01f), InspectorName("最大強度速度 (m/s)"), Tooltip("通常走行時の最大発生強度になる速度。")]
+        float _fullIntensitySpeedMps = 35f;
+        [SerializeField, Min(0f), InspectorName("最小発生倍率"), Tooltip("低速走行時の発生量倍率。")]
+        float _minimumEmissionMultiplier = 0.65f;
+        [SerializeField, Min(0f), InspectorName("最大发生倍率"), Tooltip("高速走行時の発生量倍率。")]
+        float _maximumEmissionMultiplier = 1f;
+
+        [Header("無敵ブースト")]
+        [SerializeField, Min(0.01f), InspectorName("発生量倍率"), Tooltip("無敵中に通常走行の発生量へ掛ける倍率。")]
+        float _invincibleEmissionMultiplier = 2f;
+        [SerializeField, Min(0.01f), InspectorName("火炎の太さ倍率"), Tooltip("無敵中に火炎の横幅と高さへ掛ける倍率。")]
+        float _invincibleThicknessMultiplier = 1.2f;
+        [SerializeField, Min(0.01f), InspectorName("火炎の長さ倍率"), Tooltip("無敵中に火炎の進行方向の長さへ掛ける倍率。")]
+        float _invincibleLengthMultiplier = 1.4f;
+        [SerializeField, Min(0.01f), InspectorName("粒子速度倍率"), Tooltip("無敵中に元の粒子速度へ掛ける倍率。")]
+        float _invincibleSpeedMultiplier = 1.25f;
+        [SerializeField, Min(0.01f), InspectorName("再生速度倍率"), Tooltip("無敵中に元のシミュレーション速度へ掛ける倍率。")]
+        float _invincibleSimulationSpeedMultiplier = 1.15f;
+
+        public float StartSpeedMps => _startSpeedMps;
+        public float FullIntensitySpeedMps => _fullIntensitySpeedMps;
+        public float MinimumEmissionMultiplier => _minimumEmissionMultiplier;
+        public float MaximumEmissionMultiplier => _maximumEmissionMultiplier;
+        public float InvincibleEmissionMultiplier => _invincibleEmissionMultiplier;
+        public float InvincibleThicknessMultiplier => _invincibleThicknessMultiplier;
+        public float InvincibleLengthMultiplier => _invincibleLengthMultiplier;
+        public float InvincibleSpeedMultiplier => _invincibleSpeedMultiplier;
+        public float InvincibleSimulationSpeedMultiplier => _invincibleSimulationSpeedMultiplier;
+
+        internal void Normalize()
+        {
+            _startSpeedMps = Mathf.Max(0f, _startSpeedMps);
+            _fullIntensitySpeedMps = Mathf.Max(_startSpeedMps + 0.01f, _fullIntensitySpeedMps);
+            _minimumEmissionMultiplier = Mathf.Max(0f, _minimumEmissionMultiplier);
+            _maximumEmissionMultiplier = Mathf.Max(_minimumEmissionMultiplier, _maximumEmissionMultiplier);
+            _invincibleEmissionMultiplier = Mathf.Max(0.01f, _invincibleEmissionMultiplier);
+            _invincibleThicknessMultiplier = Mathf.Max(0.01f, _invincibleThicknessMultiplier);
+            _invincibleLengthMultiplier = Mathf.Max(0.01f, _invincibleLengthMultiplier);
+            _invincibleSpeedMultiplier = Mathf.Max(0.01f, _invincibleSpeedMultiplier);
+            _invincibleSimulationSpeedMultiplier = Mathf.Max(0.01f, _invincibleSimulationSpeedMultiplier);
+        }
+
+        internal void Validate(List<string> errors)
+        {
+            if (_fullIntensitySpeedMps <= _startSpeedMps) errors.Add("Bike/Exhaust FullIntensitySpeed must exceed StartSpeed.");
+            if (_maximumEmissionMultiplier < _minimumEmissionMultiplier) errors.Add("Bike/Exhaust emission multiplier range is reversed.");
+            RequirePositive(errors, "Bike/Exhaust/InvincibleEmissionMultiplier", _invincibleEmissionMultiplier);
+            RequirePositive(errors, "Bike/Exhaust/InvincibleThicknessMultiplier", _invincibleThicknessMultiplier);
+            RequirePositive(errors, "Bike/Exhaust/InvincibleLengthMultiplier", _invincibleLengthMultiplier);
+            RequirePositive(errors, "Bike/Exhaust/InvincibleSpeedMultiplier", _invincibleSpeedMultiplier);
+            RequirePositive(errors, "Bike/Exhaust/InvincibleSimulationSpeedMultiplier", _invincibleSimulationSpeedMultiplier);
         }
     }
 
@@ -880,7 +945,7 @@ public static class GameplayTuningProvider
     {
         if (_cached == null)
         {
-            _cached = Resources.Load<GameplayTuning>(GameplayTuning.ResourcePath);
+            _cached = Resources.Load<GameplayTuning>(GameplayTuning.RESOURCE_PATH);
         }
 
         tuning = _cached;
@@ -891,7 +956,7 @@ public static class GameplayTuningProvider
 
         if (!_hasLoggedMissingAsset)
         {
-            Debug.LogError($"Gameplay tuning is missing at Resources/{GameplayTuning.ResourcePath}.asset. Gameplay components that require it will be disabled.");
+            Debug.LogError($"Gameplay tuning is missing at Resources/{GameplayTuning.RESOURCE_PATH}.asset. Gameplay components that require it will be disabled.");
             _hasLoggedMissingAsset = true;
         }
 

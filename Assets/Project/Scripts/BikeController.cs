@@ -112,6 +112,7 @@ public class BikeController : MonoBehaviour
     public float VisualLeanDegrees => _currentVisualLean;
     public float VisualPitchDegrees => _visualPitch;
     public bool IsAirborne => HasConfiguredWheel() && !HasGroundedWheel();
+    public bool IsGoalReached => _isGoalReached;
 
     // ゴール到達後はプレイヤー入力を無視し、同じ横移動制御で中央へ寄せる。
     public void OnGoalReached()

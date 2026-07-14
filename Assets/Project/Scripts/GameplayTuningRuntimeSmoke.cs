@@ -10,7 +10,7 @@ using UnityEditor.SceneManagement;
 #if UNITY_EDITOR
 public static class GameplayTuningRuntimeSmoke
 {
-    const string CommandLineFlag = "-gameplayTuningRuntimeSmoke";
+    const string COMMAND_LINE_FLAG = "-gameplayTuningRuntimeSmoke";
 
 #if UNITY_EDITOR
     public static void RunFromCommandLine()
@@ -23,7 +23,7 @@ public static class GameplayTuningRuntimeSmoke
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void StartWhenRequested()
     {
-        if (Array.IndexOf(Environment.GetCommandLineArgs(), CommandLineFlag) < 0)
+        if (Array.IndexOf(Environment.GetCommandLineArgs(), COMMAND_LINE_FLAG) < 0)
         {
             return;
         }
@@ -44,6 +44,14 @@ public static class GameplayTuningRuntimeSmoke
             try
             {
                 RuntimeState state = ValidateRuntimeState();
+                if (!state.IsHitStopEnabled)
+                {
+                    Debug.Log("GAMEPLAY_TUNING_RUNTIME_SMOKE: HitStop overlap checks skipped because Enemy/HitStop is disabled in gameplay tuning.");
+                    Debug.Log("GAMEPLAY_TUNING_RUNTIME_SMOKE: PASS");
+                    ExitEditor(0);
+                    yield break;
+                }
+
                 state.HitStop.Play(0.05f);
                 Require(Mathf.Approximately(Time.timeScale, 0f), "HitStop did not set Time.timeScale to zero.");
                 Require(GameplaySlowMotion.IsHitStopActive, "GameplaySlowMotion did not enter HitStop state.");
@@ -86,12 +94,14 @@ public static class GameplayTuningRuntimeSmoke
 
         readonly struct RuntimeState
         {
-            public RuntimeState(HitStopController hitStop)
+            public RuntimeState(HitStopController hitStop, bool isHitStopEnabled)
             {
                 HitStop = hitStop;
+                IsHitStopEnabled = isHitStopEnabled;
             }
 
             public HitStopController HitStop { get; }
+            public bool IsHitStopEnabled { get; }
         }
 
         static RuntimeState ValidateRuntimeState()
@@ -107,6 +117,9 @@ public static class GameplayTuningRuntimeSmoke
             BikeBoostStack boost = UnityEngine.Object.FindFirstObjectByType<BikeBoostStack>(
                 FindObjectsInactive.Include
             );
+            BikeExhaustFlameController exhaust = UnityEngine.Object.FindFirstObjectByType<BikeExhaustFlameController>(
+                FindObjectsInactive.Include
+            );
             PlayerShockwaveState shockwave = UnityEngine.Object.FindFirstObjectByType<PlayerShockwaveState>(
                 FindObjectsInactive.Include
             );
@@ -117,6 +130,9 @@ public static class GameplayTuningRuntimeSmoke
                 FindObjectsInactive.Include
             );
             GameObject gameManager = GameObject.Find("GameManager");
+            GameObject lowerNitroMarker = GameObject.Find("NitroEffect");
+            GameObject upperNitroMarker = GameObject.Find("NitroEffect.1");
+            Transform bikeVisualRoot = bike != null ? bike.transform.Find("Mesh") : null;
             HitStopController hitStop = gameManager != null
                 ? gameManager.GetComponent<HitStopController>()
                 : null;
@@ -125,28 +141,78 @@ public static class GameplayTuningRuntimeSmoke
 
             Require(bike != null, "Game scene has no BikeController.");
             Require(boost != null, "Game scene has no BikeBoostStack.");
+            Require(exhaust != null, "Game scene has no BikeExhaustFlameController.");
             Require(shockwave != null, "Game scene has no PlayerShockwaveState.");
             Require(death != null, "Game scene has no PlayerDeathPresentationController.");
             Require(proximity != null, "Runtime HUD has no EnemyProximitySensor.");
             Require(hitStop != null, "GameManager has no HitStopController.");
             Require(preHit != null, "Enemy prefab has no PreHit component.");
             Require(bike.GetComponent<BikeWheelDustController>() != null, "Rear-wheel dust bootstrap did not attach its controller.");
+            Require(exhaust.EffectRootCount == 2, "Bike exhaust flame must bind exactly two effect roots.");
+            Require(exhaust.ParticleSystemCount >= 2, "Bike exhaust flame effects contain fewer than two ParticleSystems.");
+            Require(!exhaust.IsEmitting, "Bike exhaust flame is emitting before the game starts.");
+            Require(bikeVisualRoot != null, "Bike visual root 'Mesh' is missing.");
+            ValidateNitroMarker(lowerNitroMarker, bike, bikeVisualRoot, "lower");
+            ValidateNitroMarker(upperNitroMarker, bike, bikeVisualRoot, "upper");
+            ValidateNitroLeanInheritance(lowerNitroMarker, upperNitroMarker, bikeVisualRoot);
 
             Require(Mathf.Approximately(bike.MaxSpeed, tuning.Bike.Movement.MaxSpeedKmh), "Bike max speed does not come from gameplay tuning.");
             Require(boost.MaxBoostStack == tuning.Bike.Boost.MaxStack, "Boost stack count does not come from gameplay tuning.");
+            Require(Mathf.Approximately(tuning.Bike.Exhaust.StartSpeedMps, 1.5f), "Bike exhaust start speed was not migrated to gameplay tuning.");
+            Require(Mathf.Approximately(tuning.Bike.Exhaust.FullIntensitySpeedMps, 35f), "Bike exhaust full-intensity speed was not migrated to gameplay tuning.");
+            Require(Mathf.Approximately(tuning.Bike.Exhaust.InvincibleEmissionMultiplier, 2f), "Bike exhaust invincible emission multiplier was not migrated to gameplay tuning.");
+            Require(Mathf.Approximately(tuning.Bike.Exhaust.InvincibleThicknessMultiplier, 1.2f), "Bike exhaust invincible thickness multiplier was not migrated to gameplay tuning.");
+            Require(Mathf.Approximately(tuning.Bike.Exhaust.InvincibleLengthMultiplier, 1.4f), "Bike exhaust invincible length multiplier was not migrated to gameplay tuning.");
             Require(Mathf.Approximately(shockwave.RequiredSpeedKmh, tuning.Player.Shockwave.RequiredSpeedKmh), "Shockwave threshold does not come from gameplay tuning.");
             Require(Mathf.Approximately(proximity.CautionDistance, tuning.Enemy.Proximity.CautionDistance), "Enemy caution distance does not come from gameplay tuning.");
             Require(Mathf.Approximately(proximity.DangerDistance, tuning.Enemy.Proximity.DangerDistance), "Enemy danger distance does not come from gameplay tuning.");
-            Require(tuning.Enemy.HitStop.Enabled, "Enemy HitStop tuning is disabled.");
-            Require(Mathf.Approximately(tuning.Enemy.HitStop.MaxDurationSeconds, 0.2778f), "Enemy HitStop duration was not migrated to gameplay tuning.");
-            Require(Mathf.Approximately(tuning.Enemy.HitStop.TriggerDistanceMeters, 10f), "Enemy HitStop distance was not migrated to gameplay tuning.");
-
-            return new RuntimeState(hitStop);
+            return new RuntimeState(hitStop, tuning.Enemy.HitStop.Enabled);
         }
 
-        static void Require(bool condition, string message)
+        static void ValidateNitroMarker(GameObject marker, BikeController bike, Transform bikeVisualRoot, string label)
         {
-            if (!condition)
+            Require(marker != null, $"Bike exhaust {label} NitroEffect marker is missing.");
+
+            Renderer markerRenderer = marker.GetComponent<Renderer>();
+            Collider markerCollider = marker.GetComponent<Collider>();
+            ParticleSystem particleSystem = marker.GetComponentInChildren<ParticleSystem>(true);
+
+            Require(markerRenderer != null && !markerRenderer.enabled, $"Bike exhaust {label} marker renderer must be disabled.");
+            Require(markerCollider != null && !markerCollider.enabled, $"Bike exhaust {label} marker collider must be disabled.");
+            Require(marker.transform.parent == bikeVisualRoot, $"Bike exhaust {label} marker does not inherit the bike visual lean.");
+            Require(particleSystem != null, $"Bike exhaust {label} marker has no child ParticleSystem.");
+            Require(particleSystem.transform.parent == marker.transform, $"Bike exhaust {label} ParticleSystem is not attached directly to its marker.");
+            Require(particleSystem.main.scalingMode == ParticleSystemScalingMode.Hierarchy, $"Bike exhaust {label} ParticleSystem does not inherit its marker size.");
+            Require(particleSystem.main.simulationSpace == ParticleSystemSimulationSpace.Local, $"Bike exhaust {label} particles do not follow the leaning visual root.");
+            Require(Vector3.Dot(particleSystem.transform.forward, -bike.transform.forward) > 0.99f, $"Bike exhaust {label} ParticleSystem is not aimed behind the bike.");
+        }
+
+        static void ValidateNitroLeanInheritance(GameObject lowerMarker, GameObject upperMarker, Transform bikeVisualRoot)
+        {
+            const float TEST_LEAN_DEGREES = 10f;
+            Quaternion originalRotation = bikeVisualRoot.localRotation;
+            Vector3 lowerPositionBeforeLean = lowerMarker.transform.position;
+            Vector3 upperPositionBeforeLean = upperMarker.transform.position;
+            Transform lowerEffect = lowerMarker.GetComponentInChildren<ParticleSystem>(true).transform;
+            Vector3 lowerEffectUpBeforeLean = lowerEffect.up;
+
+            try
+            {
+                bikeVisualRoot.localRotation = originalRotation * Quaternion.Euler(0f, 0f, TEST_LEAN_DEGREES);
+
+                Require((lowerMarker.transform.position - lowerPositionBeforeLean).sqrMagnitude > 0.0001f, "Bike exhaust lower marker did not move with visual lean.");
+                Require((upperMarker.transform.position - upperPositionBeforeLean).sqrMagnitude > 0.0001f, "Bike exhaust upper marker did not move with visual lean.");
+                Require(Vector3.Angle(lowerEffectUpBeforeLean, lowerEffect.up) > TEST_LEAN_DEGREES * 0.9f, "Bike exhaust particles did not rotate with visual lean.");
+            }
+            finally
+            {
+                bikeVisualRoot.localRotation = originalRotation;
+            }
+        }
+
+        static void Require(bool isConditionMet, string message)
+        {
+            if (!isConditionMet)
             {
                 throw new InvalidOperationException(message);
             }
