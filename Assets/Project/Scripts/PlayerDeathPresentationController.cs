@@ -7,7 +7,7 @@ using UnityEngine.UI;
 public class PlayerDeathPresentationController : MonoBehaviour
 {
     const float MIN_SEQUENCE_DURATION = 1f;
-    const float MAX_SEQUENCE_DURATION = 3f;
+    const float MAX_SEQUENCE_DURATION = 6f;
 
     [Header("Rider Ragdoll")]
     [SerializeField] Transform _riderRoot;
@@ -17,8 +17,8 @@ public class PlayerDeathPresentationController : MonoBehaviour
     [SerializeField] GameObject _explosionEffectPrefab;
 
     [Header("UI")]
-    [SerializeField] string _zeroSpeedReasonText = "速度不足";
-    [SerializeField] string _lowSpeedEnemyContactReasonText = "速度不足で接触";
+    [SerializeField] Sprite _gameOverGameSprite;
+    [SerializeField] Sprite _gameOverOverSprite;
 
     GameplayTuning.PlayerDeathTuning _tuning;
     float _sequenceDuration => _tuning.SequenceDuration;
@@ -38,7 +38,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
     bool _isExplosionCoreFillEnabled => _tuning.ExplosionCoreFillEnabled;
     float _explosionCoreFillScale => _tuning.ExplosionCoreFillScale;
     float _explosionCoreFillDuration => _tuning.ExplosionCoreFillDuration;
-    bool _isCameraFocusOnRiderEnabled => _tuning.CameraFocusOnRiderEnabled;
+    bool _isCameraFocusOnBikeEnabled => _tuning.CameraFocusOnBikeEnabled;
     Vector3 _cameraFollowOffset => _tuning.CameraFollowOffset;
     float _cameraFollowSmooth => _tuning.CameraFollowSmooth;
     float _cameraShakeDuration => _tuning.CameraShakeDuration;
@@ -52,7 +52,10 @@ public class PlayerDeathPresentationController : MonoBehaviour
     Animator[] _animators;
     WheelCollider[] _wheelColliders;
     BikeRiderPoseController _riderPoseController;
+    BikeBreakApartPresentation _bikeBreakApartPresentation;
     bool _isPlaying;
+
+    public bool HasGameOverSprites => _gameOverGameSprite != null && _gameOverOverSprite != null;
 
     void Awake()
     {
@@ -68,6 +71,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
         _bikeBoostStack = GetComponent<BikeBoostStack>();
         _bikeExhaustFlameController = GetComponent<BikeExhaustFlameController>();
         _shockwaveAuraView = GetComponent<ShockwaveAuraView>();
+        _bikeBreakApartPresentation = GetComponent<BikeBreakApartPresentation>();
         _animators = GetComponentsInChildren<Animator>(true);
         _wheelColliders = GetComponentsInChildren<WheelCollider>(true);
         if (_riderRoot == null || _riderAnimator == null)
@@ -82,7 +86,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
         }
     }
 
-    public bool TryPlay(DeathCauseType deathCauseType, string gameOverSceneName, Vector3 impactSourcePosition)
+    public bool TryPlay(DeathCauseType _, string gameOverSceneName, Vector3 impactSourcePosition)
     {
         if (_tuning == null)
         {
@@ -101,27 +105,34 @@ public class PlayerDeathPresentationController : MonoBehaviour
         }
 
         _isPlaying = true;
-        StartCoroutine(PlayRoutine(deathCauseType, gameOverSceneName, impactSourcePosition));
+        StartCoroutine(PlayRoutine(gameOverSceneName, impactSourcePosition));
         return true;
     }
 
-    IEnumerator PlayRoutine(DeathCauseType deathCauseType, string gameOverSceneName, Vector3 impactSourcePosition)
+    IEnumerator PlayRoutine(string gameOverSceneName, Vector3 impactSourcePosition)
     {
         DisableGameplayComponents();
-        Transform cameraTarget = PrepareRiderRagdoll();
+        PrepareRiderRagdoll();
         ApplyBikeDeathImpulse();
+        Transform cameraTarget = BreakBikeApart();
         SpawnExplosionEffect(impactSourcePosition);
 
         Canvas canvas = CreatePresentationCanvas();
         Image flashImage = CreateScreenImage(canvas.transform, "DeathFlash", Color.white);
         Image fadeImage = CreateScreenImage(canvas.transform, "DeathFade", Color.clear);
-        Image reasonPanel = CreateReasonPanel(canvas.transform);
-        Text reasonText = CreateReasonText(canvas.transform, GetReasonText(deathCauseType));
+        Image gameOverPanel = CreateGameOverPanel(canvas.transform);
+        Image gameWordImage = CreateGameOverWordImage(canvas.transform, "GameOverGame", _gameOverGameSprite, -190f);
+        Image overWordImage = CreateGameOverWordImage(canvas.transform, "GameOverOver", _gameOverOverSprite, 190f);
+        Text fallbackText = HasGameOverSprites ? null : CreateFallbackGameOverText(canvas.transform);
+        if (!HasGameOverSprites)
+        {
+            Debug.LogError("Death presentation requires both Game Over word sprites; using the text fallback.", this);
+        }
 
         Camera targetCamera = FindPresentationCamera();
         if (targetCamera != null)
         {
-            if (_isCameraFocusOnRiderEnabled && cameraTarget != null)
+            if (_isCameraFocusOnBikeEnabled && cameraTarget != null)
             {
                 StartCoroutine(FollowCameraRoutine(targetCamera, cameraTarget, Mathf.Clamp(_sequenceDuration, MIN_SEQUENCE_DURATION, MAX_SEQUENCE_DURATION)));
             }
@@ -137,7 +148,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             float progress = Mathf.Clamp01(elapsed / duration);
-            UpdatePresentationUi(flashImage, fadeImage, reasonPanel, reasonText, progress);
+            UpdatePresentationUi(flashImage, fadeImage, gameOverPanel, gameWordImage, overWordImage, fallbackText, progress);
             yield return null;
         }
 
@@ -183,11 +194,11 @@ public class PlayerDeathPresentationController : MonoBehaviour
         }
     }
 
-    Transform PrepareRiderRagdoll()
+    void PrepareRiderRagdoll()
     {
         if (_riderRoot == null)
         {
-            return transform;
+            return;
         }
 
         Vector3 inheritedVelocity = _rb != null ? _rb.linearVelocity : Vector3.zero;
@@ -202,14 +213,23 @@ public class PlayerDeathPresentationController : MonoBehaviour
 
         if (ragdoll.Bodies == null || ragdoll.Bodies.Length == 0)
         {
-            return _riderRoot;
+            return;
         }
 
         _riderRoot.SetParent(null, true);
         DisableRiderControlComponents(_riderRoot);
-        Transform focusTarget = ragdoll.FocusTarget;
         ApplyRiderImpulse(ragdoll.Bodies, inheritedVelocity);
-        return focusTarget != null ? focusTarget : _riderRoot;
+    }
+
+    Transform BreakBikeApart()
+    {
+        if (_bikeBreakApartPresentation == null)
+        {
+            Debug.LogError("PlayerDeathPresentationController requires BikeBreakApartPresentation for the death sequence.", this);
+            return transform;
+        }
+
+        return _bikeBreakApartPresentation.BreakApart(_rb, _tuning);
     }
 
     static void DisableRiderControlComponents(Transform riderRoot)
@@ -656,15 +676,15 @@ public class PlayerDeathPresentationController : MonoBehaviour
         return image;
     }
 
-    static Image CreateReasonPanel(Transform parent)
+    static Image CreateGameOverPanel(Transform parent)
     {
-        GameObject panelObject = new GameObject("DeathReasonPanel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        GameObject panelObject = new GameObject("GameOverPanel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         panelObject.transform.SetParent(parent, false);
 
         RectTransform rectTransform = panelObject.GetComponent<RectTransform>();
         rectTransform.anchorMin = new Vector2(0.5f, 0.34f);
         rectTransform.anchorMax = new Vector2(0.5f, 0.34f);
-        rectTransform.sizeDelta = new Vector2(760f, 96f);
+        rectTransform.sizeDelta = new Vector2(820f, 210f);
         rectTransform.anchoredPosition = Vector2.zero;
 
         Image image = panelObject.GetComponent<Image>();
@@ -673,19 +693,39 @@ public class PlayerDeathPresentationController : MonoBehaviour
         return image;
     }
 
-    static Text CreateReasonText(Transform parent, string reason)
+    static Image CreateGameOverWordImage(Transform parent, string objectName, Sprite sprite, float positionX)
     {
-        GameObject textObject = new GameObject("DeathReasonText", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text), typeof(Outline));
+        GameObject imageObject = new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        imageObject.transform.SetParent(parent, false);
+
+        RectTransform rectTransform = imageObject.GetComponent<RectTransform>();
+        rectTransform.anchorMin = new Vector2(0.5f, 0.34f);
+        rectTransform.anchorMax = new Vector2(0.5f, 0.34f);
+        rectTransform.sizeDelta = new Vector2(370f, 162f);
+        rectTransform.anchoredPosition = new Vector2(positionX, 0f);
+
+        Image image = imageObject.GetComponent<Image>();
+        image.sprite = sprite;
+        image.preserveAspect = true;
+        image.color = Color.clear;
+        image.raycastTarget = false;
+        image.enabled = sprite != null;
+        return image;
+    }
+
+    static Text CreateFallbackGameOverText(Transform parent)
+    {
+        GameObject textObject = new GameObject("GameOverFallbackText", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text), typeof(Outline));
         textObject.transform.SetParent(parent, false);
 
         RectTransform rectTransform = textObject.GetComponent<RectTransform>();
         rectTransform.anchorMin = new Vector2(0.5f, 0.34f);
         rectTransform.anchorMax = new Vector2(0.5f, 0.34f);
-        rectTransform.sizeDelta = new Vector2(720f, 88f);
+        rectTransform.sizeDelta = new Vector2(760f, 180f);
         rectTransform.anchoredPosition = Vector2.zero;
 
         Text text = textObject.GetComponent<Text>();
-        text.text = reason;
+        text.text = "GAME OVER";
         text.font = Font.CreateDynamicFontFromOSFont(new[] { "Yu Gothic UI", "Yu Gothic", "Meiryo", "Arial" }, 64);
         text.fontSize = 64;
         text.fontStyle = FontStyle.Bold;
@@ -705,7 +745,14 @@ public class PlayerDeathPresentationController : MonoBehaviour
         return text;
     }
 
-    static void UpdatePresentationUi(Image flashImage, Image fadeImage, Image reasonPanel, Text reasonText, float progress)
+    static void UpdatePresentationUi(
+        Image flashImage,
+        Image fadeImage,
+        Image gameOverPanel,
+        Image gameWordImage,
+        Image overWordImage,
+        Text fallbackText,
+        float progress)
     {
         if (flashImage != null)
         {
@@ -718,26 +765,27 @@ public class PlayerDeathPresentationController : MonoBehaviour
             fadeImage.color = new Color(0f, 0f, 0f, fadeAlpha);
         }
 
-        if (reasonPanel != null)
+        if (gameOverPanel != null)
         {
             float panelAlpha = Mathf.Lerp(0f, 0.74f, Mathf.Clamp01((progress - 0.12f) / 0.12f));
-            reasonPanel.color = new Color(0f, 0f, 0f, panelAlpha);
+            gameOverPanel.color = new Color(0f, 0f, 0f, panelAlpha);
         }
 
-        if (reasonText != null)
+        float titleAlpha = Mathf.Clamp01((progress - 0.12f) / 0.12f);
+        if (gameWordImage != null)
         {
-            float textAlpha = Mathf.Clamp01((progress - 0.12f) / 0.12f);
-            reasonText.color = new Color(1f, 0.92f, 0.55f, textAlpha);
+            gameWordImage.color = new Color(1f, 1f, 1f, titleAlpha);
         }
-    }
 
-    string GetReasonText(DeathCauseType deathCauseType)
-    {
-        return deathCauseType switch
+        if (overWordImage != null)
         {
-            DeathCauseType.LowSpeedEnemyContact => _lowSpeedEnemyContactReasonText,
-            _ => _zeroSpeedReasonText
-        };
+            overWordImage.color = new Color(1f, 1f, 1f, titleAlpha);
+        }
+
+        if (fallbackText != null)
+        {
+            fallbackText.color = new Color(1f, 0.92f, 0.55f, titleAlpha);
+        }
     }
 
 }

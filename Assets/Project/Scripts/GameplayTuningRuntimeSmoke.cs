@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -126,6 +127,9 @@ public static class GameplayTuningRuntimeSmoke
             PlayerDeathPresentationController death = UnityEngine.Object.FindFirstObjectByType<PlayerDeathPresentationController>(
                 FindObjectsInactive.Include
             );
+            BikeBreakApartPresentation bikeBreakApart = UnityEngine.Object.FindFirstObjectByType<BikeBreakApartPresentation>(
+                FindObjectsInactive.Include
+            );
             EnemyProximitySensor proximity = UnityEngine.Object.FindFirstObjectByType<EnemyProximitySensor>(
                 FindObjectsInactive.Include
             );
@@ -144,6 +148,9 @@ public static class GameplayTuningRuntimeSmoke
             Require(exhaust != null, "Game scene has no BikeExhaustFlameController.");
             Require(shockwave != null, "Game scene has no PlayerShockwaveState.");
             Require(death != null, "Game scene has no PlayerDeathPresentationController.");
+            Require(bikeBreakApart != null, "Game scene has no BikeBreakApartPresentation.");
+            Require(bikeBreakApart.SourcePieceCount >= 2, "Bike breakup source has fewer than two active mesh parts.");
+            Require(death.HasGameOverSprites, "Death presentation is missing one or both Game Over sprites.");
             Require(proximity != null, "Runtime HUD has no EnemyProximitySensor.");
             Require(hitStop != null, "GameManager has no HitStopController.");
             Require(preHit != null, "Enemy prefab has no PreHit component.");
@@ -166,7 +173,44 @@ public static class GameplayTuningRuntimeSmoke
             Require(Mathf.Approximately(shockwave.RequiredSpeedKmh, tuning.Player.Shockwave.RequiredSpeedKmh), "Shockwave threshold does not come from gameplay tuning.");
             Require(Mathf.Approximately(proximity.CautionDistance, tuning.Enemy.Proximity.CautionDistance), "Enemy caution distance does not come from gameplay tuning.");
             Require(Mathf.Approximately(proximity.DangerDistance, tuning.Enemy.Proximity.DangerDistance), "Enemy danger distance does not come from gameplay tuning.");
+            ValidateBikeBreakup(bike, bikeBreakApart, tuning.Player.Death);
+            ValidateDeathGameOverUi(death, bike);
             return new RuntimeState(hitStop, tuning.Enemy.HitStop.Enabled);
+        }
+
+        static void ValidateBikeBreakup(
+            BikeController bike,
+            BikeBreakApartPresentation bikeBreakApart,
+            GameplayTuning.PlayerDeathTuning deathTuning)
+        {
+            bike.enabled = false;
+            Rigidbody sourceBody = bike.GetComponent<Rigidbody>();
+            Transform focusTarget = bikeBreakApart.BreakApart(sourceBody, deathTuning);
+
+            Require(bikeBreakApart.IsBroken, "Bike breakup did not enter the broken state.");
+            Require(bikeBreakApart.DetachedPieceCount >= 2, "Bike breakup detached fewer than two pieces.");
+            Require(focusTarget != null && focusTarget == bikeBreakApart.FocusTarget, "Bike breakup did not return its camera focus target.");
+            Require(focusTarget.parent == null, "Bike breakup camera target is still parented to the intact bike.");
+            Require(focusTarget.GetComponent<Rigidbody>() != null, "Bike breakup camera target has no independent Rigidbody.");
+            Collider sourceCollider = sourceBody != null ? sourceBody.GetComponent<Collider>() : null;
+            Require(sourceCollider == null || !sourceCollider.enabled, "Bike breakup left the intact bike collider enabled around detached pieces.");
+        }
+
+        static void ValidateDeathGameOverUi(PlayerDeathPresentationController death, BikeController bike)
+        {
+            Require(
+                death.TryPlay(DeathCauseType.ZeroSpeed, "GameOver", bike.transform.position),
+                "Death presentation refused to start its Game Over sequence.");
+
+            GameObject gameWordObject = GameObject.Find("GameOverGame");
+            GameObject overWordObject = GameObject.Find("GameOverOver");
+            Image gameWord = gameWordObject != null ? gameWordObject.GetComponent<Image>() : null;
+            Image overWord = overWordObject != null ? overWordObject.GetComponent<Image>() : null;
+
+            Require(gameWord != null && gameWord.sprite != null, "Death presentation did not create the Game word sprite.");
+            Require(overWord != null && overWord.sprite != null, "Death presentation did not create the Over word sprite.");
+            Require(GameObject.Find("GameOverFallbackText") == null, "Death presentation unexpectedly used its text fallback.");
+            Require(GameObject.Find("DeathReasonText") == null, "Legacy death-reason text is still present.");
         }
 
         static void ValidateNitroMarker(GameObject marker, BikeController bike, Transform bikeVisualRoot, string label)

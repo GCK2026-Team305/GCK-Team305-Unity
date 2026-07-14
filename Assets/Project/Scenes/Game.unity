@@ -5891,6 +5891,7 @@ GameObject:
   - component: {fileID: 4696088714375243776}
   - component: {fileID: 4696088714375243777}
   - component: {fileID: 4696088714375243778}
+  - component: {fileID: 4696088714375243780}
   - component: {fileID: 4696088714375243779}
   m_Layer: 6
   m_Name: SuperMotors_8_
@@ -6046,8 +6047,21 @@ MonoBehaviour:
   _riderRoot: {fileID: 740932861}
   _riderAnimator: {fileID: 740932862}
   _explosionEffectPrefab: {fileID: 1864017516657732696, guid: 8bd0d38e61c0312429e415a26068fa8f, type: 3}
-  _zeroSpeedReasonText: "\u901F\u5EA6\u4E0D\u8DB3"
-  _lowSpeedEnemyContactReasonText: "\u901F\u5EA6\u4E0D\u8DB3\u3067\u63A5\u89E6"
+  _gameOverGameSprite: {fileID: 21300000, guid: f8a37b5176da4b508c857a291d541e01, type: 3}
+  _gameOverOverSprite: {fileID: 21300000, guid: a3e93644a5ab4c8c91f5908d5a93c728, type: 3}
+--- !u!114 &4696088714375243780
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4696088714375243770}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6d056a070a34b0abb86b0241c1420c9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _intactBikeVisual: {fileID: 2061411214}
 --- !u!114 &4696088714375243779
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -100,11 +100,16 @@ MonoBehaviour:
       _gameOverSpeedKmh: 20
       _duration: 0.25
     _death:
-      _sequenceDuration: 2.2
+      _sequenceDuration: 4.2
       _effectLifetime: 2.6
       _bikeVelocityChange: {x: -5, y: 8, z: 7}
       _bikeAngularVelocity: {x: 8, y: 2, z: -6}
       _disableWheelColliders: 1
+      _bikeBreakupPieceMass: 4
+      _bikeBreakupOutwardSpeed: 7
+      _bikeBreakupUpwardSpeed: 6
+      _bikeBreakupForwardSpeed: 4
+      _bikeBreakupAngularSpeed: 11
       _riderVelocityChange: {x: 0, y: 14, z: 12}
       _riderAngularVelocity: {x: 6, y: 4, z: -3}
       _riderTotalMass: 65
@@ -117,7 +122,7 @@ MonoBehaviour:
       _explosionCoreFillEnabled: 1
       _explosionCoreFillScale: 1.1
       _explosionCoreFillDuration: 1.35
-      _cameraFocusOnRiderEnabled: 1
+      _cameraFocusOnBikeEnabled: 1
       _cameraFollowOffset: {x: 0, y: 2.1, z: -5.5}
       _cameraFollowSmooth: 12
       _cameraShakeDuration: 0.45
