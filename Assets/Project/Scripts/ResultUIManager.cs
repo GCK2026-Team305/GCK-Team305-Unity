@@ -113,7 +113,7 @@ public class ResultUIManager : BaseUIManager
         {
             if (_slideElements[i] != null)
             {
-                // ★ここで親クラス(BaseUIManager)の SlideElementRoutine を呼び出します！
+                // ここで親クラス(BaseUIManager)の SlideElementRoutine を呼び出します！
                 Vector2 startPos = new Vector2(_startPosX, _slideElements[i].anchoredPosition.y);
                 Vector2 targetPos = new Vector2(0f, _slideElements[i].anchoredPosition.y);
 
@@ -160,11 +160,17 @@ public class ResultUIManager : BaseUIManager
     /// </summary>
     private IEnumerator TitleReturnTransitionRoutine()
     {
-        // ★親クラス(BaseUIManager)のフェード処理を呼んで待つだけ！
         yield return StartCoroutine(FadeOutRoutine());
+
+        PauseManager.ResetPauseState();
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.ResetBattleCounts();
+        }
 
         SceneManager.LoadScene(_titleReturnSceneName);
     }
+
 
     /// <summary>
     /// カメラを置き去りにしてプレイヤーが走り去り、フェード後に遷移するコルーチン
@@ -200,7 +206,7 @@ public class ResultUIManager : BaseUIManager
             yield return null;
         }
 
-        // 3. ★親クラス(BaseUIManager)のフェード処理を呼んで待つだけ！
+        // 3. 親クラス(BaseUIManager)のフェード処理を呼ぶ
         yield return StartCoroutine(FadeOutRoutine());
 
         // 4. 次のシーン（ステージ）へ遷移
