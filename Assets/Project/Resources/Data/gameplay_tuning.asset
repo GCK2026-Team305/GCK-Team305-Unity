@@ -16,7 +16,7 @@ MonoBehaviour:
     _movement:
       _maxSpeedKmh: 645
       _maxMotorTorque: 1
-      _initialBoostTargetSpeedKmh: 80
+      _initialBoostTargetSpeedKmh: 70
       _initialBoostAcceleration: 20
       _maxLateralSpeed: 10
       _lateralAcceleration: 18
@@ -28,9 +28,9 @@ MonoBehaviour:
       _headingDamping: 6
       _airbornePitchSpring: 10
       _airbornePitchDamping: 5
-      _maxLeanAngle: 18
+      _maxLeanAngle: 25
       _steeringLeanBias: 0.75
-      _visualSmoothTime: 0.16
+      _visualSmoothTime: 0.5
       _maxVisualYaw: 3
       _maxAccelerationPitch: 2
       _maxFrontVisualSteer: 4
@@ -45,7 +45,7 @@ MonoBehaviour:
       _power: 8
       _recoveryTime: 3
       _duration: 0.7
-      _invincibleDuration: 0.7
+      _invincibleDuration: 1
     _rider:
       _ikBlendTime: 0.12
       _handPositionWeight: 1
@@ -87,10 +87,10 @@ MonoBehaviour:
       _maxShockwaveSpeedKmh: 300
     _zeroSpeed:
       _armedSpeedKmh: 1
-      _gameOverSpeedKmh: 10
+      _gameOverSpeedKmh: 20
       _duration: 0.25
     _death:
-      _sequenceDuration: 2.8
+      _sequenceDuration: 2.2
       _effectLifetime: 2.6
       _bikeVelocityChange: {x: -5, y: 8, z: 7}
       _bikeAngularVelocity: {x: 8, y: 2, z: -6}
@@ -100,10 +100,10 @@ MonoBehaviour:
       _riderTotalMass: 65
       _ragdollBaseRadius: 0.08
       _ragdollColliderLengthScale: 0.65
-      _explosionScale: 4
-      _explosionPlaybackSpeed: 0.6
+      _explosionScale: 100
+      _explosionPlaybackSpeed: 0.5
       _explosionLocalOffset: {x: 0, y: 0.35, z: 0}
-      _impactPositionWeight: 0.35
+      _impactPositionWeight: 0.3
       _explosionCoreFillEnabled: 1
       _explosionCoreFillScale: 1.1
       _explosionCoreFillDuration: 1.35
@@ -111,34 +111,34 @@ MonoBehaviour:
       _cameraFollowOffset: {x: 0, y: 2.1, z: -5.5}
       _cameraFollowSmooth: 12
       _cameraShakeDuration: 0.45
-      _cameraShakeStrength: 0.18
+      _cameraShakeStrength: 0.4
   _enemy:
     _proximity:
       _updateInterval: 0.1
-      _cautionDistance: 200
-      _dangerDistance: 80
+      _cautionDistance: 400
+      _dangerDistance: 150
       _behindIgnoreDistance: 5
     _breakthrough:
-      _repeatContactDelay: 0.1
+      _repeatContactDelay: 5
     _hitStop:
-      _enabled: 1
-      _maxDurationSeconds: 0.2778
-      _triggerDistanceMeters: 10
+      _enabled: 0
+      _maxDurationSeconds: 0.03
+      _triggerDistanceMeters: 3
     _knockback:
       _ragdollTotalMass: 35
       _ragdollBaseRadius: 0.055
       _ragdollColliderLengthScale: 0.6
-      _inheritedVelocityScale: 0.55
+      _inheritedVelocityScale: 0.45
       _horizontalImpulsePerMps: 0.32
-      _upwardImpulse: 10.5
-      _sideImpulse: 2.25
+      _upwardImpulse: 10
+      _sideImpulse: 2
       _torqueImpulse: 6
-      _cleanupDelay: 10
+      _cleanupDelay: 5
       _enableSlowMotion: 1
-      _slowMotionTimeScale: 0.35
-      _slowMotionDuration: 2
+      _slowMotionTimeScale: 0.18
+      _slowMotionDuration: 0.5
       _slowMotionFadeIn: 0.05
-      _slowMotionFadeOut: 0.25
+      _slowMotionFadeOut: 0.08
       _knockbackDelay: 0.08
   _enemyAttacks:
     _bulletAttack:
@@ -178,8 +178,8 @@ MonoBehaviour:
       _lifetime: 30
       _useRatio: 1
       _slowdownSpeedKmh: 0
-      _slowdownRatio: 15
-      _absoluteDamageKmh: 5
+      _slowdownRatio: 10
+      _absoluteDamageKmh: 10
     _homing:
       _homingTime: 1
       _homingRate: 1
