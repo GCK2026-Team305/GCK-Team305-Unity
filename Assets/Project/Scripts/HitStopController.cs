@@ -38,6 +38,7 @@ public sealed class HitStopController : MonoBehaviour
 
     public void Play(float seconds)
     {
+        Debug.Log(seconds);
         if (!enabled || tuning == null || !tuning.Enabled)
         {
             return;
@@ -48,7 +49,7 @@ public sealed class HitStopController : MonoBehaviour
         {
             return;
         }
-
+        Debug.Log(seconds);
         GameplaySlowMotion.PlayHitStop(duration);
     }
 }
