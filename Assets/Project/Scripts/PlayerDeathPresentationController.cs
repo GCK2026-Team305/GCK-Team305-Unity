@@ -44,30 +44,6 @@ public class PlayerDeathPresentationController : MonoBehaviour
     float _cameraShakeDuration => _tuning.CameraShakeDuration;
     float _cameraShakeStrength => _tuning.CameraShakeStrength;
 
-    GameplayTuning.PlayerDeathTuning _tuning;
-    float _sequenceDuration => _tuning.SequenceDuration;
-    float _effectLifetime => _tuning.EffectLifetime;
-    Vector3 _bikeVelocityChange => _tuning.BikeVelocityChange;
-    Vector3 _bikeAngularVelocity => _tuning.BikeAngularVelocity;
-    bool _isDisablingWheelCollidersOnDeath => _tuning.DisableWheelColliders;
-    Vector3 _riderVelocityChange => _tuning.RiderVelocityChange;
-    Vector3 _riderAngularVelocity => _tuning.RiderAngularVelocity;
-    float _riderTotalMass => _tuning.RiderTotalMass;
-    float _ragdollBaseRadius => _tuning.RagdollBaseRadius;
-    float _ragdollColliderLengthScale => _tuning.RagdollColliderLengthScale;
-    float _explosionScale => _tuning.ExplosionScale;
-    float _explosionPlaybackSpeed => _tuning.ExplosionPlaybackSpeed;
-    Vector3 _explosionLocalOffset => _tuning.ExplosionLocalOffset;
-    float _impactPositionWeight => _tuning.ImpactPositionWeight;
-    bool _isExplosionCoreFillEnabled => _tuning.ExplosionCoreFillEnabled;
-    float _explosionCoreFillScale => _tuning.ExplosionCoreFillScale;
-    float _explosionCoreFillDuration => _tuning.ExplosionCoreFillDuration;
-    bool _isCameraFocusOnRiderEnabled => _tuning.CameraFocusOnRiderEnabled;
-    Vector3 _cameraFollowOffset => _tuning.CameraFollowOffset;
-    float _cameraFollowSmooth => _tuning.CameraFollowSmooth;
-    float _cameraShakeDuration => _tuning.CameraShakeDuration;
-    float _cameraShakeStrength => _tuning.CameraShakeStrength;
-
     Rigidbody _rb;
     BikeController _bikeController;
     BikeBoostStack _bikeBoostStack;
