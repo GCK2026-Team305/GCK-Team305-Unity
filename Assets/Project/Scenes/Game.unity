@@ -4388,6 +4388,63 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1599269840}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1895621557
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 5952912302482034847, guid: 7869cee6476dd854fb5141103a9666f4, type: 3}
+      propertyPath: m_Name
+      value: FallingRock
+      objectReference: {fileID: 0}
+    - target: {fileID: 7646881155306959828, guid: 7869cee6476dd854fb5141103a9666f4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 90
+      objectReference: {fileID: 0}
+    - target: {fileID: 7646881155306959828, guid: 7869cee6476dd854fb5141103a9666f4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 7646881155306959828, guid: 7869cee6476dd854fb5141103a9666f4, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 200
+      objectReference: {fileID: 0}
+    - target: {fileID: 7646881155306959828, guid: 7869cee6476dd854fb5141103a9666f4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7646881155306959828, guid: 7869cee6476dd854fb5141103a9666f4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7646881155306959828, guid: 7869cee6476dd854fb5141103a9666f4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7646881155306959828, guid: 7869cee6476dd854fb5141103a9666f4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7646881155306959828, guid: 7869cee6476dd854fb5141103a9666f4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7646881155306959828, guid: 7869cee6476dd854fb5141103a9666f4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7646881155306959828, guid: 7869cee6476dd854fb5141103a9666f4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7869cee6476dd854fb5141103a9666f4, type: 3}
 --- !u!1001 &1979352518
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6028,7 +6085,7 @@ MonoBehaviour:
   _auraMaxSpeedKmh: 300
   _auraSmooth: 8
   _auraMinColliderRadius: 1
-  _auraMaxColliderRadius: 3
+  _auraMaxColliderRadius: 4
 --- !u!114 &4696088714375243775
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6090,19 +6147,6 @@ MonoBehaviour:
   _explosionEffectPrefab: {fileID: 1864017516657732696, guid: 8bd0d38e61c0312429e415a26068fa8f, type: 3}
   _gameOverGameSprite: {fileID: 21300000, guid: f8a37b5176da4b508c857a291d541e01, type: 3}
   _gameOverOverSprite: {fileID: 21300000, guid: a3e93644a5ab4c8c91f5908d5a93c728, type: 3}
---- !u!114 &4696088714375243780
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4696088714375243770}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c6d056a070a34b0abb86b0241c1420c9, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  _intactBikeVisual: {fileID: 2061411214}
 --- !u!114 &4696088714375243779
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6120,6 +6164,19 @@ MonoBehaviour:
   _effectRoots:
   - {fileID: 691701761}
   - {fileID: 1799334724}
+--- !u!114 &4696088714375243780
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4696088714375243770}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6d056a070a34b0abb86b0241c1420c9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _intactBikeVisual: {fileID: 2061411214}
 --- !u!23 &4698817129982554080
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -7523,3 +7580,4 @@ SceneRoots:
   - {fileID: 2049025611}
   - {fileID: 17257149}
   - {fileID: 1448335456}
+  - {fileID: 1895621557}
