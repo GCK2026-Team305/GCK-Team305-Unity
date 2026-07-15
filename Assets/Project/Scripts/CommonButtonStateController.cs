@@ -13,10 +13,11 @@ public class CommonButtonStateController : MonoBehaviour, IPointerEnterHandler, 
     private Selectable _selectable;
     private bool _isSelected;
     private bool _isPressed;
-    private bool _wasInteractable;
+    private bool _isInteractable;
 
     [Header("�e�L�X�g�ݒ�")]
     [SerializeField] private TextMeshProUGUI _targetText;
+    [SerializeField] private Graphic[] _targetGraphics;
 
     [Header("��Ԃ��Ƃ̕����F")]
     [SerializeField] private Color _normalColor = Color.white;
@@ -42,7 +43,7 @@ public class CommonButtonStateController : MonoBehaviour, IPointerEnterHandler, 
         if (_targetTransform == null) _targetTransform = transform;
 
         _initialScale = _targetTransform.localScale;
-        _wasInteractable = _selectable.interactable;
+        _isInteractable = _selectable.interactable;
         _currentAnimScale = _normalScaleMulti;
         _targetAnimScale = _normalScaleMulti;
     }
@@ -51,17 +52,17 @@ public class CommonButtonStateController : MonoBehaviour, IPointerEnterHandler, 
     {
         if (_selectable != null)
         {
-            if (_wasInteractable != _selectable.interactable)
+            if (_isInteractable != _selectable.interactable)
             {
-                _wasInteractable = _selectable.interactable;
+                _isInteractable = _selectable.interactable;
                 UpdateStateVisuals();
             }
 
             // EventSystem��P��̏��(source of truth)�Ƃ��ď�Ԃ𓯊�
-            bool currentSelected = (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject);
-            if (_isSelected != currentSelected)
+            bool isCurrentlySelected = (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject);
+            if (_isSelected != isCurrentlySelected)
             {
-                _isSelected = currentSelected;
+                _isSelected = isCurrentlySelected;
                 UpdateStateVisuals();
             }
         }
@@ -151,6 +152,25 @@ public class CommonButtonStateController : MonoBehaviour, IPointerEnterHandler, 
             _targetAnimScale = _normalScaleMulti;
         }
 
-        if (_targetText != null) _targetText.color = targetColor;
+        bool hasAppliedToGraphic = false;
+        if (_targetGraphics != null)
+        {
+            for (int i = 0; i < _targetGraphics.Length; i++)
+            {
+                Graphic targetGraphic = _targetGraphics[i];
+                if (targetGraphic == null)
+                {
+                    continue;
+                }
+
+                targetGraphic.color = targetColor;
+                hasAppliedToGraphic = true;
+            }
+        }
+
+        if (!hasAppliedToGraphic && _targetText != null)
+        {
+            _targetText.color = targetColor;
+        }
     }
 }

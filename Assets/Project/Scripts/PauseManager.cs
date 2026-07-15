@@ -1,9 +1,9 @@
 using System;
 using System.Collections;
 using EditorAttributes;
-using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Serialization;
 #if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
 using UnityEngine.InputSystem.UI;
 #endif
@@ -12,36 +12,43 @@ using UnityEngine.UI;
 
 public class PauseManager : MonoBehaviour
 {
-    const string GameBgmResourcePath = "PauseAudio/pause_bgm";
-    const string PauseSeResourcePath = "PauseAudio/se_pause";
+    const string GAME_BGM_RESOURCE_PATH = "PauseAudio/pause_bgm";
+    const string PAUSE_SE_RESOURCE_PATH = "PauseAudio/se_pause";
 
     public static bool IsPaused { get; private set; }
 
-    static PauseManager instance;
+    static PauseManager _instance;
+    static bool _hasLoggedMissingPauseMenuPrefab;
 
-    [SerializeField] KeyCode pauseKey = KeyCode.Escape;
-    [SerializeField, SceneDropdown] string retrySceneName = "Game";
-    [SerializeField, SceneDropdown] string titleSceneName = "TitleScene";
-    [SerializeField, Min(0f)] float fadeDuration = 0.08f;
-    [SerializeField, Range(0f, 1f)] float gameBgmVolume = 0.55f;
-    [SerializeField, Range(0f, 1f)] float pauseBgmVolumeMultiplier = 0.7f;
-    [SerializeField, Range(0f, 1f)] float pauseSeVolume = 0.8f;
+    [FormerlySerializedAs("pauseKey")]
+    [SerializeField] KeyCode _pauseKey = KeyCode.Escape;
+    [FormerlySerializedAs("retrySceneName")]
+    [SerializeField, SceneDropdown] string _retrySceneName = "Game";
+    [FormerlySerializedAs("titleSceneName")]
+    [SerializeField, SceneDropdown] string _titleSceneName = "TitleScene";
+    [FormerlySerializedAs("fadeDuration")]
+    [SerializeField, Min(0f)] float _fadeDuration = 0.08f;
+    [FormerlySerializedAs("gameBgmVolume")]
+    [SerializeField, Range(0f, 1f)] float _gameBgmVolume = 0.55f;
+    [FormerlySerializedAs("pauseBgmVolumeMultiplier")]
+    [SerializeField, Range(0f, 1f)] float _pauseBgmVolumeMultiplier = 0.7f;
+    [FormerlySerializedAs("pauseSeVolume")]
+    [SerializeField, Range(0f, 1f)] float _pauseSeVolume = 0.8f;
 
-    AudioClip gameBgmClip;
-    AudioClip pauseSeClip;
-    AudioSource gameBgmSource;
-    AudioSource pauseSeSource;
-    GameObject pauseCanvasObject;
-    CanvasGroup pauseCanvasGroup;
-    Button resumeButton;
-    Coroutine fadeRoutine;
-    bool hasStartedGameBgm;
+    AudioClip _gameBgmClip;
+    AudioClip _pauseSeClip;
+    AudioSource _gameBgmSource;
+    AudioSource _pauseSeSource;
+    PauseMenuView _pauseMenuView;
+    Coroutine _fadeRoutine;
+    bool _hasStartedGameBgm;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics()
     {
-        instance = null;
+        _instance = null;
         IsPaused = false;
+        _hasLoggedMissingPauseMenuPrefab = false;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -65,7 +72,7 @@ public class PauseManager : MonoBehaviour
 
     static void EnsureManagerForCurrentScene()
     {
-        if (instance != null || FindFirstObjectByType<BikeController>() == null)
+        if (_instance != null || FindFirstObjectByType<BikeController>() == null)
         {
             return;
         }
@@ -80,48 +87,48 @@ public class PauseManager : MonoBehaviour
         GameplaySlowMotion.ResetTimeScale();
         AudioListener.pause = false;
 
-        if (instance != null)
+        if (_instance != null)
         {
-            instance.StopGameBgm();
-            instance.HideMenuImmediately();
+            _instance.StopGameBgm();
+            _instance.HideMenuImmediately();
         }
     }
 
     void Awake()
     {
-        if (instance != null && instance != this)
+        if (_instance != null && _instance != this)
         {
             Destroy(gameObject);
             return;
         }
 
-        instance = this;
+        _instance = this;
         LoadAudioClips();
         CreateAudioSources();
         EnsureEventSystem();
-        BuildMenu();
+        CreateMenuFromPrefab();
         HideMenuImmediately();
     }
 
     void OnDestroy()
     {
-        if (instance != this)
+        if (_instance != this)
         {
             return;
         }
 
         ResetPauseState();
-        instance = null;
+        _instance = null;
     }
 
     void Update()
     {
-        if (!hasStartedGameBgm && GameStartManager.IsGameStarted)
+        if (!_hasStartedGameBgm && GameStartManager.IsGameStarted)
         {
             StartGameBgm();
         }
 
-        if (!Input.GetKeyDown(pauseKey))
+        if (!Input.GetKeyDown(_pauseKey))
         {
             return;
         }
@@ -181,7 +188,7 @@ public class PauseManager : MonoBehaviour
             GameManager.Instance.ResetBattleCounts();
         }
 
-        SceneManager.LoadScene(retrySceneName);
+        SceneManager.LoadScene(_retrySceneName);
     }
 
     public void ReturnToTitle()
@@ -193,295 +200,257 @@ public class PauseManager : MonoBehaviour
             GameManager.Instance.ResetBattleCounts();
         }
 
-        SceneManager.LoadScene(titleSceneName);
+        SceneManager.LoadScene(_titleSceneName);
     }
 
     void LoadAudioClips()
     {
-        gameBgmClip = Resources.Load<AudioClip>(GameBgmResourcePath);
-        pauseSeClip = Resources.Load<AudioClip>(PauseSeResourcePath);
+        _gameBgmClip = Resources.Load<AudioClip>(GAME_BGM_RESOURCE_PATH);
+        _pauseSeClip = Resources.Load<AudioClip>(PAUSE_SE_RESOURCE_PATH);
 
-        if (gameBgmClip == null)
+        if (_gameBgmClip == null)
         {
-            Debug.LogWarning($"Game BGM was not found at Resources/{GameBgmResourcePath}.");
+            Debug.LogWarning($"Game BGM was not found at Resources/{GAME_BGM_RESOURCE_PATH}.");
         }
 
-        if (pauseSeClip == null)
+        if (_pauseSeClip == null)
         {
-            Debug.LogWarning($"Pause SE was not found at Resources/{PauseSeResourcePath}.");
+            Debug.LogWarning($"Pause SE was not found at Resources/{PAUSE_SE_RESOURCE_PATH}.");
         }
     }
 
     void CreateAudioSources()
     {
-        gameBgmSource = gameObject.AddComponent<AudioSource>();
-        gameBgmSource.playOnAwake = false;
-        gameBgmSource.loop = true;
-        gameBgmSource.spatialBlend = 0f;
-        gameBgmSource.ignoreListenerPause = true;
-        gameBgmSource.volume = gameBgmVolume;
+        _gameBgmSource = gameObject.AddComponent<AudioSource>();
+        _gameBgmSource.playOnAwake = false;
+        _gameBgmSource.loop = true;
+        _gameBgmSource.spatialBlend = 0f;
+        _gameBgmSource.ignoreListenerPause = true;
+        _gameBgmSource.volume = _gameBgmVolume;
 
-        pauseSeSource = gameObject.AddComponent<AudioSource>();
-        pauseSeSource.playOnAwake = false;
-        pauseSeSource.spatialBlend = 0f;
-        pauseSeSource.ignoreListenerPause = true;
-        pauseSeSource.volume = pauseSeVolume;
+        _pauseSeSource = gameObject.AddComponent<AudioSource>();
+        _pauseSeSource.playOnAwake = false;
+        _pauseSeSource.spatialBlend = 0f;
+        _pauseSeSource.ignoreListenerPause = true;
+        _pauseSeSource.volume = _pauseSeVolume;
     }
 
     void StartGameBgm()
     {
-        if (gameBgmClip == null || gameBgmSource == null)
+        if (_gameBgmClip == null || _gameBgmSource == null)
         {
             return;
         }
 
-        gameBgmSource.clip = gameBgmClip;
-        gameBgmSource.volume = IsPaused
-            ? gameBgmVolume * pauseBgmVolumeMultiplier
-            : gameBgmVolume;
+        _gameBgmSource.clip = _gameBgmClip;
+        _gameBgmSource.volume = IsPaused
+            ? _gameBgmVolume * _pauseBgmVolumeMultiplier
+            : _gameBgmVolume;
 
-        if (!gameBgmSource.isPlaying)
+        if (!_gameBgmSource.isPlaying)
         {
-            gameBgmSource.Play();
+            _gameBgmSource.Play();
         }
 
-        hasStartedGameBgm = true;
+        _hasStartedGameBgm = true;
     }
 
     void StopGameBgm()
     {
-        if (gameBgmSource != null)
+        if (_gameBgmSource != null)
         {
-            gameBgmSource.Stop();
+            _gameBgmSource.Stop();
         }
 
-        hasStartedGameBgm = false;
+        _hasStartedGameBgm = false;
     }
 
-    void SetGameBgmPaused(bool paused)
+    void SetGameBgmPaused(bool isPaused)
     {
-        if (gameBgmSource == null)
+        if (_gameBgmSource == null)
         {
             return;
         }
 
-        gameBgmSource.volume = paused
-            ? gameBgmVolume * pauseBgmVolumeMultiplier
-            : gameBgmVolume;
+        _gameBgmSource.volume = isPaused
+            ? _gameBgmVolume * _pauseBgmVolumeMultiplier
+            : _gameBgmVolume;
     }
 
     void PlayPauseSe()
     {
-        if (pauseSeClip == null || pauseSeSource == null)
+        if (_pauseSeClip == null || _pauseSeSource == null)
         {
             return;
         }
 
-        pauseSeSource.volume = pauseSeVolume;
-        pauseSeSource.PlayOneShot(pauseSeClip);
+        _pauseSeSource.volume = _pauseSeVolume;
+        _pauseSeSource.PlayOneShot(_pauseSeClip);
     }
 
-    void BuildMenu()
+    void CreateMenuFromPrefab()
     {
-        pauseCanvasObject = new GameObject(
-            "PauseCanvas",
-            typeof(RectTransform),
-            typeof(Canvas),
-            typeof(CanvasScaler),
-            typeof(GraphicRaycaster),
-            typeof(CanvasGroup)
-        );
-        pauseCanvasObject.transform.SetParent(transform, false);
+        PauseMenuView pauseMenuPrefab = Resources.Load<PauseMenuView>(PauseMenuView.RESOURCE_PATH);
+        if (pauseMenuPrefab == null)
+        {
+            LogMissingPauseMenuPrefab(
+                $"PauseManager: missing Resources/{PauseMenuView.RESOURCE_PATH}.prefab. " +
+                "The game can still be resumed with the pause key."
+            );
+            return;
+        }
 
-        Canvas canvas = pauseCanvasObject.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 1000;
+        _pauseMenuView = Instantiate(pauseMenuPrefab, transform, false);
+        _pauseMenuView.name = "PauseCanvas";
+        if (!_pauseMenuView.IsConfigured)
+        {
+            LogMissingPauseMenuPrefab(
+                "PauseManager: the pause menu prefab is missing required CanvasGroup or Button references. " +
+                "The game can still be resumed with the pause key."
+            );
+            return;
+        }
 
-        CanvasScaler scaler = pauseCanvasObject.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1280f, 720f);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
+        _pauseMenuView.ResumeButton.onClick.AddListener(Resume);
+        _pauseMenuView.RetryButton.onClick.AddListener(Retry);
+        _pauseMenuView.ReturnToTitleButton.onClick.AddListener(ReturnToTitle);
+    }
 
-        pauseCanvasGroup = pauseCanvasObject.GetComponent<CanvasGroup>();
+    static void LogMissingPauseMenuPrefab(string message)
+    {
+        if (_hasLoggedMissingPauseMenuPrefab)
+        {
+            return;
+        }
 
-        Image overlay = CreateImage(pauseCanvasObject.transform, "Overlay", new Color(0.01f, 0.01f, 0.012f, 0.72f));
-        RectTransform overlayRect = overlay.GetComponent<RectTransform>();
-        overlayRect.anchorMin = Vector2.zero;
-        overlayRect.anchorMax = Vector2.one;
-        overlayRect.offsetMin = Vector2.zero;
-        overlayRect.offsetMax = Vector2.zero;
-
-        GameObject panelObject = new GameObject("Panel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        panelObject.transform.SetParent(pauseCanvasObject.transform, false);
-
-        RectTransform panelRect = panelObject.GetComponent<RectTransform>();
-        panelRect.anchorMin = new Vector2(0.5f, 0.5f);
-        panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-        panelRect.pivot = new Vector2(0.5f, 0.5f);
-        panelRect.sizeDelta = new Vector2(380f, 300f);
-        panelRect.anchoredPosition = Vector2.zero;
-
-        Image panelImage = panelObject.GetComponent<Image>();
-        panelImage.color = new Color(0.08f, 0.045f, 0.03f, 0.96f);
-
-        TextMeshProUGUI title = CreateText(panelObject.transform, "Title", "PAUSED", 48f, FontStyles.Bold);
-        RectTransform titleRect = title.GetComponent<RectTransform>();
-        titleRect.anchorMin = new Vector2(0.5f, 1f);
-        titleRect.anchorMax = new Vector2(0.5f, 1f);
-        titleRect.pivot = new Vector2(0.5f, 1f);
-        titleRect.sizeDelta = new Vector2(300f, 64f);
-        titleRect.anchoredPosition = new Vector2(0f, -26f);
-
-        resumeButton = CreateButton(panelObject.transform, "ResumeButton", "RESUME", new Vector2(0f, 48f));
-        resumeButton.onClick.AddListener(Resume);
-
-        Button retryButton = CreateButton(panelObject.transform, "RetryButton", "RETRY", new Vector2(0f, -28f));
-        retryButton.onClick.AddListener(Retry);
-
-        Button returnToTitleButton = CreateButton(panelObject.transform, "ReturnToTitleButton", "RETURN TO TITLE", new Vector2(0f, -104f));
-        returnToTitleButton.onClick.AddListener(ReturnToTitle);
+        Debug.LogError(message);
+        _hasLoggedMissingPauseMenuPrefab = true;
     }
 
     void ShowMenu()
     {
-        pauseCanvasObject.SetActive(true);
-        pauseCanvasGroup.interactable = true;
-        pauseCanvasGroup.blocksRaycasts = true;
+        if (_pauseMenuView == null || !_pauseMenuView.IsConfigured)
+        {
+            return;
+        }
+
+        _pauseMenuView.gameObject.SetActive(true);
+        _pauseMenuView.CanvasGroup.interactable = true;
+        _pauseMenuView.CanvasGroup.blocksRaycasts = true;
         StartFade(1f, null);
 
-        if (EventSystem.current != null && resumeButton != null)
+        ClearMenuSelection();
+        if (EventSystem.current != null)
         {
-            EventSystem.current.SetSelectedGameObject(resumeButton.gameObject);
+            EventSystem.current.SetSelectedGameObject(_pauseMenuView.ResumeButton.gameObject);
         }
     }
 
     void HideMenu()
     {
-        pauseCanvasGroup.interactable = false;
-        pauseCanvasGroup.blocksRaycasts = false;
-        StartFade(0f, () => pauseCanvasObject.SetActive(false));
+        if (_pauseMenuView == null || _pauseMenuView.CanvasGroup == null)
+        {
+            return;
+        }
+
+        ClearMenuSelection();
+        _pauseMenuView.CanvasGroup.interactable = false;
+        _pauseMenuView.CanvasGroup.blocksRaycasts = false;
+        StartFade(0f, () =>
+        {
+            if (_pauseMenuView != null)
+            {
+                _pauseMenuView.gameObject.SetActive(false);
+            }
+        });
     }
 
     void HideMenuImmediately()
     {
-        if (fadeRoutine != null)
+        if (_fadeRoutine != null)
         {
-            StopCoroutine(fadeRoutine);
-            fadeRoutine = null;
+            StopCoroutine(_fadeRoutine);
+            _fadeRoutine = null;
         }
 
-        if (pauseCanvasGroup != null)
+        ClearMenuSelection();
+
+        if (_pauseMenuView != null && _pauseMenuView.CanvasGroup != null)
         {
-            pauseCanvasGroup.alpha = 0f;
-            pauseCanvasGroup.interactable = false;
-            pauseCanvasGroup.blocksRaycasts = false;
+            _pauseMenuView.CanvasGroup.alpha = 0f;
+            _pauseMenuView.CanvasGroup.interactable = false;
+            _pauseMenuView.CanvasGroup.blocksRaycasts = false;
         }
 
-        if (pauseCanvasObject != null)
+        if (_pauseMenuView != null)
         {
-            pauseCanvasObject.SetActive(false);
+            _pauseMenuView.gameObject.SetActive(false);
+        }
+    }
+
+    void ClearMenuSelection()
+    {
+        if (EventSystem.current == null || _pauseMenuView == null)
+        {
+            return;
+        }
+
+        GameObject selectedObject = EventSystem.current.currentSelectedGameObject;
+        if (selectedObject != null &&
+            (selectedObject.transform == _pauseMenuView.transform ||
+             selectedObject.transform.IsChildOf(_pauseMenuView.transform)))
+        {
+            EventSystem.current.SetSelectedGameObject(null);
         }
     }
 
     void StartFade(float targetAlpha, Action onComplete)
     {
-        if (fadeRoutine != null)
+        if (_pauseMenuView == null || _pauseMenuView.CanvasGroup == null)
         {
-            StopCoroutine(fadeRoutine);
-        }
-
-        if (fadeDuration <= 0f)
-        {
-            pauseCanvasGroup.alpha = targetAlpha;
             onComplete?.Invoke();
-            fadeRoutine = null;
+            _fadeRoutine = null;
             return;
         }
 
-        fadeRoutine = StartCoroutine(FadeCanvas(targetAlpha, onComplete));
+        if (_fadeRoutine != null)
+        {
+            StopCoroutine(_fadeRoutine);
+        }
+
+        if (_fadeDuration <= 0f)
+        {
+            _pauseMenuView.CanvasGroup.alpha = targetAlpha;
+            onComplete?.Invoke();
+            _fadeRoutine = null;
+            return;
+        }
+
+        _fadeRoutine = StartCoroutine(FadeCanvasRoutine(targetAlpha, onComplete));
     }
 
-    IEnumerator FadeCanvas(float targetAlpha, Action onComplete)
+    IEnumerator FadeCanvasRoutine(float targetAlpha, Action onComplete)
     {
-        float startAlpha = pauseCanvasGroup.alpha;
+        CanvasGroup canvasGroup = _pauseMenuView != null ? _pauseMenuView.CanvasGroup : null;
+        if (canvasGroup == null)
+        {
+            _fadeRoutine = null;
+            yield break;
+        }
+
+        float startAlpha = canvasGroup.alpha;
         float elapsed = 0f;
 
-        while (elapsed < fadeDuration)
+        while (elapsed < _fadeDuration)
         {
             elapsed += Time.unscaledDeltaTime;
-            pauseCanvasGroup.alpha = Mathf.Lerp(startAlpha, targetAlpha, elapsed / fadeDuration);
+            canvasGroup.alpha = Mathf.Lerp(startAlpha, targetAlpha, elapsed / _fadeDuration);
             yield return null;
         }
 
-        pauseCanvasGroup.alpha = targetAlpha;
-        fadeRoutine = null;
+        canvasGroup.alpha = targetAlpha;
+        _fadeRoutine = null;
         onComplete?.Invoke();
-    }
-
-    static Image CreateImage(Transform parent, string name, Color color)
-    {
-        GameObject imageObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        imageObject.transform.SetParent(parent, false);
-
-        Image image = imageObject.GetComponent<Image>();
-        image.color = color;
-        return image;
-    }
-
-    static TextMeshProUGUI CreateText(Transform parent, string name, string text, float fontSize, FontStyles fontStyle)
-    {
-        GameObject textObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-        textObject.transform.SetParent(parent, false);
-
-        TextMeshProUGUI textMesh = textObject.GetComponent<TextMeshProUGUI>();
-        textMesh.text = text;
-        textMesh.fontSize = fontSize;
-        textMesh.fontStyle = fontStyle;
-        textMesh.alignment = TextAlignmentOptions.Center;
-        textMesh.color = new Color(1f, 0.83f, 0.55f, 1f);
-        textMesh.raycastTarget = false;
-        return textMesh;
-    }
-
-    static Button CreateButton(Transform parent, string name, string label, Vector2 anchoredPosition)
-    {
-        GameObject buttonObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
-        buttonObject.transform.SetParent(parent, false);
-
-        RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-        buttonRect.anchorMin = new Vector2(0.5f, 0.5f);
-        buttonRect.anchorMax = new Vector2(0.5f, 0.5f);
-        buttonRect.pivot = new Vector2(0.5f, 0.5f);
-        buttonRect.sizeDelta = new Vector2(290f, 54f);
-        buttonRect.anchoredPosition = anchoredPosition;
-
-        Image image = buttonObject.GetComponent<Image>();
-        image.color = new Color(0.95f, 0.36f, 0.08f, 0.9f);
-
-        Button button = buttonObject.GetComponent<Button>();
-        button.targetGraphic = image;
-
-        ColorBlock colors = button.colors;
-        colors.normalColor = new Color(0.95f, 0.36f, 0.08f, 0.9f);
-        colors.highlightedColor = new Color(1f, 0.55f, 0.16f, 1f);
-        colors.pressedColor = new Color(0.72f, 0.22f, 0.04f, 1f);
-        colors.selectedColor = colors.highlightedColor;
-        button.colors = colors;
-
-        TextMeshProUGUI buttonText = CreateText(buttonObject.transform, "Label", label, 22f, FontStyles.Bold);
-        buttonText.color = Color.white;
-        buttonText.enableAutoSizing = true;
-        buttonText.fontSizeMin = 14f;
-        buttonText.fontSizeMax = 22f;
-
-        RectTransform textRect = buttonText.GetComponent<RectTransform>();
-        textRect.anchorMin = Vector2.zero;
-        textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = Vector2.zero;
-        textRect.offsetMax = Vector2.zero;
-
-        return button;
     }
 
     static void EnsureEventSystem()

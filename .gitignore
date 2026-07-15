@@ -114,6 +114,15 @@ InitTestScene*.unity*
 
 /[Aa]ssets/*
 !/[Aa]ssets/Project/
+!/[Aa]ssets/Textures/
+!/[Aa]ssets/Textures.meta
+/[Aa]ssets/Textures/*
+!/[Aa]ssets/Textures/UI/
+/[Aa]ssets/Textures/UI/*
+!/[Aa]ssets/Textures/UI.meta
+!/[Aa]ssets/Textures/UI/out_game/
+!/[Aa]ssets/Textures/UI/out_game.meta
+!/[Aa]ssets/Textures/UI/out_game/**
 
 ProjectSettings/Packages/com.unity.testtools.codecoverage/Settings.json
 .vsconfig
