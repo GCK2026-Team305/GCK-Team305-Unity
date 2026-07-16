@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 public class StageSelect : MonoBehaviour
 {
+    private FadeStart _fadeInGame = null;
     public const string SelectedStageKey = "SelectedStageScene";
 
     [SerializeField] string gameSceneName = "Game";
@@ -119,7 +120,11 @@ public class StageSelectButtonFrame : MonoBehaviour, ISelectHandler, IDeselectHa
             }
             else
             {
-                GameObject frameObject = new GameObject("SelectedFrame", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                GameObject frameObject = new GameObject(
+                    "SelectedFrame",
+                    typeof(RectTransform)
+                );
+
                 frameRoot = frameObject.GetComponent<RectTransform>();
                 frameRoot.SetParent(transform, false);
                 frameRoot.SetAsLastSibling();
@@ -133,24 +138,92 @@ public class StageSelectButtonFrame : MonoBehaviour, ISelectHandler, IDeselectHa
         frameRoot.offsetMax = new Vector2(padding, padding);
         frameRoot.localScale = Vector3.one;
 
-        Image frameImage = frameRoot.GetComponent<Image>();
-        if (frameImage == null)
+        // 以前作った全面表示のImageがあれば無効化
+        Image oldFrameImage = frameRoot.GetComponent<Image>();
+
+        if (oldFrameImage != null)
         {
-            frameImage = frameRoot.gameObject.AddComponent<Image>();
+            oldFrameImage.enabled = false;
         }
 
-        Image buttonImage = GetComponent<Image>();
-        if (buttonImage != null)
+        float thickness = 2f;
+
+        CreateFrameLine(
+            "Top",
+            frameColor,
+            new Vector2(0f, 1f),
+            new Vector2(1f, 1f),
+            new Vector2(0f, -thickness),
+            Vector2.zero
+        );
+
+        CreateFrameLine(
+            "Bottom",
+            frameColor,
+            Vector2.zero,
+            new Vector2(1f, 0f),
+            Vector2.zero,
+            new Vector2(0f, thickness)
+        );
+
+        CreateFrameLine(
+            "Left",
+            frameColor,
+            Vector2.zero,
+            new Vector2(0f, 1f),
+            Vector2.zero,
+            new Vector2(thickness, 0f)
+        );
+
+        CreateFrameLine(
+            "Right",
+            frameColor,
+            new Vector2(1f, 0f),
+            Vector2.one,
+            new Vector2(-thickness, 0f),
+            Vector2.zero
+        );
+    }
+
+    void CreateFrameLine(
+        string lineName,
+        Color lineColor,
+        Vector2 anchorMin,
+        Vector2 anchorMax,
+        Vector2 offsetMin,
+        Vector2 offsetMax)
+    {
+        Transform existingLine = frameRoot.Find(lineName);
+        RectTransform lineRect;
+        Image lineImage;
+
+        if (existingLine == null)
         {
-            frameImage.sprite = buttonImage.sprite;
-            frameImage.type = buttonImage.type;
-            frameImage.pixelsPerUnitMultiplier = buttonImage.pixelsPerUnitMultiplier;
-            frameImage.material = buttonImage.material;
+            GameObject lineObject = new GameObject(
+                lineName,
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(Image)
+            );
+
+            lineRect = lineObject.GetComponent<RectTransform>();
+            lineRect.SetParent(frameRoot, false);
+            lineImage = lineObject.GetComponent<Image>();
+        }
+        else
+        {
+            lineRect = existingLine.GetComponent<RectTransform>();
+            lineImage = existingLine.GetComponent<Image>();
         }
 
-        frameImage.color = frameColor;
-        frameImage.raycastTarget = false;
-        frameImage.fillCenter = false;
+        lineRect.anchorMin = anchorMin;
+        lineRect.anchorMax = anchorMax;
+        lineRect.offsetMin = offsetMin;
+        lineRect.offsetMax = offsetMax;
+        lineRect.localScale = Vector3.one;
+
+        lineImage.color = lineColor;
+        lineImage.raycastTarget = false;
     }
     //選択中かホバー中のときだけ枠を表示する
     void UpdateFrameVisibility()
