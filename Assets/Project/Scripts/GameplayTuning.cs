@@ -655,20 +655,26 @@ public sealed class GameplayTuning : ScriptableObject
     [Serializable]
     public sealed class EnemyProximityTuning
     {
-        [SerializeField, Min(0.01f), InspectorName("更新間隔 (秒)"), Tooltip("最寄りの敵を再検索する間隔。")]
-        float _updateInterval = 0.1f;
+        [SerializeField, Min(0.01f), InspectorName("更新間隔 (秒)"), Tooltip("ターゲット更新または消失後に、次の敵を再検索するまでの間隔。")]
+        float _updateInterval = 3f;
+        [SerializeField, Min(0.1f), InspectorName("検知距離 (m)"), Tooltip("プレイヤー前方の敵を物理検索する距離。")]
+        float _detectionDistance = 2500f;
+        [SerializeField, Min(0.1f), InspectorName("検知半幅 (m)"), Tooltip("プレイヤーを中心にした敵検知ボックスの左右半幅。")]
+        float _detectionHalfWidth = 17f;
+        [SerializeField, Min(0.1f), InspectorName("検知半高 (m)"), Tooltip("プレイヤーを中心にした敵検知ボックスの上下半高。")]
+        float _detectionHalfHeight = 5f;
         [SerializeField, Min(0f), InspectorName("注意距離 (m)"), Tooltip("敵センサーが注意表示になる距離。")]
         float _cautionDistance = 200f;
         [SerializeField, Min(0f), InspectorName("危険距離 (m)"), Tooltip("敵センサーが危険表示になる距離。")]
         float _dangerDistance = 80f;
-        [SerializeField, Min(0f), InspectorName("後方無視距離 (m)"), Tooltip("通過後の敵を無視する距離。")]
-        float _behindIgnoreDistance = 5f;
         public float UpdateInterval => _updateInterval;
+        public float DetectionDistance => _detectionDistance;
+        public float DetectionHalfWidth => _detectionHalfWidth;
+        public float DetectionHalfHeight => _detectionHalfHeight;
         public float CautionDistance => _cautionDistance;
         public float DangerDistance => _dangerDistance;
-        public float BehindIgnoreDistance => _behindIgnoreDistance;
-        internal void Normalize() { _updateInterval = Mathf.Max(0.01f, _updateInterval); _cautionDistance = Mathf.Max(0f, _cautionDistance); _dangerDistance = Mathf.Clamp(_dangerDistance, 0f, _cautionDistance); _behindIgnoreDistance = Mathf.Max(0f, _behindIgnoreDistance); }
-        internal void Validate(List<string> errors) { if (_dangerDistance > _cautionDistance) errors.Add("Enemy/Proximity danger distance exceeds caution distance."); }
+        internal void Normalize() { _updateInterval = Mathf.Max(0.01f, _updateInterval); _detectionDistance = Mathf.Max(0.1f, _detectionDistance); _detectionHalfWidth = Mathf.Max(0.1f, _detectionHalfWidth); _detectionHalfHeight = Mathf.Max(0.1f, _detectionHalfHeight); _cautionDistance = Mathf.Max(0f, _cautionDistance); _dangerDistance = Mathf.Clamp(_dangerDistance, 0f, _cautionDistance); }
+        internal void Validate(List<string> errors) { if (_dangerDistance > _cautionDistance) errors.Add("Enemy/Proximity danger distance exceeds caution distance."); if (_cautionDistance > _detectionDistance) errors.Add("Enemy/Proximity detection distance is shorter than caution distance."); }
     }
 
     [Serializable]

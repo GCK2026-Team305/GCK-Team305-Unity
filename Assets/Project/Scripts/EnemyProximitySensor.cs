@@ -1,38 +1,49 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [DisallowMultipleComponent]
 public class EnemyProximitySensor : MonoBehaviour
 {
+    const string ENEMY_LAYER_NAME = "Enemy";
+    const int INVALID_LAYER = -1;
+
     [SerializeField] Transform playerTransform;
     [SerializeField] string enemyTag = "Enemy";
     GameplayTuning.EnemyProximityTuning tuning;
 
-    Transform target;
-    float currentDistanceMeters;
-    EnemyProximityLevel currentLevel = EnemyProximityLevel.None;
-    float nextRefreshTime;
+    readonly HashSet<EnemyKnockbackController> _seenControllers = new HashSet<EnemyKnockbackController>();
 
-    public bool HasTarget => target != null;
-    public Transform Target => target;
-    public float CurrentDistanceMeters => currentDistanceMeters;
-    public EnemyProximityLevel CurrentLevel => currentLevel;
+    Transform target;
+    EnemyKnockbackController _targetController;
+    bool _hasCachedTarget;
+    float _nextRefreshUnscaledTime;
+    int _enemyLayerMask;
+
+    public bool HasTarget => IsEligibleTarget(target, _targetController);
+    public Transform Target => HasTarget ? target : null;
+    public float CurrentDistanceMeters => TryGetCurrentDistance(out float distanceMeters)
+        ? distanceMeters
+        : 0f;
+    public EnemyProximityLevel CurrentLevel => tuning != null && TryGetCurrentDistance(out float distanceMeters)
+        ? ResolveLevel(distanceMeters)
+        : EnemyProximityLevel.None;
     public float CautionDistance => tuning != null ? tuning.CautionDistance : 0f;
     public float DangerDistance => tuning != null ? tuning.DangerDistance : 0f;
     public float ProximityRatio
     {
         get
         {
-            if (!HasTarget || tuning == null)
+            if (!TryGetCurrentDistance(out float distanceMeters) || tuning == null)
             {
                 return 0f;
             }
 
             if (tuning.CautionDistance <= tuning.DangerDistance)
             {
-                return currentDistanceMeters <= tuning.DangerDistance ? 1f : 0f;
+                return distanceMeters <= tuning.DangerDistance ? 1f : 0f;
             }
 
-            return Mathf.InverseLerp(tuning.CautionDistance, tuning.DangerDistance, currentDistanceMeters);
+            return Mathf.InverseLerp(tuning.CautionDistance, tuning.DangerDistance, distanceMeters);
         }
     }
 
@@ -44,7 +55,7 @@ public class EnemyProximitySensor : MonoBehaviour
 
     public void ForceRefresh()
     {
-        nextRefreshTime = 0f;
+        _nextRefreshUnscaledTime = 0f;
         RefreshTarget();
     }
 
@@ -57,13 +68,37 @@ public class EnemyProximitySensor : MonoBehaviour
         }
 
         tuning = gameplayTuning.Enemy.Proximity;
+        int enemyLayer = LayerMask.NameToLayer(ENEMY_LAYER_NAME);
+        if (enemyLayer == INVALID_LAYER)
+        {
+            Debug.LogError($"EnemyProximitySensor: required layer '{ENEMY_LAYER_NAME}' is missing.", this);
+            enabled = false;
+            return;
+        }
+
+        _enemyLayerMask = 1 << enemyLayer;
         ResolvePlayerReference();
         RefreshTarget();
     }
 
     void Update()
     {
-        if (Time.time < nextRefreshTime)
+        if (PauseManager.IsPaused)
+        {
+            return;
+        }
+
+        if (_hasCachedTarget)
+        {
+            if (!IsEligibleTarget(target, _targetController))
+            {
+                ClearTarget();
+                _nextRefreshUnscaledTime = Time.unscaledTime + tuning.UpdateInterval;
+                return;
+            }
+        }
+
+        if (Time.unscaledTime < _nextRefreshUnscaledTime)
         {
             return;
         }
@@ -73,7 +108,13 @@ public class EnemyProximitySensor : MonoBehaviour
 
     void RefreshTarget()
     {
-        nextRefreshTime = Time.time + tuning.UpdateInterval;
+        if (tuning == null)
+        {
+            ClearTarget();
+            return;
+        }
+
+        _nextRefreshUnscaledTime = Time.unscaledTime + tuning.UpdateInterval;
 
         ResolvePlayerReference();
         if (playerTransform == null)
@@ -82,42 +123,41 @@ public class EnemyProximitySensor : MonoBehaviour
             return;
         }
 
-        GameObject[] enemies;
-        try
-        {
-            enemies = GameObject.FindGameObjectsWithTag(enemyTag);
-        }
-        catch (UnityException)
-        {
-            ClearTarget();
-            return;
-        }
+        GetDetectionBox(out Vector3 boxCenter, out Vector3 boxHalfExtents);
+        Collider[] enemyColliders = Physics.OverlapBox(
+            boxCenter,
+            boxHalfExtents,
+            Quaternion.identity,
+            _enemyLayerMask,
+            QueryTriggerInteraction.Ignore
+        );
 
         Transform nearestTarget = null;
+        EnemyKnockbackController nearestTargetController = null;
         float nearestDistance = float.MaxValue;
-        Vector3 playerPosition = playerTransform.position;
-        Vector2 playerPositionXZ = new Vector2(playerPosition.x, playerPosition.z);
-
-        for (int i = 0; i < enemies.Length; i++)
+        _seenControllers.Clear();
+        for (int i = 0; i < enemyColliders.Length; i++)
         {
-            GameObject enemy = enemies[i];
-            if (enemy == null || !enemy.activeInHierarchy)
+            Collider enemyCollider = enemyColliders[i];
+            if (enemyCollider == null)
             {
                 continue;
             }
 
-            Transform enemyTransform = enemy.transform;
-            float forwardDistance = enemyTransform.position.z - playerPosition.z;
-            if (forwardDistance < -tuning.BehindIgnoreDistance)
+            EnemyKnockbackController enemyController =
+                enemyCollider.GetComponentInParent<EnemyKnockbackController>();
+            if (enemyController == null || !_seenControllers.Add(enemyController))
             {
                 continue;
             }
 
-            Vector3 enemyPosition = enemyTransform.position;
-            float horizontalDistance = Vector2.Distance(
-                playerPositionXZ,
-                new Vector2(enemyPosition.x, enemyPosition.z)
-            );
+            Transform enemyTransform = enemyController.transform;
+            if (!IsEligibleTarget(enemyTransform, enemyController))
+            {
+                continue;
+            }
+
+            float horizontalDistance = CalculateDistanceMeters(enemyTransform);
 
             if (horizontalDistance >= nearestDistance)
             {
@@ -126,6 +166,7 @@ public class EnemyProximitySensor : MonoBehaviour
 
             nearestDistance = horizontalDistance;
             nearestTarget = enemyTransform;
+            nearestTargetController = enemyController;
         }
 
         if (nearestTarget == null)
@@ -135,8 +176,68 @@ public class EnemyProximitySensor : MonoBehaviour
         }
 
         target = nearestTarget;
-        currentDistanceMeters = nearestDistance;
-        currentLevel = ResolveLevel(nearestDistance);
+        _targetController = nearestTargetController;
+        _hasCachedTarget = true;
+    }
+
+    bool TryGetCurrentDistance(out float distanceMeters)
+    {
+        if (!IsEligibleTarget(target, _targetController))
+        {
+            distanceMeters = 0f;
+            return false;
+        }
+
+        distanceMeters = CalculateDistanceMeters(target);
+        return true;
+    }
+
+    float CalculateDistanceMeters(Transform candidate)
+    {
+        Vector3 playerPosition = playerTransform.position;
+        Vector3 candidatePosition = candidate.position;
+        return Vector2.Distance(
+            new Vector2(playerPosition.x, playerPosition.z),
+            new Vector2(candidatePosition.x, candidatePosition.z)
+        );
+    }
+
+    bool IsEligibleTarget(Transform candidate, EnemyKnockbackController candidateController)
+    {
+        if (candidate == null || playerTransform == null || tuning == null || !candidate.gameObject.activeInHierarchy)
+        {
+            return false;
+        }
+
+        if (!candidate.CompareTag(enemyTag) ||
+            candidateController == null ||
+            candidateController.transform != candidate ||
+            !candidateController.CanBeTargeted)
+        {
+            return false;
+        }
+
+        return IsInsideDetectionBox(candidate.position);
+    }
+
+    bool IsInsideDetectionBox(Vector3 candidatePosition)
+    {
+        Vector3 offset = candidatePosition - playerTransform.position;
+        return offset.z > 0f &&
+            offset.z <= tuning.DetectionDistance &&
+            Mathf.Abs(offset.x) <= tuning.DetectionHalfWidth &&
+            Mathf.Abs(offset.y) <= tuning.DetectionHalfHeight;
+    }
+
+    void GetDetectionBox(out Vector3 center, out Vector3 halfExtents)
+    {
+        float halfDistance = tuning.DetectionDistance * 0.5f;
+        center = playerTransform.position + Vector3.forward * halfDistance;
+        halfExtents = new Vector3(
+            tuning.DetectionHalfWidth,
+            tuning.DetectionHalfHeight,
+            halfDistance
+        );
     }
 
     void ResolvePlayerReference()
@@ -178,8 +279,8 @@ public class EnemyProximitySensor : MonoBehaviour
     void ClearTarget()
     {
         target = null;
-        currentDistanceMeters = 0f;
-        currentLevel = EnemyProximityLevel.None;
+        _targetController = null;
+        _hasCachedTarget = false;
     }
 
 }
