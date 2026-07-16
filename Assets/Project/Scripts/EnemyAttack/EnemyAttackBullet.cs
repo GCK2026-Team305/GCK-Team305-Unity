@@ -87,7 +87,7 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
             {
                 if (tuning.RandomRollRange - 1 == Random.Range(1, tuning.RandomRollRange))
                 {
-                    Instantiate(_bullet, transform.position + offset, Quaternion.identity);
+                    Instantiate(_bullet, transform.position + offset, Quaternion.Euler(-90.0f, 0.0f, 0.0f));
                     time = 0;
                 }
             }
@@ -107,7 +107,7 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
                     if (tuning.RandomRollRange - 1 == Random.Range(1, tuning.RandomRollRange))
                     {
                         Vector3 pos = new Vector3(transform.position.x, offset.y, _bike.transform.position.z + tuning.BulletReachTime * _bikeSpeed);
-                        Instantiate(_bullet, pos, Quaternion.identity);
+                        Instantiate(_bullet, pos, Quaternion.Euler(-90.0f,0.0f,0.0f));
                         time = 0;
                     }
                 }

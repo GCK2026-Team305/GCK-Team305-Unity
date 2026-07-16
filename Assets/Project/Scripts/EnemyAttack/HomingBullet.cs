@@ -3,7 +3,6 @@ using UnityEngine;
 public class HomingBullet : Bullet
 {
     BikeController _bike;
-    TrailRenderer _trailRenderer;
     GameplayTuning.HomingTuning _homingTuning;
 
     protected override void Awake()
@@ -28,10 +27,8 @@ public class HomingBullet : Bullet
             Destroy(gameObject);
         }
 
-        _trailRenderer = GetComponent<TrailRenderer>();
-
         _bike = GameObject.FindAnyObjectByType<BikeController>();
-        if (_bike == null || _trailRenderer == null)
+        if (_bike == null)
         {
             Debug.LogError("HomingBullet requires an active BikeController and TrailRenderer.", this);
             enabled = false;
@@ -66,9 +63,6 @@ public class HomingBullet : Bullet
         else
         {
             rb.linearVelocity = new Vector3(rb.linearVelocity.x, rb.linearVelocity.y, -_bulletSpped);
-
-            _trailRenderer.startColor = Color.white;
-            _trailRenderer.endColor = Color.white;
         }
     }
 }
