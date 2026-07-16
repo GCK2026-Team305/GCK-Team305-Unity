@@ -39,6 +39,23 @@ public class ResultUIManager : BaseUIManager
     [Header("スタンプ管理")]
     [SerializeField] private ResultScoreManager _resultScoreManager;
 
+    [Header("スコア画像表示設定")]
+    [SerializeField, Tooltip("0～9の数字スプライト一覧")]
+    private Sprite[] _numberSprites;
+
+    [SerializeField, Tooltip("倒した敵の数: 百の位")]
+    private UnityEngine.UI.Image _defeatedHundredsImage;
+    [SerializeField, Tooltip("倒した敵の数: 十の位")]
+    private UnityEngine.UI.Image _defeatedTensImage;
+    [SerializeField, Tooltip("倒した敵の数: 一の位")]
+    private UnityEngine.UI.Image _defeatedOnesImage;
+
+    [SerializeField, Tooltip("敵の総数: 百の位")]
+    private UnityEngine.UI.Image _totalHundredsImage;
+    [SerializeField, Tooltip("敵の総数: 十の位")]
+    private UnityEngine.UI.Image _totalTensImage;
+    [SerializeField, Tooltip("敵の総数: 一の位")]
+    private UnityEngine.UI.Image _totalOnesImage;
 
     private void Start()
     {
@@ -64,7 +81,9 @@ public class ResultUIManager : BaseUIManager
             int defeated = GameManager.Instance.DefeatedEnemyCount;
             int total = GameManager.Instance.TotalEnemyCount;
 
-            if (_scoreText != null) _scoreText.text = $"SCORE:{defeated} / {total}";
+            //if (_scoreText != null) _scoreText.text = $"SCORE:{defeated} / {total}";
+
+            UpdateScoreImages(defeated, total);
 
             // 先ほど作成した関数の呼び出し
             if (_resultScoreManager != null)
@@ -242,5 +261,69 @@ public class ResultUIManager : BaseUIManager
         PlayerPrefs.SetString("SelectedStageScene", _nextStageName);
         PlayerPrefs.Save();
         SceneManager.LoadScene("Game");
+    }
+
+    /// <summary>
+    /// スコア（倒した数と総数）を画像で表示する
+    /// </summary>
+    private void UpdateScoreImages(int defeated, int total)
+    {
+        // スプライトが設定されていない場合や、数が足りない場合はエラーを防ぐため処理を抜ける
+        if (_numberSprites == null || _numberSprites.Length < 10) return;
+
+        // 倒した数の画像を更新（百、十、一の位を渡す）
+        SetNumberImages(defeated, _defeatedHundredsImage, _defeatedTensImage, _defeatedOnesImage);
+
+        // 敵の総数の画像を更新
+        SetNumberImages(total, _totalHundredsImage, _totalTensImage, _totalOnesImage);
+    }
+
+
+
+    /// <summary>
+    /// 3桁の数値を百、十、一の位の画像に設定する
+    /// </summary>
+    private void SetNumberImages(int value, UnityEngine.UI.Image hundredsImage, UnityEngine.UI.Image tensImage, UnityEngine.UI.Image onesImage)
+    {
+        // 999を超えないよう制限
+        int clampedValue = Mathf.Clamp(value, 0, 999);
+        // 各桁の計算（百の位、十の位、一の位）
+        int hundredsDigit = clampedValue / 100;
+        int tensDigit = (clampedValue / 10) % 10;
+        int onesDigit = clampedValue % 10;
+        // 一の位の画像を設定（一の位は常に表示）
+        if (onesImage != null)
+        {
+            onesImage.gameObject.SetActive(true);
+            onesImage.sprite = _numberSprites[onesDigit];
+        }
+        // 十の位の画像を設定
+        if (tensImage != null)
+        {
+            // 見栄えの調整：百の位が0で、かつ十の位も0の場合は非表示（例：「005」を「5」にするため）
+            if (hundredsDigit == 0 && tensDigit == 0)
+            {
+                tensImage.gameObject.SetActive(false);
+            }
+            else
+            {
+                tensImage.gameObject.SetActive(true);
+                tensImage.sprite = _numberSprites[tensDigit];
+            }
+        }
+        // 百の位の画像を設定
+        if (hundredsImage != null)
+        {
+            // 見栄えの調整：百の位が0の場合は非表示（例：「050」を「50」にするため）
+            if (hundredsDigit == 0)
+            {
+                hundredsImage.gameObject.SetActive(false);
+            }
+            else
+            {
+                hundredsImage.gameObject.SetActive(true);
+                hundredsImage.sprite = _numberSprites[hundredsDigit];
+            }
+        }
     }
 }
