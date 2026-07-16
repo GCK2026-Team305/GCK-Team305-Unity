@@ -1,33 +1,33 @@
-using UnityEngine;
-using UnityEngine.UI; // UI�𑀍삷�邽�߂ɕK�v
+﻿using UnityEngine;
+using UnityEngine.UI; // UIを操作するために必要
 
 /// <summary>
-/// ���U���g��ʂł̃X�R�A�i�X�^���v�\���j���Ǘ�����N���X
+/// リザルト画面でのスコア（スタンプ表示）を管理するクラス
 /// </summary>
 public class ResultScoreManager : MonoBehaviour
 {
-    // �C���X�y�N�^�[����A�X�^���v�p��Image�I�u�W�F�N�g��3�o�^���܂��B
-    // �f�U�C�i�[����e�N�X�`�����͂��܂ł́A�I�u�W�F�N�g���̂̕\��/��\���iSetActive�j�őΉ�����z��ł��B
-    [SerializeField, Tooltip("�X�^���v��\������UI��Image�z��i3�Z�b�g����j")]
+    // インスペクターから、スタンプ用のImageオブジェクトを3つ登録します。
+    // デザイナーからテクスチャが届くまでは、オブジェクト自体の表示/非表示（SetActive）で対応する想定です。
+    [SerializeField, Tooltip("スタンプを表示するUIのImage配列（3つセットする）")]
     private Image[] _stampImages;
 
-    [Header("�X�^���v�̉摜�ݒ�")]
-    [SerializeField, Tooltip("�l���������̃X�^���v�i�I�����W�j")]
+    [Header("スタンプの画像設定")]
+    [SerializeField, Tooltip("獲得した時のスタンプ（オレンジ）")]
     private Sprite _earnedStampSprite;
 
-    [SerializeField, Tooltip("�l���ł��Ȃ��������̃X�^���v�i�O���[�j")]
+    [SerializeField, Tooltip("獲得できなかった時のスタンプ（グレー）")]
     private Sprite _unearnedStampSprite;
 
     /// <summary>
-    /// ���j���ƑS�G�����󂯎��A�X�^���v�̐����v�Z����UI�ɔ��f����
+    /// 撃破数と全敵数を受け取り、スタンプの数を計算してUIに反映する
     /// </summary>
-    /// <param name="defeatedCount">�|�����G�̐�</param>
-    /// <param name="totalEnemyCount">�X�e�[�W���̑S�G��</param>
+    /// <param name="defeatedCount">倒した敵の数</param>
+    /// <param name="totalEnemyCount">ステージ内の全敵数</param>
     public void ShowResultScore(int defeatedCount, int totalEnemyCount)
     {
-        int earnedStamps = 0; // �ŏ��͊l����0�Ƃ��Ă���
+        int earnedStamps = 0; // 最初は獲得数0としておく
 
-        // �S�G����1�ȏ�̎������A������ƌv�Z����i0�̎��͌v�Z�����A0�̂܂܂ɂ���j
+        // 全敵数が1以上の時だけ、きちんと計算する（0の時は計算せず、0個のままにする）
         if (totalEnemyCount > 0)
         {
             float killRate = (float)defeatedCount / totalEnemyCount;
@@ -35,64 +35,64 @@ public class ResultScoreManager : MonoBehaviour
         }
         else
         {
-            // �S�G����0�̏ꍇ�͂�����ʂ�i�e�X�g����G�����Ȃ��X�e�[�W�Ȃǁj
-            Debug.Log("�S�G����0�̂��߁A�l���X�^���v��0�Ƃ��܂��B");
+            // 全敵数が0の場合はここを通る（テスト中や敵がいないステージなど）
+            Debug.Log("全敵数が0のため、獲得スタンプを0とします。");
         }
 
-        // �R���[�`�����Ăяo���ăX�^���v���o���J�n�i�l����0�Ȃ�A�S���O���[�ŕ\�������j
+        // コルーチンを呼び出してスタンプ演出を開始（獲得数0個なら、全部グレーで表示される）
         StartCoroutine(ShowStampsRoutine(earnedStamps));
     }
 
 
     /// <summary>
-    /// �ŏ��ɃO���[�̘g���o���A���̌�I�����W�̃X�^���v�������Ă������o
+    /// 最初にグレーの枠を出し、その後オレンジのスタンプを押していく演出
     /// </summary>
     private System.Collections.IEnumerator ShowStampsRoutine(int stampCount)
     {
         if (_stampImages == null) yield break;
-        // �y�X�e�b�v1�z�܂��͑S�ẴX�^���v���u�O���[�i���l���j�v�̏�Ԃň�C�ɉ�ʂɏo��
+        // 【ステップ1】まずは全てのスタンプを「グレー（未獲得）」の状態で一気に画面に出す
         for (int i = 0; i < _stampImages.Length; i++)
         {
             _stampImages[i].sprite = _unearnedStampSprite;
             _stampImages[i].gameObject.SetActive(true);
         }
-        // �O���[�̘g���o���̂������邽�߂ɏ��������ҋ@�i��F0.5�b�j
+        // グレーの枠が出たのを見せるために少しだけ待機（例：0.5秒）
         yield return new WaitForSeconds(0.5f);
-        // �y�X�e�b�v2�z�l�������������A���ԂɁu�I�����W�i�l���ρj�v�̉摜�ɍ����ւ��Ă���
+        // 【ステップ2】獲得した数だけ、順番に「オレンジ（獲得済）」の画像に差し替えていく
         for (int i = 0; i < stampCount; i++)
         {
             _stampImages[i].sprite = _earnedStampSprite;
 
-            // �|���A�|���ƃX�^���v�������Ԋu�i��F0.3�b�҂j
+            // ポン、ポンとスタンプを押す間隔（例：0.3秒待つ）
             yield return new WaitForSeconds(0.3f);
         }
     }
 
-// �� �ȑO������ private void UpdateStampUI(...) �͂����g��Ȃ��̂ŏ����Ă��܂���OK�ł��I
+// ※ 以前書いた private void UpdateStampUI(...) はもう使わないので消してしまってOKです！
 
 
 /// <summary>
-/// ���j������X�^���v�̊l�������v�Z����
+/// 撃破率からスタンプの獲得数を計算する
 /// </summary>
 private int CalculateStampCount(float rate)
     {
-        // ���j����7���ȏ�F�X�^���v3��
+        // 撃破率が7割以上：スタンプ3個
         if (rate >= 0.7f)
         {
             return 3;
         }
-        // ���j����5���ȏ�A7�������F�X�^���v2��
+        // 撃破率が5割以上、7割未満：スタンプ2個
         else if (rate >= 0.5f)
         {
             return 2;
         }
-        // ���j����3���ȏ�A5�������F�X�^���v1��
-        // (1f / 3f) �Ƃ��邱�ƂŁA0.3333... �̂悤�Ȑ��m��1/3��\�����܂�
+        // 撃破率が3割以上、5割未満：スタンプ1個
+        // (1f / 3f) とすることで、0.3333... のような正確な1/3を表現します
         else if (rate >= 1f / 3f)
         {
             return 1;
         }
-        // ���j����3�������F�X�^���v0��
+        // 撃破率が3割未満：スタンプ0個
         else
         {
             return 0;
@@ -100,7 +100,7 @@ private int CalculateStampCount(float rate)
     }
 
     /// <summary>
-    /// ���ׂẴX�^���v���\���ɂ���
+    /// すべてのスタンプを非表示にする
     /// </summary>
     public void HideStamps()
     {
