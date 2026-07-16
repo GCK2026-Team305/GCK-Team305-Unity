@@ -35,6 +35,10 @@ public class ResultUIManager : BaseUIManager
     private GameObject _playerObject;
     [SerializeField] private float _runDuration = 1.5f;
 
+    // スタンプマネージャーをインスペクターからセットできるように変数を追加
+    [Header("スタンプ管理")]
+    [SerializeField] private ResultScoreManager _resultScoreManager;
+
 
     private void Start()
     {
@@ -61,6 +65,17 @@ public class ResultUIManager : BaseUIManager
             int total = GameManager.Instance.TotalEnemyCount;
 
             if (_scoreText != null) _scoreText.text = $"SCORE:{defeated} / {total}";
+
+            // 先ほど作成した関数の呼び出し
+            if (_resultScoreManager != null)
+            {
+                // GameManagerから取得した数値をスタンプ側に渡す
+                //_resultScoreManager.ShowResultScore(defeated, total);
+                if (_resultScoreManager != null)
+                {
+                    _resultScoreManager.HideStamps();
+                }
+            }
 
             if (_resultMessageText != null)
             {
@@ -102,6 +117,12 @@ public class ResultUIManager : BaseUIManager
                 if (rect != null) rect.gameObject.SetActive(false);
             }
         }
+
+        // スタンプもすべて非表示にするよう指示を出す！
+        if (_resultScoreManager != null)
+        {
+            _resultScoreManager.HideStamps();
+        }
     }
 
     /// <summary>
@@ -133,6 +154,14 @@ public class ResultUIManager : BaseUIManager
         // スライドインが完全に完了したら一括で有効化し、初期フォーカスをセット（親クラスの機能）
         EnableAllButtons();
         SetInitialFocus();
+
+        // スライドが終わった直後にスタンプ表示を開始！
+        if (GameManager.Instance != null && _resultScoreManager != null)
+        {
+            int defeated = GameManager.Instance.DefeatedEnemyCount;
+            int total = GameManager.Instance.TotalEnemyCount;
+            _resultScoreManager.ShowResultScore(defeated, total);
+        }
     }
 
     /// <summary>
