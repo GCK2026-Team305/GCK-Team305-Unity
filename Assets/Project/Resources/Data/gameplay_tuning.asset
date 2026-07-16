@@ -43,9 +43,9 @@ MonoBehaviour:
       _maxStack: 3
       _initialStack: 3
       _power: 8
-      _recoveryTime: 3
+      _recoveryTime: 2
       _duration: 0.7
-      _invincibleDuration: 1
+      _invincibleDuration: 0.35
     _rider:
       _ikBlendTime: 0.12
       _handPositionWeight: 1
@@ -87,8 +87,8 @@ MonoBehaviour:
       _minimumEmissionMultiplier: 0.65
       _maximumEmissionMultiplier: 1
       _invincibleEmissionMultiplier: 2
-      _invincibleThicknessMultiplier: 1.2
-      _invincibleLengthMultiplier: 1.4
+      _invincibleThicknessMultiplier: 1.5
+      _invincibleLengthMultiplier: 1.8
       _invincibleSpeedMultiplier: 1.25
       _invincibleSimulationSpeedMultiplier: 1.15
   _player:
@@ -97,7 +97,7 @@ MonoBehaviour:
       _maxShockwaveSpeedKmh: 300
     _zeroSpeed:
       _armedSpeedKmh: 1
-      _gameOverSpeedKmh: 20
+      _gameOverSpeedKmh: 25
       _duration: 0.25
     _death:
       _sequenceDuration: 4.2
@@ -142,7 +142,7 @@ MonoBehaviour:
     _knockback:
       _ragdollTotalMass: 35
       _ragdollBaseRadius: 0.055
-      _ragdollColliderLengthScale: 0.6
+      _ragdollColliderLengthScale: 0.55
       _inheritedVelocityScale: 0.45
       _horizontalImpulsePerMps: 0.32
       _upwardImpulse: 10
@@ -159,25 +159,34 @@ MonoBehaviour:
     _bulletAttack:
       _minAttackDistance: 40
       _maxAttackDistance: 3000
-      _minInterval: 0.1
-      _maxInterval: 15
+      _minInterval: 0.4
+      _maxInterval: 10
       _intervalCurve:
         serializedVersion: 2
         m_Curve:
         - serializedVersion: 3
           time: 10
           value: 0.012390137
-          inSlope: 0.0111252675
-          outSlope: 0.0111252675
+          inSlope: 0.008091444
+          outSlope: 0.008091444
           tangentMode: 34
           weightedMode: 0
           inWeight: 0
           outWeight: 0.33333334
         - serializedVersion: 3
+          time: 70.500015
+          value: 0.5019226
+          inSlope: 0.012719314
+          outSlope: 0.012719314
+          tangentMode: 34
+          weightedMode: 0
+          inWeight: 0.33333334
+          outWeight: 0.33333334
+        - serializedVersion: 3
           time: 100
           value: 1.0136642
-          inSlope: 0.0111252675
-          outSlope: 0.0111252675
+          inSlope: 0.017347183
+          outSlope: 0.017347183
           tangentMode: 34
           weightedMode: 0
           inWeight: 0.33333334
@@ -187,10 +196,10 @@ MonoBehaviour:
         m_RotationOrder: 4
       _enemyReachTime: 80
       _bulletReachTime: 5
-      _randomRollRange: 80
+      _randomRollRange: 70
     _projectile:
       _speed: 20
-      _lifetime: 30
+      _lifetime: 40
       _useRatio: 1
       _slowdownSpeedKmh: 0
       _slowdownRatio: 10
@@ -210,16 +219,16 @@ MonoBehaviour:
       _maxSpeedKmh: 40
       _slowdownKmhPerSecond: 120
     _rock:
-      _launchForce: -15
+      _launchForce: 12
       _useRatio: 1
       _slowdownSpeedKmh: 0
-      _slowdownRatio: 70
+      _slowdownRatio: 75
     _rockShockwave:
       _growthSpeed: 0.5
       _useRatio: 1
       _slowdownSpeedKmh: 0
-      _slowdownRatio: 30
+      _slowdownRatio: 50
     _rockSpawner:
-      _interval: 3
+      _interval: 1.5
       _delay: 0
       _activationDistance: 1000
