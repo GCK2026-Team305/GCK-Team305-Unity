@@ -9,17 +9,20 @@ public sealed class PauseMenuView : MonoBehaviour
     [SerializeField] CanvasGroup _canvasGroup;
     [SerializeField] Button _resumeButton;
     [SerializeField] Button _retryButton;
+    [SerializeField] Button _optionButton;
     [SerializeField] Button _returnToTitleButton;
 
     public CanvasGroup CanvasGroup => _canvasGroup;
     public Button ResumeButton => _resumeButton;
     public Button RetryButton => _retryButton;
+    public Button OptionButton => _optionButton;
     public Button ReturnToTitleButton => _returnToTitleButton;
 
     public bool IsConfigured =>
         _canvasGroup != null &&
         _resumeButton != null &&
         _retryButton != null &&
+        _optionButton != null &&
         _returnToTitleButton != null;
 
     void OnValidate()
@@ -40,6 +43,9 @@ public sealed class PauseMenuView : MonoBehaviour
                     break;
                 case "RetryButton":
                     _retryButton = button;
+                    break;
+                case "OptionButton":
+                    _optionButton = button;
                     break;
                 case "ReturnToTitleButton":
                     _returnToTitleButton = button;

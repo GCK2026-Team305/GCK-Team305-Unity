@@ -56,6 +56,7 @@ public class ResultScoreManager : MonoBehaviour
 
     // ※ 以前書いた private void UpdateStampUI(...) はもう使わないので消してしまってOKです！
 
+
     /// <summary>
     /// 撃破率からスタンプの獲得数を計算する
     /// </summary>

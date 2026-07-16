@@ -46,6 +46,7 @@ public class CommonButtonStateController : MonoBehaviour, IPointerEnterHandler, 
         _isInteractable = _selectable.interactable;
         _currentAnimScale = _normalScaleMulti;
         _targetAnimScale = _normalScaleMulti;
+        UpdateStateVisuals();
     }
 
     private void Update()
