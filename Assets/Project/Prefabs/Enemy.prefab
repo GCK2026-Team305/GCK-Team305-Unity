@@ -136,8 +136,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9c8c0a9d4b80426fa6e7de54e95d9a18, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   knockedLayerName: KnockedEnemy
   knockedTag: Untagged
   knockedColliderExcludeLayers:
@@ -243,6 +243,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gameOverSceneName: GameOver
+  _hitEffectPrefab: {fileID: 3533493254696213326, guid: 48a20a8f4f9199340a4a9031fb8ca2bb, type: 3}
 --- !u!114 &6426484213834438105
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -253,8 +254,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ea3e4d0768125054ea440207de9b8792, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &272798967419073488
 GameObject:
   m_ObjectHideFlags: 0

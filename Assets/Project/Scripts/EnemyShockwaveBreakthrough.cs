@@ -8,6 +8,8 @@ public class EnemyShockwaveBreakthrough : MonoBehaviour
     EnemyKnockbackController knockbackController;
     GameplayTuning.EnemyBreakthroughTuning tuning;
     float lastContactTime = -999f;
+    [SerializeField] GameObject _hitEffectPrefab;
+    GameObject _hitEffect;
 
     void Awake()
     {
@@ -58,6 +60,14 @@ public class EnemyShockwaveBreakthrough : MonoBehaviour
             return;
         }
 
+        Rigidbody playerrb = other.GetComponentInParent<Rigidbody>();
+        if (playerState != null)
+        {
+            Vector3 pos = transform.position + Vector3.forward * (((playerrb.linearVelocity.magnitude * 3.6f) / 100f));
+            pos.y += 2.0f;
+            _hitEffect = Instantiate(_hitEffectPrefab, pos, Quaternion.identity, other.transform);
+            Destroy(_hitEffect, 0.01f);
+        }
         BreakThrough(playerState);
     }
 
