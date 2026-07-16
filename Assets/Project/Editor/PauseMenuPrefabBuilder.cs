@@ -9,40 +9,20 @@ public static class PauseMenuPrefabBuilder
     const string TEXTURE_FOLDER = "Assets/Textures/UI/out_game";
     const string PREFAB_FOLDER = "Assets/Project/Resources/UI";
     const string PREFAB_PATH = PREFAB_FOLDER + "/pause_menu.prefab";
+    const float BUTTON_LABEL_MAX_WIDTH = 280f;
+    const float BUTTON_LABEL_HEIGHT = 66f;
+    const float BUTTON_LABEL_LEFT = -140f;
 
     static readonly string[] _textureNames =
     {
         "pause_out_frame.png",
         "pause_title.png",
-        "pause_continue.png",
-        "pause_continue_icon.png",
+        "pause_button.png",
+        "pause_resume.png",
         "pause_retry.png",
-        "pause_retry_icon.png",
-        "pause_return.png",
-        "pause_return_icon.png",
-        "ui_frame.png"
+        "pause_option.png",
+        "pause_quit.png"
     };
-
-    sealed class ButtonVisuals
-    {
-        public Button Button { get; }
-        public Image FrameImage { get; }
-        public Image IconImage { get; }
-        public Image LabelImage { get; }
-
-        public ButtonVisuals(
-            Button button,
-            Image frameImage,
-            Image iconImage,
-            Image labelImage
-        )
-        {
-            Button = button;
-            FrameImage = frameImage;
-            IconImage = iconImage;
-            LabelImage = labelImage;
-        }
-    }
 
     [MenuItem("Tools/Team305/Rebuild Pause Menu")]
     public static void Build()
@@ -151,56 +131,65 @@ public static class PauseMenuPrefabBuilder
             new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f),
-            new Vector2(0f, 300f),
-            new Vector2(470f, 145f)
+            new Vector2(0f, 330f),
+            new Vector2(470f, 125f)
         );
         titleImage.preserveAspect = true;
 
-        ButtonVisuals resumeButtonVisuals = BuildButton(
+        Button resumeButton = BuildButton(
             panelImage.transform,
             "ResumeButton",
-            new Vector2(0f, 105f),
-            "pause_continue_icon.png",
-            "pause_continue.png"
+            new Vector2(0f, 185f),
+            "pause_resume.png",
+            true
         );
-        ButtonVisuals retryButtonVisuals = BuildButton(
+        Button retryButton = BuildButton(
             panelImage.transform,
             "RetryButton",
-            new Vector2(0f, -75f),
-            "pause_retry_icon.png",
-            "pause_retry.png"
+            new Vector2(0f, 30f),
+            "pause_retry.png",
+            true
         );
-        ButtonVisuals returnToTitleButtonVisuals = BuildButton(
+        Button optionButton = BuildButton(
+            panelImage.transform,
+            "OptionButton",
+            new Vector2(0f, -125f),
+            "pause_option.png",
+            false
+        );
+        Button returnToTitleButton = BuildButton(
             panelImage.transform,
             "ReturnToTitleButton",
-            new Vector2(0f, -255f),
-            "pause_return_icon.png",
-            "pause_return.png"
+            new Vector2(0f, -280f),
+            "pause_quit.png",
+            true
         );
 
         ConfigureNavigation(
-            resumeButtonVisuals.Button,
-            retryButtonVisuals.Button,
-            returnToTitleButtonVisuals.Button
+            resumeButton,
+            retryButton,
+            optionButton,
+            returnToTitleButton
         );
 
         PauseMenuView pauseMenuView = root.GetComponent<PauseMenuView>();
         SetObjectReference(pauseMenuView, "_canvasGroup", root.GetComponent<CanvasGroup>());
-        SetObjectReference(pauseMenuView, "_resumeButton", resumeButtonVisuals.Button);
-        SetObjectReference(pauseMenuView, "_retryButton", retryButtonVisuals.Button);
+        SetObjectReference(pauseMenuView, "_resumeButton", resumeButton);
+        SetObjectReference(pauseMenuView, "_retryButton", retryButton);
+        SetObjectReference(pauseMenuView, "_optionButton", optionButton);
         SetObjectReference(
             pauseMenuView,
             "_returnToTitleButton",
-            returnToTitleButtonVisuals.Button
+            returnToTitleButton
         );
     }
 
-    static ButtonVisuals BuildButton(
+    static Button BuildButton(
         Transform parent,
         string name,
         Vector2 anchoredPosition,
-        string iconTextureName,
-        string labelTextureName
+        string labelTextureName,
+        bool isInteractable
     )
     {
         GameObject buttonObject = new GameObject(
@@ -221,11 +210,11 @@ public static class PauseMenuPrefabBuilder
             new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f),
             anchoredPosition,
-            new Vector2(680f, 140f)
+            new Vector2(420f, 160f)
         );
 
         Image frameImage = buttonObject.GetComponent<Image>();
-        frameImage.sprite = LoadSprite("ui_frame.png");
+        frameImage.sprite = LoadSprite("pause_button.png");
         frameImage.color = Color.white;
         frameImage.preserveAspect = true;
         frameImage.raycastTarget = true;
@@ -234,51 +223,42 @@ public static class PauseMenuPrefabBuilder
         Button button = buttonObject.GetComponent<Button>();
         button.targetGraphic = frameImage;
         button.transition = Selectable.Transition.None;
+        button.interactable = isInteractable;
 
-        Image iconImage = CreateImage(
-            buttonObject.transform,
-            "Icon",
-            LoadSprite(iconTextureName),
-            false
-        );
-        ConfigureRect(
-            iconImage.rectTransform,
-            new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f),
-            new Vector2(-215f, 0f),
-            new Vector2(108f, 100f)
-        );
-        iconImage.preserveAspect = true;
-
+        Sprite labelSprite = LoadSprite(labelTextureName);
         Image labelImage = CreateImage(
             buttonObject.transform,
             "Label",
-            LoadSprite(labelTextureName),
+            labelSprite,
             false
+        );
+        float labelWidth = Mathf.Min(
+            BUTTON_LABEL_MAX_WIDTH,
+            BUTTON_LABEL_HEIGHT * labelSprite.rect.width / labelSprite.rect.height
         );
         ConfigureRect(
             labelImage.rectTransform,
             new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f),
-            new Vector2(75f, 0f),
-            new Vector2(360f, 95f)
+            new Vector2(BUTTON_LABEL_LEFT + labelWidth * 0.5f, 0f),
+            new Vector2(labelWidth, BUTTON_LABEL_HEIGHT)
         );
         labelImage.preserveAspect = true;
 
         ConfigureStateController(
             buttonObject.GetComponent<CommonButtonStateController>(),
             buttonRectTransform,
-            new Graphic[] { frameImage, iconImage, labelImage }
+            new Graphic[] { frameImage, labelImage }
         );
 
-        return new ButtonVisuals(button, frameImage, iconImage, labelImage);
+        return button;
     }
 
     static void ConfigureNavigation(
         Button resumeButton,
         Button retryButton,
+        Button optionButton,
         Button returnToTitleButton
     )
     {
@@ -293,6 +273,10 @@ public static class PauseMenuPrefabBuilder
         retryNavigation.selectOnUp = resumeButton;
         retryNavigation.selectOnDown = returnToTitleButton;
         retryButton.navigation = retryNavigation;
+
+        Navigation optionNavigation = optionButton.navigation;
+        optionNavigation.mode = Navigation.Mode.None;
+        optionButton.navigation = optionNavigation;
 
         Navigation returnNavigation = returnToTitleButton.navigation;
         returnNavigation.mode = Navigation.Mode.Explicit;
@@ -321,7 +305,7 @@ public static class PauseMenuPrefabBuilder
         serializedObject.FindProperty("_pressedColor").colorValue = new Color(0.8f, 0.8f, 0.8f, 1f);
         serializedObject.FindProperty("_disabledColor").colorValue = new Color(0.4f, 0.4f, 0.4f, 1f);
         serializedObject.FindProperty("_normalScaleMulti").floatValue = 1f;
-        serializedObject.FindProperty("_selectedScaleMulti").floatValue = 1.08f;
+        serializedObject.FindProperty("_selectedScaleMulti").floatValue = 1.04f;
         serializedObject.FindProperty("_pressedScaleMulti").floatValue = 0.95f;
         serializedObject.FindProperty("_scaleSpeed").floatValue = 15f;
         serializedObject.ApplyModifiedPropertiesWithoutUndo();
@@ -415,20 +399,33 @@ public static class PauseMenuPrefabBuilder
         }
 
         Button[] buttons = prefab.GetComponentsInChildren<Button>(true);
-        if (buttons.Length != 3)
+        if (buttons.Length != 4)
         {
-            throw new InvalidOperationException($"Expected three pause menu buttons, found {buttons.Length}.");
+            throw new InvalidOperationException($"Expected four pause menu buttons, found {buttons.Length}.");
         }
 
-        ValidateButton(view.ResumeButton, view.ReturnToTitleButton, view.RetryButton);
-        ValidateButton(view.RetryButton, view.ResumeButton, view.ReturnToTitleButton);
-        ValidateButton(view.ReturnToTitleButton, view.RetryButton, view.ResumeButton);
+        ValidateInteractiveButton(
+            view.ResumeButton,
+            view.ReturnToTitleButton,
+            view.RetryButton,
+            "pause_resume.png"
+        );
+        ValidateInteractiveButton(
+            view.RetryButton,
+            view.ResumeButton,
+            view.ReturnToTitleButton,
+            "pause_retry.png"
+        );
+        ValidateDisabledOptionButton(view.OptionButton);
+        ValidateInteractiveButton(
+            view.ReturnToTitleButton,
+            view.RetryButton,
+            view.ResumeButton,
+            "pause_quit.png"
+        );
 
-        ValidateSpriteImage(prefab.transform.Find("Panel"), "Panel");
-        ValidateSpriteImage(prefab.transform.Find("Panel/Title"), "Title");
-        ValidateButtonImages(view.ResumeButton);
-        ValidateButtonImages(view.RetryButton);
-        ValidateButtonImages(view.ReturnToTitleButton);
+        ValidateSpriteImage(prefab.transform.Find("Panel"), "Panel", "pause_out_frame.png");
+        ValidateSpriteImage(prefab.transform.Find("Panel/Title"), "Title", "pause_title.png");
 
         Transform[] transforms = prefab.GetComponentsInChildren<Transform>(true);
         for (int i = 0; i < transforms.Length; i++)
@@ -445,13 +442,15 @@ public static class PauseMenuPrefabBuilder
         }
     }
 
-    static void ValidateButton(
+    static void ValidateInteractiveButton(
         Button button,
         Selectable expectedUpSelectable,
-        Selectable expectedDownSelectable
+        Selectable expectedDownSelectable,
+        string expectedLabelTextureName
     )
     {
         if (button == null ||
+            !button.interactable ||
             button.transition != Selectable.Transition.None ||
             button.GetComponent<CommonButtonStateController>() == null)
         {
@@ -473,31 +472,85 @@ public static class PauseMenuPrefabBuilder
             );
         }
 
+        ValidateButtonVisuals(button, expectedLabelTextureName);
+    }
+
+    static void ValidateDisabledOptionButton(Button optionButton)
+    {
+        if (optionButton == null ||
+            optionButton.interactable ||
+            optionButton.transition != Selectable.Transition.None ||
+            optionButton.GetComponent<CommonButtonStateController>() == null)
+        {
+            throw new InvalidOperationException(
+                "The pause menu Option button must use the shared controller and remain disabled."
+            );
+        }
+
+        if (optionButton.navigation.mode != Navigation.Mode.None)
+        {
+            throw new InvalidOperationException(
+                "The disabled pause menu Option button must not receive navigation focus."
+            );
+        }
+
+        if (optionButton.onClick.GetPersistentEventCount() != 0)
+        {
+            throw new InvalidOperationException(
+                "The disabled pause menu Option button must not have a click listener."
+            );
+        }
+
+        ValidateButtonVisuals(optionButton, "pause_option.png");
+    }
+
+    static void ValidateButtonVisuals(Button button, string expectedLabelTextureName)
+    {
+        ValidateSpriteImage(button.transform, button.name + " frame", "pause_button.png");
+        Transform labelTransform = button.transform.Find("Label");
+        ValidateSpriteImage(
+            labelTransform,
+            button.name + " label",
+            expectedLabelTextureName
+        );
+
+        RectTransform labelRectTransform = labelTransform.GetComponent<RectTransform>();
+        float labelLeft = labelRectTransform.anchoredPosition.x -
+            labelRectTransform.sizeDelta.x * labelRectTransform.pivot.x;
+        if (Mathf.Abs(labelLeft - BUTTON_LABEL_LEFT) > 0.01f ||
+            labelRectTransform.sizeDelta.x > BUTTON_LABEL_MAX_WIDTH + 0.01f ||
+            Mathf.Abs(labelRectTransform.sizeDelta.y - BUTTON_LABEL_HEIGHT) > 0.01f)
+        {
+            throw new InvalidOperationException(
+                $"Pause menu button {button.name} does not use the aligned compact label layout."
+            );
+        }
+
         SerializedObject serializedController = new SerializedObject(
             button.GetComponent<CommonButtonStateController>()
         );
         SerializedProperty graphicsProperty = serializedController.FindProperty("_targetGraphics");
-        if (graphicsProperty == null || graphicsProperty.arraySize != 3)
+        if (graphicsProperty == null || graphicsProperty.arraySize != 2)
         {
             throw new InvalidOperationException(
-                $"Pause menu button {button.name} does not tint frame, icon, and label together."
+                $"Pause menu button {button.name} does not tint frame and label together."
             );
         }
     }
 
-    static void ValidateButtonImages(Button button)
-    {
-        ValidateSpriteImage(button.transform, button.name + " frame");
-        ValidateSpriteImage(button.transform.Find("Icon"), button.name + " icon");
-        ValidateSpriteImage(button.transform.Find("Label"), button.name + " label");
-    }
-
-    static void ValidateSpriteImage(Transform transform, string label)
+    static void ValidateSpriteImage(
+        Transform transform,
+        string label,
+        string expectedTextureName
+    )
     {
         Image image = transform != null ? transform.GetComponent<Image>() : null;
-        if (image == null || image.sprite == null)
+        Sprite expectedSprite = LoadSprite(expectedTextureName);
+        if (image == null || image.sprite != expectedSprite)
         {
-            throw new InvalidOperationException($"Pause menu {label} is missing its sprite.");
+            throw new InvalidOperationException(
+                $"Pause menu {label} does not use {expectedTextureName}."
+            );
         }
     }
 
