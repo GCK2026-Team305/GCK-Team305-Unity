@@ -1,21 +1,39 @@
 using EditorAttributes;
-using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Serialization;
 #if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
 using UnityEngine.InputSystem.UI;
 #endif
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 public class GameOverMenu : MonoBehaviour
 {
-    [SerializeField, SceneDropdown] string restartSceneName = "Game";
+    [FormerlySerializedAs("restartSceneName")]
+    [SerializeField, SceneDropdown] string _restartSceneName = "Game";
+    [SerializeField, SceneDropdown] string _titleSceneName = "TitleScene";
+    GameOverMenuView _menuView;
 
     void Awake()
     {
         EnsureEventSystem();
-        BuildMenu();
+        CreateMenuFromPrefab();
+    }
+
+    void Start()
+    {
+        SelectInitialButton();
+    }
+
+    void OnDestroy()
+    {
+        if (_menuView == null || !_menuView.IsConfigured)
+        {
+            return;
+        }
+
+        _menuView.RestartButton.onClick.RemoveListener(Restart);
+        _menuView.QuitButton.onClick.RemoveListener(Quit);
     }
 
     public void Restart()
@@ -23,112 +41,53 @@ public class GameOverMenu : MonoBehaviour
         PauseManager.ResetPauseState();
 
         // ミカより：リスタート先は通常プレイ用のGameシーン
-        SceneManager.LoadScene(restartSceneName);
+        SceneManager.LoadScene(_restartSceneName);
     }
 
     public void Quit()
     {
         PauseManager.ResetPauseState();
 
-        // ミカより：Editorでは再生停止、ビルドではアプリ終了
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
+        // ミカより：ゲームオーバー画面からタイトルへ戻す
+        SceneManager.LoadScene(_titleSceneName);
     }
 
-    void BuildMenu()
+    void CreateMenuFromPrefab()
     {
-        Canvas canvas = CreateCanvas();
+        GameOverMenuView menuPrefab = Resources.Load<GameOverMenuView>(GameOverMenuView.RESOURCE_PATH);
+        if (menuPrefab == null)
+        {
+            Debug.LogError(
+                $"GameOverMenu: missing Resources/{GameOverMenuView.RESOURCE_PATH}.prefab.",
+                this
+            );
+            return;
+        }
 
-        Image background = CreateImage(canvas.transform, "Background", new Color(0.02f, 0.02f, 0.025f, 1f));
-        RectTransform backgroundRect = background.GetComponent<RectTransform>();
-        backgroundRect.anchorMin = Vector2.zero;
-        backgroundRect.anchorMax = Vector2.one;
-        backgroundRect.offsetMin = Vector2.zero;
-        backgroundRect.offsetMax = Vector2.zero;
+        _menuView = Instantiate(menuPrefab, transform, false);
+        _menuView.name = "GameOverCanvas";
+        if (!_menuView.IsConfigured)
+        {
+            Debug.LogError(
+                "GameOverMenu: the menu prefab is missing required Button references.",
+                _menuView
+            );
+            return;
+        }
 
-        TextMeshProUGUI title = CreateText(canvas.transform, "Title", "GAME OVER", 72f, FontStyles.Bold);
-        RectTransform titleRect = title.GetComponent<RectTransform>();
-        titleRect.anchorMin = new Vector2(0.5f, 0.62f);
-        titleRect.anchorMax = new Vector2(0.5f, 0.62f);
-        titleRect.sizeDelta = new Vector2(620f, 110f);
-        titleRect.anchoredPosition = Vector2.zero;
-
-        Button restartButton = CreateButton(canvas.transform, "RestartButton", "RESTART", new Vector2(0f, -30f));
-        restartButton.onClick.AddListener(Restart);
-
-        Button quitButton = CreateButton(canvas.transform, "QuitButton", "QUIT", new Vector2(0f, -115f));
-        quitButton.onClick.AddListener(Quit);
+        _menuView.RestartButton.onClick.AddListener(Restart);
+        _menuView.QuitButton.onClick.AddListener(Quit);
     }
 
-    Canvas CreateCanvas()
+    void SelectInitialButton()
     {
-        GameObject canvasObject = new GameObject("GameOverCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        Canvas canvas = canvasObject.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        if (EventSystem.current == null || _menuView == null || !_menuView.IsConfigured)
+        {
+            return;
+        }
 
-        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1280f, 720f);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
-
-        return canvas;
-    }
-
-    static Image CreateImage(Transform parent, string name, Color color)
-    {
-        GameObject imageObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        imageObject.transform.SetParent(parent, false);
-
-        Image image = imageObject.GetComponent<Image>();
-        image.color = color;
-        image.raycastTarget = false;
-        return image;
-    }
-
-    static TextMeshProUGUI CreateText(Transform parent, string name, string text, float fontSize, FontStyles fontStyle)
-    {
-        GameObject textObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-        textObject.transform.SetParent(parent, false);
-
-        TextMeshProUGUI textMesh = textObject.GetComponent<TextMeshProUGUI>();
-        textMesh.text = text;
-        textMesh.fontSize = fontSize;
-        textMesh.fontStyle = fontStyle;
-        textMesh.alignment = TextAlignmentOptions.Center;
-        textMesh.color = Color.white;
-        textMesh.raycastTarget = false;
-        return textMesh;
-    }
-
-    static Button CreateButton(Transform parent, string name, string label, Vector2 anchoredPosition)
-    {
-        GameObject buttonObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
-        buttonObject.transform.SetParent(parent, false);
-
-        RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-        buttonRect.anchorMin = new Vector2(0.5f, 0.5f);
-        buttonRect.anchorMax = new Vector2(0.5f, 0.5f);
-        buttonRect.sizeDelta = new Vector2(280f, 58f);
-        buttonRect.anchoredPosition = anchoredPosition;
-
-        Image image = buttonObject.GetComponent<Image>();
-        image.color = new Color(0.1f, 0.58f, 0.9f, 1f);
-
-        Button button = buttonObject.GetComponent<Button>();
-        button.targetGraphic = image;
-
-        TextMeshProUGUI buttonText = CreateText(buttonObject.transform, "Label", label, 28f, FontStyles.Bold);
-        RectTransform textRect = buttonText.GetComponent<RectTransform>();
-        textRect.anchorMin = Vector2.zero;
-        textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = Vector2.zero;
-        textRect.offsetMax = Vector2.zero;
-
-        return button;
+        EventSystem.current.SetSelectedGameObject(null);
+        EventSystem.current.SetSelectedGameObject(_menuView.RestartButton.gameObject);
     }
 
     static void EnsureEventSystem()
