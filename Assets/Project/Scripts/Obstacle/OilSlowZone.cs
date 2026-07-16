@@ -143,7 +143,7 @@ public class OilSlowZone : MonoBehaviour
 
             return;
         }
-        
+        hitPosition.y += 0.5f;
         GameObject effectObject = Instantiate(
             _hitEffectPrefab,
             hitPosition,
