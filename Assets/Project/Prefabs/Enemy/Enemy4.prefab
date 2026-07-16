@@ -206,8 +206,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da4af41263702a64bb2c44391ad26302, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  flyRoot: {fileID: 2572873417962245106}
-  stayRoot: {fileID: 8773865085923037106}
+  _flyModel: {fileID: 2572873417962245106}
+  _stayModel: {fileID: 8773865085923037106}
 --- !u!1001 &3419858759091123875
 PrefabInstance:
   m_ObjectHideFlags: 0

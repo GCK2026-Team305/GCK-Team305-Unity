@@ -804,6 +804,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gameOverSceneName: GameOver
+  _hitEffectPrefab: {fileID: 3533493254696213326, guid: 48a20a8f4f9199340a4a9031fb8ca2bb, type: 3}
 --- !u!54 &7710901242150746793
 Rigidbody:
   m_ObjectHideFlags: 0
