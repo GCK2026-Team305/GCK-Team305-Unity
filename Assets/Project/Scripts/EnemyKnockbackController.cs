@@ -85,7 +85,7 @@ public class EnemyKnockbackController : MonoBehaviour
         {
             BuildAndApplyRagdoll(sourcePosition, sourceVelocity, sourceSpeedMps, sourceMass);
         }
-
+        GetComponent<EnemyMeshChanger>().SwitchMesh();
         Destroy(gameObject, cleanupDelay);
         return true;
     }
