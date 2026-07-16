@@ -149,3 +149,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeea01c3af1c74a419c530c9baec1092, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _mesh:
+  - {fileID: 3703014855700570431, guid: b995615c146a6f14ba01b1e74ab42e27, type: 3}
+  - {fileID: 4553399546727843234, guid: b4ebd3a0f1c9ebc4fb07f1313f12b21b, type: 3}
+  - {fileID: 1708137571183139102, guid: eedf6d3e04c00ea42942badc053af629, type: 3}
