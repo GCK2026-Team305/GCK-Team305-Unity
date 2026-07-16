@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using static HitStopController;
 
 public sealed class GameplaySlowMotion : MonoBehaviour
 {
@@ -66,7 +67,7 @@ public sealed class GameplaySlowMotion : MonoBehaviour
         }
     }
 
-    public static void PlayHitStop(float durationSeconds)
+    public static void PlayHitStop(float durationSeconds, float timeScale)
     {
         if (PauseManager.IsPaused || durationSeconds <= 0f)
         {
@@ -88,10 +89,11 @@ public sealed class GameplaySlowMotion : MonoBehaviour
         }
 
         isHitStopActive = true;
-        SetTimeScale(0f);
+        SetTimeScale(timeScale);
+        
         hitStopRoutine = runner.StartCoroutine(runner.PlayHitStopRoutine(
             hitStopToken,
-            Mathf.Max(0f, durationSeconds)));
+            Mathf.Max(0f, durationSeconds),timeScale));
     }
 
     public static void ResetTimeScale()
@@ -149,7 +151,7 @@ public sealed class GameplaySlowMotion : MonoBehaviour
         }
     }
 
-    IEnumerator PlayHitStopRoutine(int token, float durationSeconds)
+    IEnumerator PlayHitStopRoutine(int token, float durationSeconds, float timeScale)
     {
         float elapsed = 0f;
         while (token == hitStopToken && elapsed < durationSeconds)
@@ -160,7 +162,7 @@ public sealed class GameplaySlowMotion : MonoBehaviour
                 yield break;
             }
 
-            SetTimeScale(0f);
+            SetTimeScale(timeScale);
             elapsed += Time.unscaledDeltaTime;
             yield return null;
         }
