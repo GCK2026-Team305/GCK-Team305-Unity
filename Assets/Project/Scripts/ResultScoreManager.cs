@@ -97,5 +97,4 @@ public class ResultScoreManager : MonoBehaviour
             _stampImages[i].gameObject.SetActive(false);
         }
     }
-
 }

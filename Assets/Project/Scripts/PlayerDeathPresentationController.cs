@@ -120,7 +120,6 @@ public class PlayerDeathPresentationController : MonoBehaviour
         Canvas canvas = CreatePresentationCanvas();
         Image flashImage = CreateScreenImage(canvas.transform, "DeathFlash", Color.white);
         Image fadeImage = CreateScreenImage(canvas.transform, "DeathFade", Color.clear);
-        Image gameOverPanel = CreateGameOverPanel(canvas.transform);
         Image gameWordImage = CreateGameOverWordImage(canvas.transform, "GameOverGame", _gameOverGameSprite, -190f);
         Image overWordImage = CreateGameOverWordImage(canvas.transform, "GameOverOver", _gameOverOverSprite, 190f);
         Text fallbackText = HasGameOverSprites ? null : CreateFallbackGameOverText(canvas.transform);
@@ -148,7 +147,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             float progress = Mathf.Clamp01(elapsed / duration);
-            UpdatePresentationUi(flashImage, fadeImage, gameOverPanel, gameWordImage, overWordImage, fallbackText, progress);
+            UpdatePresentationUi(flashImage, fadeImage, gameWordImage, overWordImage, fallbackText, progress);
             yield return null;
         }
 
@@ -676,31 +675,14 @@ public class PlayerDeathPresentationController : MonoBehaviour
         return image;
     }
 
-    static Image CreateGameOverPanel(Transform parent)
-    {
-        GameObject panelObject = new GameObject("GameOverPanel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        panelObject.transform.SetParent(parent, false);
-
-        RectTransform rectTransform = panelObject.GetComponent<RectTransform>();
-        rectTransform.anchorMin = new Vector2(0.5f, 0.34f);
-        rectTransform.anchorMax = new Vector2(0.5f, 0.34f);
-        rectTransform.sizeDelta = new Vector2(820f, 210f);
-        rectTransform.anchoredPosition = Vector2.zero;
-
-        Image image = panelObject.GetComponent<Image>();
-        image.color = Color.clear;
-        image.raycastTarget = false;
-        return image;
-    }
-
     static Image CreateGameOverWordImage(Transform parent, string objectName, Sprite sprite, float positionX)
     {
         GameObject imageObject = new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         imageObject.transform.SetParent(parent, false);
 
         RectTransform rectTransform = imageObject.GetComponent<RectTransform>();
-        rectTransform.anchorMin = new Vector2(0.5f, 0.34f);
-        rectTransform.anchorMax = new Vector2(0.5f, 0.34f);
+        rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+        rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
         rectTransform.sizeDelta = new Vector2(370f, 162f);
         rectTransform.anchoredPosition = new Vector2(positionX, 0f);
 
@@ -719,8 +701,8 @@ public class PlayerDeathPresentationController : MonoBehaviour
         textObject.transform.SetParent(parent, false);
 
         RectTransform rectTransform = textObject.GetComponent<RectTransform>();
-        rectTransform.anchorMin = new Vector2(0.5f, 0.34f);
-        rectTransform.anchorMax = new Vector2(0.5f, 0.34f);
+        rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+        rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
         rectTransform.sizeDelta = new Vector2(760f, 180f);
         rectTransform.anchoredPosition = Vector2.zero;
 
@@ -748,7 +730,6 @@ public class PlayerDeathPresentationController : MonoBehaviour
     static void UpdatePresentationUi(
         Image flashImage,
         Image fadeImage,
-        Image gameOverPanel,
         Image gameWordImage,
         Image overWordImage,
         Text fallbackText,
@@ -763,12 +744,6 @@ public class PlayerDeathPresentationController : MonoBehaviour
         {
             float fadeAlpha = Mathf.Lerp(0f, 0.64f, Mathf.Clamp01((progress - 0.58f) / 0.42f));
             fadeImage.color = new Color(0f, 0f, 0f, fadeAlpha);
-        }
-
-        if (gameOverPanel != null)
-        {
-            float panelAlpha = Mathf.Lerp(0f, 0.74f, Mathf.Clamp01((progress - 0.12f) / 0.12f));
-            gameOverPanel.color = new Color(0f, 0f, 0f, panelAlpha);
         }
 
         float titleAlpha = Mathf.Clamp01((progress - 0.12f) / 0.12f);
