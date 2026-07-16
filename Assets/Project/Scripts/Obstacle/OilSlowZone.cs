@@ -2,69 +2,168 @@
 
 public class OilSlowZone : MonoBehaviour
 {
-    private string _playerTag = "Player";
-    GameplayTuning.OilTuning tuning;
+    [SerializeField]
+    private GameObject _hitEffectPrefab;
 
-    void Awake()
+    [SerializeField, Min(0.1f)]
+    private float _effectLifetime = 5f;
+
+    private const string PlayerTag = "Player";
+
+    private GameplayTuning.OilTuning _tuning;
+
+    private void Awake()
     {
-        if (!GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning))
+        if (!GameplayTuningProvider.TryGet(
+                out GameplayTuning gameplayTuning))
         {
             enabled = false;
             return;
         }
 
-        tuning = gameplayTuning.Obstacles.Oil;
+        _tuning = gameplayTuning.Obstacles.Oil;
     }
 
-    void OnTriggerStay(Collider other)
+    private void OnTriggerEnter(Collider other)
+    {
+        if (!TryGetPlayerRigidbody(other, out _))
+        {
+            return;
+        }
+
+        Vector3 hitPosition =
+            other.ClosestPoint(transform.position);
+
+        PlayHitEffect(hitPosition);
+    }
+
+    private void OnTriggerStay(Collider other)
     {
         SlowDown(other);
     }
 
-    void OnCollisionStay(Collision collision)
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (!TryGetPlayerRigidbody(
+                collision.collider,
+                out _))
+        {
+            return;
+        }
+
+        Vector3 hitPosition = collision.contactCount > 0
+            ? collision.GetContact(0).point
+            : collision.transform.position;
+
+        PlayHitEffect(hitPosition);
+    }
+
+    private void OnCollisionStay(Collision collision)
     {
         SlowDown(collision.collider);
     }
 
-    void SlowDown(Collider other)
+    private void SlowDown(Collider other)
     {
-        //リジットボディ取得
-        Rigidbody rb = other.GetComponentInParent<Rigidbody>();
-        if (rb == null)
-        {
-            rb = other.GetComponentInChildren<Rigidbody>();
-        }
-
-        if (rb == null)
-        {
-            return;
-        }
-    　　//子クラスまで見る
-        if (!other.CompareTag(_playerTag) && !rb.CompareTag(_playerTag))
+        if (!TryGetPlayerRigidbody(
+                other,
+                out Rigidbody rb))
         {
             return;
         }
 
         Vector3 velocity = rb.linearVelocity;
-        Vector3 horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
-        float speedMps = horizontalVelocity.magnitude;
-        float oilMaxSpeedMps = tuning.MaxSpeedKmh / 3.6f;
 
-        //プレイヤーを最大で４０キロの速度になるまで落とす　oilMaxSpeedMpsで変更可能
+        Vector3 horizontalVelocity = new Vector3(
+            velocity.x,
+            0f,
+            velocity.z
+        );
+
+        float speedMps = horizontalVelocity.magnitude;
+
+        float oilMaxSpeedMps =
+            _tuning.MaxSpeedKmh / 3.6f;
+
         if (speedMps <= oilMaxSpeedMps)
         {
             return;
         }
 
-        //速度を減らす
-        float slowdownMps = (tuning.SlowdownKmhPerSecond / 3.6f) * Time.fixedDeltaTime;
-        float newSpeedMps = Mathf.MoveTowards(speedMps, oilMaxSpeedMps, slowdownMps);
-        Vector3 slowedHorizontalVelocity = horizontalVelocity.normalized * newSpeedMps;
+        float slowdownMps =
+            (_tuning.SlowdownKmhPerSecond / 3.6f)
+            * Time.fixedDeltaTime;
+
+        float newSpeedMps = Mathf.MoveTowards(
+            speedMps,
+            oilMaxSpeedMps,
+            slowdownMps
+        );
+
+        Vector3 slowedHorizontalVelocity =
+            horizontalVelocity.normalized * newSpeedMps;
 
         rb.linearVelocity = new Vector3(
             slowedHorizontalVelocity.x,
             velocity.y,
             slowedHorizontalVelocity.z
         );
+    }
+
+    private bool TryGetPlayerRigidbody(
+        Collider other,
+        out Rigidbody playerRigidbody)
+    {
+        playerRigidbody =
+            other.GetComponentInParent<Rigidbody>();
+
+        if (playerRigidbody == null)
+        {
+            playerRigidbody =
+                other.GetComponentInChildren<Rigidbody>();
+        }
+
+        if (playerRigidbody == null)
+        {
+            return false;
+        }
+
+        return other.CompareTag(PlayerTag) ||
+               playerRigidbody.CompareTag(PlayerTag);
+    }
+
+    private void PlayHitEffect(Vector3 hitPosition)
+    {
+        if (_hitEffectPrefab == null)
+        {
+            Debug.LogWarning(
+                "Hit Effect Prefabが設定されていません。",
+                this
+            );
+
+            return;
+        }
+        hitPosition.y += 0.5f;
+        GameObject effectObject = Instantiate(
+            _hitEffectPrefab,
+            hitPosition,
+            _hitEffectPrefab.transform.rotation
+        );
+
+        effectObject.SetActive(true);
+
+        // 子オブジェクトにあるParticle Systemもすべて再生
+        ParticleSystem[] particleSystems =
+            effectObject.GetComponentsInChildren<ParticleSystem>(
+                true
+            );
+
+        foreach (ParticleSystem particleSystem
+                 in particleSystems)
+        {
+            particleSystem.Play(true);
+        }
+
+        Destroy(effectObject, _effectLifetime);
     }
 }
