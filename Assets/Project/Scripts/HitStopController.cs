@@ -6,6 +6,19 @@ public sealed class HitStopController : MonoBehaviour
     public static HitStopController Instance { get; private set; }
 
     GameplayTuning.EnemyHitStopTuning tuning;
+    [SerializeField] float LowSpeed = 0.0f;
+    [SerializeField] float MiddleSpeed = 200.0f;
+    [SerializeField] float HighSpeed = 300.0f;
+    [SerializeField] float LowStopScale = 0.5f;
+    [SerializeField] float MiddleStopScale = 0.7f;
+    [SerializeField] float HighStopScale = 1.0f;
+
+    public enum StrengthType
+    {
+        Low,
+        Middle,
+        High,
+    }
 
     void Awake()
     {
@@ -36,7 +49,7 @@ public sealed class HitStopController : MonoBehaviour
         }
     }
 
-    public void Play(float seconds)
+    public void Play(float seconds, float timeScale = 0.0f)
     {
         if (!enabled || tuning == null || !tuning.Enabled)
         {
@@ -49,6 +62,6 @@ public sealed class HitStopController : MonoBehaviour
             return;
         }
 
-        GameplaySlowMotion.PlayHitStop(duration);
+        GameplaySlowMotion.PlayHitStop(duration,timeScale);
     }
 }

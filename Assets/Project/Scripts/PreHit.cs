@@ -1,4 +1,5 @@
 using UnityEngine;
+using static HitStopController;
 
 // 高速走行時に衝突を通り過ぎて見えないよう、距離で先行ヒットストップを要求する。
 public sealed class PreHit : MonoBehaviour
@@ -6,7 +7,7 @@ public sealed class PreHit : MonoBehaviour
     bool hasTriggered;
     BikeController bike;
     GameplayTuning.EnemyHitStopTuning tuning;
-
+    HitStopController.StrengthType strength;
     void Awake()
     {
         if (!GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning) ||
@@ -39,6 +40,21 @@ public sealed class PreHit : MonoBehaviour
             return;
         }
 
+        float maxSpeedMps = bike.CurrentSpeedMps * 3.6f;
+        if (maxSpeedMps > tuning.LowSpeed)
+            strength = HitStopController.StrengthType.Low;
+        if (maxSpeedMps > tuning.MiddleSpeed)
+            strength = HitStopController.StrengthType.Middle;
+        if (maxSpeedMps > tuning.HighSpeed)
+            strength = HitStopController.StrengthType.High;
+        float timeScale = strength switch
+        {
+            StrengthType.Low => 1.0f - tuning.LowTimeScale,
+            StrengthType.Middle => 1.0f - tuning.MiddleTimeScale,
+            StrengthType.High => 1.0f - tuning.HighTimeScale,
+            _ => 0.0f
+        };
+        Debug.Log(timeScale);
         float triggerDistance = tuning.TriggerDistanceMeters;
         Vector3 offset = bike.transform.position - transform.position;
         if (offset.sqrMagnitude < triggerDistance * triggerDistance)
@@ -60,11 +76,27 @@ public sealed class PreHit : MonoBehaviour
         hasTriggered = true;
 
         // BikeController.MaxSpeedはkm/h、CurrentSpeedMpsはm/s。
-        float maxSpeedMps = bike.MaxSpeed / 3.6f;
-        float speedRate = maxSpeedMps > 0f
-            ? Mathf.Clamp01(bike.CurrentSpeedMps / maxSpeedMps)
-            : 0f;
+        //float maxSpeedMps = bike.MaxSpeed / 3.6f;
+        //float speedRate = maxSpeedMps > 0f
+        //    ? Mathf.Clamp01(bike.CurrentSpeedMps / maxSpeedMps)
+        //    : 0f;
+        float maxSpeedMps = bike.CurrentSpeedMps * 3.6f;
 
-        controller.Play(tuning.MaxDurationSeconds * speedRate);
+        if (maxSpeedMps > tuning.LowSpeed)
+            strength = HitStopController.StrengthType.Low;
+        if (maxSpeedMps > tuning.MiddleSpeed)
+            strength = HitStopController.StrengthType.Middle;
+        if (maxSpeedMps > tuning.HighSpeed)
+            strength = HitStopController.StrengthType.High;
+        float timeScale = strength switch
+        {
+            StrengthType.Low => 1.0f - tuning.LowTimeScale,
+            StrengthType.Middle => 1.0f - tuning.MiddleTimeScale,
+            StrengthType.High => 1.0f - tuning.HighTimeScale,
+            _ => 0.0f
+        };
+
+
+        controller.Play(tuning.MaxDurationSeconds,timeScale);
     }
 }

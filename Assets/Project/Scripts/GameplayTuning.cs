@@ -690,21 +690,49 @@ public sealed class GameplayTuning : ScriptableObject
         float _maxDurationSeconds = 0.2778f;
         [SerializeField, Min(0f), InspectorName("発動距離 (m)"), Tooltip("敵との距離がこの値未満になると一度だけ発動する。")]
         float _triggerDistanceMeters = 10f;
-
+        [SerializeField, Min(0f), InspectorName("ヒットストップ閾値スピード (km/h)"), Tooltip("速度でヒットストップの強度を決定する。")]
+        float _lowSpeed    = 0f;
+        [SerializeField, Min(0f), InspectorName("ヒットストップ閾値スピード (km/h)"), Tooltip("速度でヒットストップの強度を決定する。")]
+        float _middleSpeed = 200f;
+        [SerializeField, Min(0f), InspectorName("ヒットストップ閾値スピード (km/h)"), Tooltip("速度でヒットストップの強度を決定する。")]
+        float _highSpeed   = 300f;
+        [SerializeField, Range(0f, 1f), InspectorName("Time Scale"), Tooltip("ヒットストップの強度でTimeScaleを決定する。")]
+        float _lowTimeScale = 0.5f;
+        [SerializeField, Range(0f, 1f), InspectorName("Time Scale"), Tooltip("ヒットストップの強度でTimeScaleを決定する。")]
+        float _middleTimeScale = 0.7f;
+        [SerializeField, Range(0f, 1f), InspectorName("Time Scale"), Tooltip("ヒットストップの強度でTimeScaleを決定する。")]
+        float _highTimeScale = 1.0f;
         public bool Enabled => _enabled;
         public float MaxDurationSeconds => _maxDurationSeconds;
         public float TriggerDistanceMeters => _triggerDistanceMeters;
-
+        public float LowSpeed    => _lowSpeed;
+        public float MiddleSpeed => _middleSpeed;
+        public float HighSpeed   => _highSpeed;
+        public float LowTimeScale => _lowTimeScale;
+        public float MiddleTimeScale => _middleTimeScale;
+        public float HighTimeScale => _highTimeScale;
         internal void Normalize()
         {
             _maxDurationSeconds = Mathf.Max(0f, _maxDurationSeconds);
             _triggerDistanceMeters = Mathf.Max(0f, _triggerDistanceMeters);
+            _lowSpeed    = Mathf.Max(0f, _lowSpeed);
+            _middleSpeed = Mathf.Max(0f, _middleSpeed);
+            _highSpeed   = Mathf.Max(0f, _highSpeed);
+            _lowTimeScale = Mathf.Max(0f, _lowTimeScale);
+            _middleTimeScale = Mathf.Max(0f, _middleTimeScale);
+            _highTimeScale = Mathf.Max(0f, _highTimeScale);
         }
 
         internal void Validate(List<string> errors)
         {
             RequireNonNegative(errors, "Enemy/HitStop/MaxDurationSeconds", _maxDurationSeconds);
             RequireNonNegative(errors, "Enemy/HitStop/TriggerDistanceMeters", _triggerDistanceMeters);
+            RequireNonNegative(errors, "Enemy/HitStop/LowSpeed", _lowSpeed);
+            RequireNonNegative(errors, "Enemy/HitStop/MiddleSpeed", _middleSpeed);
+            RequireNonNegative(errors, "Enemy/HitStop/HighSpeed", _highSpeed);
+            RequireNonNegative(errors, "Enemy/HitStop/LowSpeed", _lowTimeScale);
+            RequireNonNegative(errors, "Enemy/HitStop/MiddleSpeed", _middleTimeScale);
+            RequireNonNegative(errors, "Enemy/HitStop/HighSpeed", _highTimeScale);
         }
     }
 
