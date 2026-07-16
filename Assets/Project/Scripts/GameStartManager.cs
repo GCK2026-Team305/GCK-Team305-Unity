@@ -48,11 +48,9 @@ public class GameStartManager : MonoBehaviour
         if (IsGameStarted || isStarting)
             return;
 
-        if (Input.GetKeyDown(KeyCode.Return) ||
-            Input.GetKeyDown(KeyCode.KeypadEnter))
-        {
-            ExecuteStartSequence();
-        }
+        
+        ExecuteStartSequence();
+
     }
 
     void ExecuteStartSequence()
