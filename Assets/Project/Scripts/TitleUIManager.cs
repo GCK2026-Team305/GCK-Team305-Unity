@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 
 /// <summary>
@@ -52,7 +52,7 @@ public class TitleUIManager : MonoBehaviour
         {
             // alpha�̌v�Z�͑S�{�^�����ʂȂ̂�1�񂾂��s���܂�
             float alpha = Mathf.PingPong(Time.time * _blinkSpeed, 1.0f);
-            alpha = Mathf.Lerp(0.2f, 1.0f, alpha);
+            alpha = Mathf.Lerp(0.1f, 1.0f, alpha);
 
             // ���[�v�����ŁA�z��ɓo�^���ꂽ���ׂĂ�CanvasGroup��alpha��K�p���܂�
             foreach (CanvasGroup canvasGroup in _buttonCanvasGroups)
