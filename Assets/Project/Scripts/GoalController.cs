@@ -17,7 +17,9 @@ public class GoalController : MonoBehaviour
     [SerializeField] private GameObject[] _gameplayUIObjects;
 
     // 二重でゴール処理が走らないようにするためのフラグ
-    private bool _hasReachedGoal = false;
+    bool _hasReachedGoal = false;
+
+    public bool HasReachedGoal=>_hasReachedGoal;
 
     private void OnTriggerEnter(Collider other)
     {

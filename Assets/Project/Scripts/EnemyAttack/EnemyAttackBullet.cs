@@ -8,6 +8,7 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
 
     GameplayTuning _tuningAsset;
     GameplayTuning.EnemyBulletAttackTuning tuning;
+    GoalController _goal;
 
     public float minLimitX { get { EnsureTuning(); return tuning != null ? tuning.MinAttackDistance : 0f; } }
     public float maxLimitX { get { EnsureTuning(); return tuning != null ? tuning.MaxAttackDistance : 0f; } }
@@ -29,7 +30,8 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
             return;
         }
         _bike = GameObject.FindAnyObjectByType<BikeController>();
-        if (_bike == null)
+        _goal = GameObject.FindAnyObjectByType<GoalController>();
+        if (_bike == null || _goal == null)
         {
             Debug.LogError("EnemyAttackBullet requires an active BikeController.", this);
             enabled = false;
@@ -56,7 +58,7 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
     void Update()
     {
         // ゲームがスタートしていなければ、時間を進めない(撃たない)
-        if (!GameStartManager.IsGameStarted || PauseManager.IsPaused) return;
+        if (!GameStartManager.IsGameStarted || PauseManager.IsPaused || _goal.HasReachedGoal) return;
 
         if (_bike == null || tuning == null || gameObject.tag == "Untagged")
         {
@@ -107,8 +109,11 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
                     if (tuning.RandomRollRange - 1 == Random.Range(1, tuning.RandomRollRange))
                     {
                         Vector3 pos = new Vector3(transform.position.x, offset.y, _bike.transform.position.z + tuning.BulletReachTime * _bikeSpeed);
-                        Instantiate(_bullet, pos, Quaternion.Euler(-90.0f,0.0f,0.0f));
-                        time = 0;
+                        if(pos.z < _goal.transform.position.z)
+                        {
+                            Instantiate(_bullet, pos, Quaternion.Euler(-90.0f, 0.0f, 0.0f));
+                            time = 0;
+                        }
                     }
                 }
 
