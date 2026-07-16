@@ -1,84 +1,98 @@
 using UnityEngine;
-using UnityEngine.UI; // UIã‚’æ“ä½œã™ã‚‹ãŸã‚ã«å¿…è¦
+using UnityEngine.UI; // UI‚ğ‘€ì‚·‚é‚½‚ß‚É•K—v
 
 /// <summary>
-/// ãƒªã‚¶ãƒ«ãƒˆç”»é¢ã§ã®ã‚¹ã‚³ã‚¢ï¼ˆã‚¹ã‚¿ãƒ³ãƒ—è¡¨ç¤ºï¼‰ã‚’ç®¡ç†ã™ã‚‹ã‚¯ãƒ©ã‚¹
+/// ƒŠƒUƒ‹ƒg‰æ–Ê‚Å‚ÌƒXƒRƒAiƒXƒ^ƒ“ƒv•\¦j‚ğŠÇ—‚·‚éƒNƒ‰ƒX
 /// </summary>
 public class ResultScoreManager : MonoBehaviour
 {
-    // ã‚¤ãƒ³ã‚¹ãƒšã‚¯ã‚¿ãƒ¼ã‹ã‚‰ã€ã‚¹ã‚¿ãƒ³ãƒ—ç”¨ã®Imageã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’3ã¤ç™»éŒ²ã—ã¾ã™ã€‚
-    // ãƒ‡ã‚¶ã‚¤ãƒŠãƒ¼ã‹ã‚‰ãƒ†ã‚¯ã‚¹ãƒãƒ£ãŒå±Šãã¾ã§ã¯ã€ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆè‡ªä½“ã®è¡¨ç¤º/éè¡¨ç¤ºï¼ˆSetActiveï¼‰ã§å¯¾å¿œã™ã‚‹æƒ³å®šã§ã™ã€‚
-    [SerializeField, Tooltip("ã‚¹ã‚¿ãƒ³ãƒ—ã‚’è¡¨ç¤ºã™ã‚‹UIã®Imageé…åˆ—ï¼ˆ3ã¤ã‚»ãƒƒãƒˆã™ã‚‹ï¼‰")]
+    // ƒCƒ“ƒXƒyƒNƒ^[‚©‚çAƒXƒ^ƒ“ƒv—p‚ÌImageƒIƒuƒWƒFƒNƒg‚ğ3‚Â“o˜^‚µ‚Ü‚·B
+    // ƒfƒUƒCƒi[‚©‚çƒeƒNƒXƒ`ƒƒ‚ª“Í‚­‚Ü‚Å‚ÍAƒIƒuƒWƒFƒNƒg©‘Ì‚Ì•\¦/”ñ•\¦iSetActivej‚Å‘Î‰‚·‚é‘z’è‚Å‚·B
+    [SerializeField, Tooltip("ƒXƒ^ƒ“ƒv‚ğ•\¦‚·‚éUI‚ÌImage”z—ñi3‚ÂƒZƒbƒg‚·‚éj")]
     private Image[] _stampImages;
 
+    [Header("ƒXƒ^ƒ“ƒv‚Ì‰æ‘œİ’è")]
+    [SerializeField, Tooltip("Šl“¾‚µ‚½‚ÌƒXƒ^ƒ“ƒviƒIƒŒƒ“ƒWj")]
+    private Sprite _earnedStampSprite;
+
+    [SerializeField, Tooltip("Šl“¾‚Å‚«‚È‚©‚Á‚½‚ÌƒXƒ^ƒ“ƒviƒOƒŒ[j")]
+    private Sprite _unearnedStampSprite;
+
     /// <summary>
-    /// æ’ƒç ´æ•°ã¨å…¨æ•µæ•°ã‚’å—ã‘å–ã‚Šã€ã‚¹ã‚¿ãƒ³ãƒ—ã®æ•°ã‚’è¨ˆç®—ã—ã¦UIã«åæ˜ ã™ã‚‹
+    /// Œ‚”j”‚Æ‘S“G”‚ğó‚¯æ‚èAƒXƒ^ƒ“ƒv‚Ì”‚ğŒvZ‚µ‚ÄUI‚É”½‰f‚·‚é
     /// </summary>
-    /// <param name="defeatedCount">å€’ã—ãŸæ•µã®æ•°</param>
-    /// <param name="totalEnemyCount">ã‚¹ãƒ†ãƒ¼ã‚¸å†…ã®å…¨æ•µæ•°</param>
+    /// <param name="defeatedCount">“|‚µ‚½“G‚Ì”</param>
+    /// <param name="totalEnemyCount">ƒXƒe[ƒW“à‚Ì‘S“G”</param>
     public void ShowResultScore(int defeatedCount, int totalEnemyCount)
     {
-        if (totalEnemyCount <= 0)
+        int earnedStamps = 0; // Å‰‚ÍŠl“¾”0‚Æ‚µ‚Ä‚¨‚­
+
+        // ‘S“G”‚ª1ˆÈã‚Ì‚¾‚¯A‚«‚¿‚ñ‚ÆŒvZ‚·‚éi0‚Ì‚ÍŒvZ‚¹‚¸A0ŒÂ‚Ì‚Ü‚Ü‚É‚·‚éj
+        if (totalEnemyCount > 0)
         {
-            Debug.LogWarning("å…¨æ•µæ•°ãŒ0ä»¥ä¸‹ã«ãªã£ã¦ã„ã¾ã™ã€‚ã‚¹ã‚¿ãƒ³ãƒ—ã®è¨ˆç®—ãŒã§ãã¾ã›ã‚“ã€‚");
-            return;
+            float killRate = (float)defeatedCount / totalEnemyCount;
+            earnedStamps = CalculateStampCount(killRate);
+        }
+        else
+        {
+            // ‘S“G”‚ª0‚Ìê‡‚Í‚±‚±‚ğ’Ê‚éiƒeƒXƒg’†‚â“G‚ª‚¢‚È‚¢ƒXƒe[ƒW‚È‚Çj
+            Debug.Log("‘S“G”‚ª0‚Ì‚½‚ßAŠl“¾ƒXƒ^ƒ“ƒv‚ğ0‚Æ‚µ‚Ü‚·B");
         }
 
-        float killRate = (float)defeatedCount / totalEnemyCount;
-        int earnedStamps = CalculateStampCount(killRate);
-
-        // å¤‰æ›´ç®‡æ‰€ï¼šä¸€æ°—ã«è¡¨ç¤ºã™ã‚‹ã®ã§ã¯ãªãã€æ™‚é–“å·®ã§è¡¨ç¤ºã™ã‚‹ã‚³ãƒ«ãƒ¼ãƒãƒ³ã‚’å‘¼ã³å‡ºã™
+        // ƒRƒ‹[ƒ`ƒ“‚ğŒÄ‚Ño‚µ‚ÄƒXƒ^ƒ“ƒv‰‰o‚ğŠJniŠl“¾”0ŒÂ‚È‚çA‘S•”ƒOƒŒ[‚Å•\¦‚³‚ê‚éj
         StartCoroutine(ShowStampsRoutine(earnedStamps));
     }
 
+
     /// <summary>
-    /// ã‚¹ã‚¿ãƒ³ãƒ—ã‚’é †ç•ªã«ï¼ˆãƒãƒ³ã€ãƒãƒ³ã¨ï¼‰è¡¨ç¤ºã—ã¦ã„ãæ¼”å‡º
+    /// Å‰‚ÉƒOƒŒ[‚Ì˜g‚ğo‚µA‚»‚ÌŒãƒIƒŒƒ“ƒW‚ÌƒXƒ^ƒ“ƒv‚ğ‰Ÿ‚µ‚Ä‚¢‚­‰‰o
     /// </summary>
     private System.Collections.IEnumerator ShowStampsRoutine(int stampCount)
     {
         if (_stampImages == null) yield break;
-
+        // yƒXƒeƒbƒv1z‚Ü‚¸‚Í‘S‚Ä‚ÌƒXƒ^ƒ“ƒv‚ğuƒOƒŒ[i–¢Šl“¾jv‚Ìó‘Ô‚Åˆê‹C‚É‰æ–Ê‚Éo‚·
         for (int i = 0; i < _stampImages.Length; i++)
         {
-            // ã‚‚ã—ãƒ«ãƒ¼ãƒ—ã®å›æ•°ãŒã€ç²å¾—ã—ãŸã‚¹ã‚¿ãƒ³ãƒ—æ•°ã«é”ã—ã¦ã„ãŸã‚‰æ¼”å‡ºçµ‚äº†
-            if (i >= stampCount)
-            {
-                break;
-            }
-
-            // ã‚¹ã‚¿ãƒ³ãƒ—ã‚’è¡¨ç¤ºã™ã‚‹
+            _stampImages[i].sprite = _unearnedStampSprite;
             _stampImages[i].gameObject.SetActive(true);
+        }
+        // ƒOƒŒ[‚Ì˜g‚ªo‚½‚Ì‚ğŒ©‚¹‚é‚½‚ß‚É­‚µ‚¾‚¯‘Ò‹@i—áF0.5•bj
+        yield return new WaitForSeconds(0.5f);
+        // yƒXƒeƒbƒv2zŠl“¾‚µ‚½”‚¾‚¯A‡”Ô‚ÉuƒIƒŒƒ“ƒWiŠl“¾Ïjv‚Ì‰æ‘œ‚É·‚µ‘Ö‚¦‚Ä‚¢‚­
+        for (int i = 0; i < stampCount; i++)
+        {
+            _stampImages[i].sprite = _earnedStampSprite;
 
-            // æ¬¡ã®ã‚¹ã‚¿ãƒ³ãƒ—ã‚’å‡ºã™ã¾ã§ 0.3ç§’ å¾…ã¤ï¼ˆå¥½ããªé€Ÿåº¦ã«å¤‰æ›´ã—ã¦ãã ã•ã„ï¼‰
+            // ƒ|ƒ“Aƒ|ƒ“‚ÆƒXƒ^ƒ“ƒv‚ğ‰Ÿ‚·ŠÔŠui—áF0.3•b‘Ò‚Âj
             yield return new WaitForSeconds(0.3f);
         }
     }
 
-    // â€» ä»¥å‰æ›¸ã„ãŸ private void UpdateStampUI(...) ã¯ã‚‚ã†ä½¿ã‚ãªã„ã®ã§æ¶ˆã—ã¦ã—ã¾ã£ã¦OKã§ã™ï¼
+// ¦ ˆÈ‘O‘‚¢‚½ private void UpdateStampUI(...) ‚Í‚à‚¤g‚í‚È‚¢‚Ì‚ÅÁ‚µ‚Ä‚µ‚Ü‚Á‚ÄOK‚Å‚·I
 
 
-    /// <summary>
-    /// æ’ƒç ´ç‡ã‹ã‚‰ã‚¹ã‚¿ãƒ³ãƒ—ã®ç²å¾—æ•°ã‚’è¨ˆç®—ã™ã‚‹
-    /// </summary>
-    private int CalculateStampCount(float rate)
+/// <summary>
+/// Œ‚”j—¦‚©‚çƒXƒ^ƒ“ƒv‚ÌŠl“¾”‚ğŒvZ‚·‚é
+/// </summary>
+private int CalculateStampCount(float rate)
     {
-        // æ’ƒç ´ç‡ãŒ7å‰²ä»¥ä¸Šï¼šã‚¹ã‚¿ãƒ³ãƒ—3å€‹
+        // Œ‚”j—¦‚ª7Š„ˆÈãFƒXƒ^ƒ“ƒv3ŒÂ
         if (rate >= 0.7f)
         {
             return 3;
         }
-        // æ’ƒç ´ç‡ãŒ5å‰²ä»¥ä¸Šã€7å‰²æœªæº€ï¼šã‚¹ã‚¿ãƒ³ãƒ—2å€‹
+        // Œ‚”j—¦‚ª5Š„ˆÈãA7Š„–¢–FƒXƒ^ƒ“ƒv2ŒÂ
         else if (rate >= 0.5f)
         {
             return 2;
         }
-        // æ’ƒç ´ç‡ãŒ3å‰²ä»¥ä¸Šã€5å‰²æœªæº€ï¼šã‚¹ã‚¿ãƒ³ãƒ—1å€‹
-        // (1f / 3f) ã¨ã™ã‚‹ã“ã¨ã§ã€0.3333... ã®ã‚ˆã†ãªæ­£ç¢ºãª1/3ã‚’è¡¨ç¾ã—ã¾ã™
+        // Œ‚”j—¦‚ª3Š„ˆÈãA5Š„–¢–FƒXƒ^ƒ“ƒv1ŒÂ
+        // (1f / 3f) ‚Æ‚·‚é‚±‚Æ‚ÅA0.3333... ‚Ì‚æ‚¤‚È³Šm‚È1/3‚ğ•\Œ»‚µ‚Ü‚·
         else if (rate >= 1f / 3f)
         {
             return 1;
         }
-        // æ’ƒç ´ç‡ãŒ3å‰²æœªæº€ï¼šã‚¹ã‚¿ãƒ³ãƒ—0å€‹
+        // Œ‚”j—¦‚ª3Š„–¢–FƒXƒ^ƒ“ƒv0ŒÂ
         else
         {
             return 0;
@@ -86,7 +100,7 @@ public class ResultScoreManager : MonoBehaviour
     }
 
     /// <summary>
-    /// ã™ã¹ã¦ã®ã‚¹ã‚¿ãƒ³ãƒ—ã‚’éè¡¨ç¤ºã«ã™ã‚‹
+    /// ‚·‚×‚Ä‚ÌƒXƒ^ƒ“ƒv‚ğ”ñ•\¦‚É‚·‚é
     /// </summary>
     public void HideStamps()
     {
@@ -97,4 +111,5 @@ public class ResultScoreManager : MonoBehaviour
             _stampImages[i].gameObject.SetActive(false);
         }
     }
+
 }
