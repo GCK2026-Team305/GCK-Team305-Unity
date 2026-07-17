@@ -1,10 +1,11 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class Rock : MonoBehaviour
 {
     BikeController _bike;
     Rigidbody _rb;
     GameplayTuning.RockTuning tuning;
+    [SerializeField] private Mesh[] _mesh;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -18,13 +19,14 @@ public class Rock : MonoBehaviour
         tuning = gameplayTuning.Obstacles.Rock;
         _bike = GameObject.FindAnyObjectByType<BikeController>();
         _rb = GetComponent<Rigidbody>();
-        if (_bike == null || _rb == null)
+        if (_bike == null || _rb == null || _mesh == null || _mesh.Length == 0)
         {
             Debug.LogError("Rock requires an active BikeController and Rigidbody.", this);
             enabled = false;
             return;
         }
 
+        SetMesh();
         _rb.AddForce(tuning.LaunchForce, 0.0f, 0.0f, ForceMode.Impulse);
     }
 
@@ -60,5 +62,18 @@ public class Rock : MonoBehaviour
                 }
             }
         }
+    }
+
+    void SetMesh()
+    {
+        int randomIndex = Random.Range(0, _mesh.Length);
+
+        Mesh mesh = _mesh[randomIndex];
+
+        Debug.Log(randomIndex);
+
+        MeshFilter meshFilter = GetComponent<MeshFilter>();
+
+        meshFilter.mesh = mesh;
     }
 }

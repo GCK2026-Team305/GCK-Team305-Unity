@@ -9834,7 +9834,7 @@ GameObject:
   - component: {fileID: -2698604397014598095}
   - component: {fileID: 3114861966616430099}
   m_Layer: 0
-  m_Name: PH_Wind_Flont_Enemy_attack
+  m_Name: PH_Wind_Flont_Enemy_attack_Homing
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

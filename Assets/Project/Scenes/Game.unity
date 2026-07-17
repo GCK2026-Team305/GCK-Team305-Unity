@@ -581,7 +581,8 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -0.0002565165
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 8944336655422409497, guid: f6d148d888ffbf54b9afe9936dfaec1f, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
@@ -3161,6 +3162,117 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1085001629}
   m_CullTransparentMesh: 1
+--- !u!1 &1123915518
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1123915520}
+  - component: {fileID: 1123915519}
+  m_Layer: 0
+  m_Name: SkyManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1123915519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1123915518}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ff7a14332cd90f4097ac31a3336d2a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _stageEnvironments:
+  - _stageSceneName: Stage_1
+    _skyboxMaterial: {fileID: 2100000, guid: 8f27e5800a1a6704d8f2aced60481a89, type: 2}
+    _useSunSource: 1
+    _sunObjectName: Directional Light
+    _sunRotation: {x: 32.1, y: -30, z: 0}
+    _realtimeShadowColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientSource: 0
+    _ambientIntensity: 0
+    _ambientSkyColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientEquatorColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientGroundColor: {r: 0, g: 0, b: 0, a: 0}
+    _reflectionSource: 0
+    _customReflection: {fileID: 0}
+    _reflectionResolution: 0
+    _reflectionIntensity: 0
+    _reflectionBounces: 1
+    _fogEnabled: 0
+    _fogColor: {r: 0, g: 0, b: 0, a: 0}
+    _fogMode: 0
+    _fogDensity: 0
+    _fogStartDistance: 0
+    _fogEndDistance: 0
+  - _stageSceneName: Stage_2
+    _skyboxMaterial: {fileID: 2100000, guid: 6704539b604b84445ba579947bf35a57, type: 2}
+    _useSunSource: 1
+    _sunObjectName: Directional Light
+    _sunRotation: {x: 185.3, y: -30, z: 0}
+    _realtimeShadowColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientSource: 0
+    _ambientIntensity: 0
+    _ambientSkyColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientEquatorColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientGroundColor: {r: 0, g: 0, b: 0, a: 0}
+    _reflectionSource: 0
+    _customReflection: {fileID: 8900000, guid: 98dc9a4650c0a9540b4a9484bf395cb4, type: 3}
+    _reflectionResolution: 0
+    _reflectionIntensity: 0
+    _reflectionBounces: 0
+    _fogEnabled: 0
+    _fogColor: {r: 0.8117647, g: 0.654902, b: 0.4862745, a: 1}
+    _fogMode: 0
+    _fogDensity: 0
+    _fogStartDistance: 0
+    _fogEndDistance: 0
+  - _stageSceneName: Stage_3
+    _skyboxMaterial: {fileID: 2100000, guid: a34e004a5c5847e4090732e4abe0a8f2, type: 2}
+    _useSunSource: 1
+    _sunObjectName: Directional Light
+    _sunRotation: {x: 32.1, y: -30, z: 0}
+    _realtimeShadowColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientSource: 0
+    _ambientIntensity: 0
+    _ambientSkyColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientEquatorColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientGroundColor: {r: 0, g: 0, b: 0, a: 0}
+    _reflectionSource: 0
+    _customReflection: {fileID: 0}
+    _reflectionResolution: 0
+    _reflectionIntensity: 0
+    _reflectionBounces: 0
+    _fogEnabled: 0
+    _fogColor: {r: 0, g: 0, b: 0, a: 0}
+    _fogMode: 0
+    _fogDensity: 0
+    _fogStartDistance: 0
+    _fogEndDistance: 0
+--- !u!4 &1123915520
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1123915518}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -12.948343, y: -1.0371796, z: -26.729506}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1209432825
 GameObject:
   m_ObjectHideFlags: 0
@@ -3478,20 +3590,20 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8510675221752640897, guid: 37b272c0b0eb1be418377314f14f2837, type: 3}
       propertyPath: _enemyPrefabs.Array.size
-      value: 6
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8510675221752640897, guid: 37b272c0b0eb1be418377314f14f2837, type: 3}
       propertyPath: '_enemyPrefabs.Array.data[0]'
       value: 
-      objectReference: {fileID: 6029292208364930333, guid: 96f38ea399ef5ad469916ca6a107b840, type: 3}
+      objectReference: {fileID: 6029292208364930333, guid: 2d447154065d3dc4f8903c123a6437ee, type: 3}
     - target: {fileID: 8510675221752640897, guid: 37b272c0b0eb1be418377314f14f2837, type: 3}
       propertyPath: '_enemyPrefabs.Array.data[1]'
       value: 
-      objectReference: {fileID: 6029292208364930333, guid: cc3e3b8132b5107408ac37c70bda31f6, type: 3}
+      objectReference: {fileID: 6029292208364930333, guid: 5fbf83cb18eda6b4988c63d46d7d5a65, type: 3}
     - target: {fileID: 8510675221752640897, guid: 37b272c0b0eb1be418377314f14f2837, type: 3}
       propertyPath: '_enemyPrefabs.Array.data[2]'
       value: 
-      objectReference: {fileID: 6029292208364930333, guid: 8c2e8d9f3e6703f47855ed72751f3874, type: 3}
+      objectReference: {fileID: 6029292208364930333, guid: 52a0751d1918c5247b763491ba589ce8, type: 3}
     - target: {fileID: 8510675221752640897, guid: 37b272c0b0eb1be418377314f14f2837, type: 3}
       propertyPath: '_enemyPrefabs.Array.data[3]'
       value: 
@@ -7615,3 +7727,4 @@ SceneRoots:
   - {fileID: 17257149}
   - {fileID: 1448335456}
   - {fileID: 1895621557}
+  - {fileID: 1123915520}

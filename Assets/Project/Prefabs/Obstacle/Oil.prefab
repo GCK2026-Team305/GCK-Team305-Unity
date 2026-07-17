@@ -121,3 +121,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 43a4857defc0a784d9508a0a6f560e03, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _hitEffectPrefab: {fileID: 3298837197590661032, guid: b0899dde275887a4db150d336afe0592, type: 3}
+  _effectLifetime: 5

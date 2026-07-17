@@ -1,25 +1,25 @@
-using UnityEngine;
-using UnityEngine.UI; // UI(Image‚È‚Ç)‚ğˆµ‚¤‚½‚ß‚É•K—v
-using System.Collections.Generic; // List‚ğg‚¤‚½‚ß‚É•K—v
+ï»¿using UnityEngine;
+using UnityEngine.UI; // UI(Imageãªã©)ã‚’æ‰±ã†ãŸã‚ã«å¿…è¦
+using System.Collections.Generic; // Listã‚’ä½¿ã†ãŸã‚ã«å¿…è¦
 
 public class BoostUIManager : MonoBehaviour
 {
-    [Header("İ’è")]
-    [Tooltip("ƒvƒŒƒCƒ„[‚ÌBikeBoostStackƒRƒ“ƒ|[ƒlƒ“ƒg‚ğƒAƒ^ƒbƒ`‚µ‚Ü‚·")]
+    [Header("è¨­å®š")]
+    [Tooltip("ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®BikeBoostStackã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‚’ã‚¢ã‚¿ãƒƒãƒã—ã¾ã™")]
     public BikeBoostStack boostStack;
 
-    [Tooltip("“®“I¶¬‚·‚éƒu[ƒXƒgƒAƒCƒRƒ“‚ÌƒvƒŒƒnƒu‚ğƒAƒ^ƒbƒ`‚µ‚Ü‚·")]
+    [Tooltip("å‹•çš„ç”Ÿæˆã™ã‚‹ãƒ–ãƒ¼ã‚¹ãƒˆã‚¢ã‚¤ã‚³ãƒ³ã®ãƒ—ãƒ¬ãƒãƒ–ã‚’ã‚¢ã‚¿ãƒƒãƒã—ã¾ã™")]
     public GameObject boostIconPrefab;
 
-    [Header("Œ©‚½–Ú‚Ìİ’è")]
-    public Color activeColor = Color.cyan;  // ƒGƒlƒ‹ƒM[‚ª‚ ‚é‚ÌFi…F‚È‚Çj
-    public Color inactiveColor = new Color(0.2f, 0.2f, 0.2f, 0.5f); // g—pÏ‚İ‚Ì‚ÌFi”¼“§–¾‚Ì•‚È‚Çj
+    [Header("è¦‹ãŸç›®ã®è¨­å®š")]
+    public Color activeColor = Color.cyan;  // ã‚¨ãƒãƒ«ã‚®ãƒ¼ãŒã‚ã‚‹æ™‚ã®è‰²ï¼ˆæ°´è‰²ãªã©ï¼‰
+    public Color inactiveColor = new Color(0.2f, 0.2f, 0.2f, 0.5f); // ä½¿ç”¨æ¸ˆã¿ã®æ™‚ã®è‰²ï¼ˆåŠé€æ˜ã®é»’ãªã©ï¼‰
 
     private List<Image> generatedIcons = new List<Image>();
 
     void OnEnable()
     {
-        // ƒIƒuƒWƒFƒNƒg‚ª—LŒø‚É‚È‚Á‚½A’Ê’m‚ğó‚¯æ‚é‚æ‚¤‚É“o˜^iŠÄ‹ŠJnj
+        // ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆãŒæœ‰åŠ¹ã«ãªã£ãŸæ™‚ã€é€šçŸ¥ã‚’å—ã‘å–ã‚‹ã‚ˆã†ã«ç™»éŒ²ï¼ˆç›£è¦–é–‹å§‹ï¼‰
         if (boostStack != null)
         {
             boostStack.OnBoostStackChanged += UpdateUI;
@@ -28,7 +28,7 @@ public class BoostUIManager : MonoBehaviour
 
     void OnDisable()
     {
-        // ƒIƒuƒWƒFƒNƒg‚ª–³Œø‚É‚È‚Á‚½A’Ê’m‚Ìó‚¯æ‚è‚ğ‰ğœiƒGƒ‰[–h~j
+        // ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆãŒç„¡åŠ¹ã«ãªã£ãŸæ™‚ã€é€šçŸ¥ã®å—ã‘å–ã‚Šã‚’è§£é™¤ï¼ˆã‚¨ãƒ©ãƒ¼é˜²æ­¢ï¼‰
         if (boostStack != null)
         {
             boostStack.OnBoostStackChanged -= UpdateUI;
@@ -39,27 +39,27 @@ public class BoostUIManager : MonoBehaviour
     {
         if (boostStack != null && boostIconPrefab != null)
         {
-            // ‡@Å‘åƒXƒ^ƒbƒN”‚É‡‚í‚¹‚ÄUI‚ğ©“®¶¬
+            // â‘ æœ€å¤§ã‚¹ã‚¿ãƒƒã‚¯æ•°ã«åˆã‚ã›ã¦UIã‚’è‡ªå‹•ç”Ÿæˆ
             InitializeUI();
-            // ‡AŒ»İ‚ÌƒXƒ^ƒbƒN”‚ğ‰Šú”½‰f
+            // â‘¡ç¾åœ¨ã®ã‚¹ã‚¿ãƒƒã‚¯æ•°ã‚’åˆæœŸåæ˜ 
             UpdateUI(boostStack.CurrentBoostStack);
         }
     }
 
-    // Å‘åƒXƒ^ƒbƒN”iMaxBoostStackj‚Ì”‚¾‚¯ƒAƒCƒRƒ“‚ğ¶¬‚·‚é
+    // æœ€å¤§ã‚¹ã‚¿ãƒƒã‚¯æ•°ï¼ˆMaxBoostStackï¼‰ã®æ•°ã ã‘ã‚¢ã‚¤ã‚³ãƒ³ã‚’ç”Ÿæˆã™ã‚‹
     void InitializeUI()
     {
-        // ”O‚Ì‚½‚ßAŠù‘¶‚ÌŒÃ‚¢qƒIƒuƒWƒFƒNƒg‚ª‚ ‚ê‚Îíœi“ñd¶¬–h~j
+        // å¿µã®ãŸã‚ã€æ—¢å­˜ã®å¤ã„å­ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆãŒã‚ã‚Œã°å‰Šé™¤ï¼ˆäºŒé‡ç”Ÿæˆé˜²æ­¢ï¼‰
         foreach (Transform child in transform)
         {
             Destroy(child.gameObject);
         }
         generatedIcons.Clear();
 
-        // ƒvƒŒƒCƒ„[‚ÌÅ‘åƒXƒ^ƒbƒN”‚Ô‚ñ‚¾‚¯ƒ‹[ƒv‚µ‚Ä¶¬
+        // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®æœ€å¤§ã‚¹ã‚¿ãƒƒã‚¯æ•°ã¶ã‚“ã ã‘ãƒ«ãƒ¼ãƒ—ã—ã¦ç”Ÿæˆ
         for (int i = 0; i < boostStack.MaxBoostStack; i++)
         {
-            // ©•ª©giBoostUI_Containerj‚ÌqƒIƒuƒWƒFƒNƒg‚Æ‚µ‚ÄƒvƒŒƒnƒu‚ğ¶¬
+            // è‡ªåˆ†è‡ªèº«ï¼ˆBoostUI_Containerï¼‰ã®å­ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã¨ã—ã¦ãƒ—ãƒ¬ãƒãƒ–ã‚’ç”Ÿæˆ
             GameObject iconObj = Instantiate(boostIconPrefab, transform);
             Image iconImage = iconObj.GetComponent<Image>();
 
@@ -69,29 +69,29 @@ public class BoostUIManager : MonoBehaviour
             }
             else
             {
-                Debug.LogError("BoostUIManager: w’è‚³‚ê‚½ƒvƒŒƒnƒu‚ÉImageƒRƒ“ƒ|[ƒlƒ“ƒg‚ª•t‚¢‚Ä‚¢‚Ü‚¹‚ñI");
+                Debug.LogError("BoostUIManager: æŒ‡å®šã•ã‚ŒãŸãƒ—ãƒ¬ãƒãƒ–ã«Imageã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆãŒä»˜ã„ã¦ã„ã¾ã›ã‚“ï¼");
             }
         }
     }
 
-    // BikeBoostStack‚©‚ç’Ê’m‚ª—ˆ‚½‚É©“®‚ÅÀs‚³‚ê‚éƒƒ\ƒbƒh
+    // BikeBoostStackã‹ã‚‰é€šçŸ¥ãŒæ¥ãŸæ™‚ã«è‡ªå‹•ã§å®Ÿè¡Œã•ã‚Œã‚‹ãƒ¡ã‚½ãƒƒãƒ‰
     void UpdateUI(int currentStack)
     {
         if (generatedIcons == null || generatedIcons.Count == 0) return;
 
-        // 3‚Â‚ÌƒAƒCƒRƒ“‚ğƒ‹[ƒvˆ—‚ÅŠm”F
+        // 3ã¤ã®ã‚¢ã‚¤ã‚³ãƒ³ã‚’ãƒ«ãƒ¼ãƒ—å‡¦ç†ã§ç¢ºèª
         for (int i = 0; i < generatedIcons.Count; i++)
         {
             if (generatedIcons[i] == null) continue;
 
             if (i < currentStack)
             {
-                // Œ»İ‚ÌƒXƒ^ƒbƒN”‚æ‚è¬‚³‚¯‚ê‚ÎuƒIƒ“v‚ÌF‚É‚·‚é
+                // ç¾åœ¨ã®ã‚¹ã‚¿ãƒƒã‚¯æ•°ã‚ˆã‚Šå°ã•ã‘ã‚Œã°ã€Œã‚ªãƒ³ã€ã®è‰²ã«ã™ã‚‹
                 generatedIcons[i].color = activeColor;
             }
             else
             {
-                // Œ»İ‚ÌƒXƒ^ƒbƒN”ˆÈã‚È‚çuƒIƒtig—pÏ‚İjv‚ÌF‚É‚·‚é
+                // ç¾åœ¨ã®ã‚¹ã‚¿ãƒƒã‚¯æ•°ä»¥ä¸Šãªã‚‰ã€Œã‚ªãƒ•ï¼ˆä½¿ç”¨æ¸ˆã¿ï¼‰ã€ã®è‰²ã«ã™ã‚‹
                 generatedIcons[i].color = inactiveColor;
             }
         }

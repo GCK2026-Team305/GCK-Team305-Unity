@@ -1,11 +1,11 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 
 /// <summary>
-/// �R���g���[���[��������̃e�L�X�g���j���[��ԊǗ�
+/// ・ｽR・ｽ・ｽ・ｽg・ｽ・ｽ・ｽ[・ｽ・ｽ・ｽ[・ｽ・ｽ・ｽ・ｽ・ｽ・ｽ・ｽ・ｽﾌテ・ｽL・ｽX・ｽg・ｽ・ｽ・ｽj・ｽ・ｽ・ｽ[・ｽ・ｽﾔ管暦ｿｽ
 /// </summary>
 [RequireComponent(typeof(Selectable))]
 public class CommonButtonStateController : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler, ISubmitHandler
@@ -15,17 +15,17 @@ public class CommonButtonStateController : MonoBehaviour, IPointerEnterHandler, 
     private bool _isPressed;
     private bool _isInteractable;
 
-    [Header("�e�L�X�g�ݒ�")]
+    [Header("・ｽe・ｽL・ｽX・ｽg・ｽﾝ抵ｿｽ")]
     [SerializeField] private TextMeshProUGUI _targetText;
     [SerializeField] private Graphic[] _targetGraphics;
 
-    [Header("��Ԃ��Ƃ̕����F")]
+    [Header("・ｽ・ｽﾔゑｿｽ・ｽﾆの包ｿｽ・ｽ・ｽ・ｽF")]
     [SerializeField] private Color _normalColor = Color.white;
     [SerializeField] private Color _selectedColor = new Color(1f, 0.9f, 0.2f, 1f);
     [SerializeField] private Color _pressedColor = new Color(0.8f, 0.8f, 0.8f, 1f);
     [SerializeField] private Color _disabledColor = new Color(0.4f, 0.4f, 0.4f, 1f);
 
-    [Header("�X�P�[���A�j���[�V�����ݒ�")]
+    [Header("・ｽX・ｽP・ｽ[・ｽ・ｽ・ｽA・ｽj・ｽ・ｽ・ｽ[・ｽV・ｽ・ｽ・ｽ・ｽ・ｽﾝ抵ｿｽ")]
     [SerializeField] private Transform _targetTransform;
     [SerializeField] private float _normalScaleMulti = 1.0f;
     [SerializeField] private float _selectedScaleMulti = 1.15f;
@@ -59,7 +59,7 @@ public class CommonButtonStateController : MonoBehaviour, IPointerEnterHandler, 
                 UpdateStateVisuals();
             }
 
-            // EventSystem��P��̏��(source of truth)�Ƃ��ď�Ԃ𓯊�
+            // EventSystem・ｽ・ｽP・ｽ・ｽﾌ擾ｿｽ・ｽ(source of truth)・ｽﾆゑｿｽ・ｽﾄ擾ｿｽﾔを同奇ｿｽ
             bool isCurrentlySelected = (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject);
             if (_isSelected != isCurrentlySelected)
             {
@@ -79,14 +79,14 @@ public class CommonButtonStateController : MonoBehaviour, IPointerEnterHandler, 
     {
         if (EventSystem.current != null && _selectable != null && _selectable.interactable)
         {
-            // Hover��Selection���v�����邽�߁AEventSystem�̃t�H�[�J�X��ڂ������ɂ���
+            // Hover・ｽ・ｽSelection・ｽ・ｽ・ｽv・ｽ・ｽ・ｽ・ｽ・ｽ驍ｽ・ｽﾟ、EventSystem・ｽﾌフ・ｽH・ｽ[・ｽJ・ｽX・ｽ・ｽﾚゑｿｽ・ｽ・ｽ・ｽ・ｽ・ｽﾉゑｿｽ・ｽ・ｽ
             EventSystem.current.SetSelectedGameObject(gameObject);
         }
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        // �}�E�X������Ă�EventSystem��̃t�H�[�J�X�͎c�����߁A�����I��false�ɂ��Ȃ�
+        // ・ｽ}・ｽE・ｽX・ｽ・ｽ・ｽ・ｽ・ｽ・ｽﾄゑｿｽEventSystem・ｽ・ｽﾌフ・ｽH・ｽ[・ｽJ・ｽX・ｽﾍ残・ｽ・ｽ・ｽ・ｽ・ｽﾟ、・ｽ・ｽ・ｽ・ｽ・ｽI・ｽ・ｽfalse・ｽﾉゑｿｽ・ｽﾈゑｿｽ
     }
 
     public void OnPointerDown(PointerEventData eventData)
@@ -101,7 +101,7 @@ public class CommonButtonStateController : MonoBehaviour, IPointerEnterHandler, 
         UpdateStateVisuals();
     }
 
-    // �Q�[���p�b�h��Submit(����)���͂ł��u����������Ԃ�\������
+    // ・ｽQ・ｽ[・ｽ・ｽ・ｽp・ｽb・ｽh・ｽ・ｽSubmit(・ｽ・ｽ・ｽ・ｽ)・ｽ・ｽ・ｽﾍでゑｿｽ・ｽu・ｽ・ｽ・ｽ・ｽ・ｽ・ｽ・ｽ・ｽ・ｽ・ｽﾔゑｿｽ\・ｽ・ｽ・ｽ・ｽ・ｽ・ｽ
     public void OnSubmit(BaseEventData eventData)
     {
         StartCoroutine(SubmitPressRoutine());
@@ -111,7 +111,7 @@ public class CommonButtonStateController : MonoBehaviour, IPointerEnterHandler, 
     {
         _isPressed = true;
         UpdateStateVisuals();
-        yield return new WaitForSecondsRealtime(0.1f); // 0.1�b�������܂��Ė߂�
+        yield return new WaitForSecondsRealtime(0.1f); // 0.1・ｽb・ｽ・ｽ・ｽ・ｽ・ｽ・ｽ・ｽﾜゑｿｽ・ｽﾄ戻ゑｿｽ
         _isPressed = false;
         UpdateStateVisuals();
     }

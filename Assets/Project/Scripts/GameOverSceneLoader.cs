@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public static class GameOverSceneLoader
@@ -26,6 +26,11 @@ public static class GameOverSceneLoader
     public static bool TryLoad(string sceneName)
     {
         if (isLoading || string.IsNullOrEmpty(sceneName))
+        {
+            return false;
+        }
+
+        if (GameManager.Instance != null && !GameManager.Instance.TryBeginGameOver())
         {
             return false;
         }

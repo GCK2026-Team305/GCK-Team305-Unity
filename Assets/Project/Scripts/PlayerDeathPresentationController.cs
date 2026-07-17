@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -100,6 +100,11 @@ public class PlayerDeathPresentationController : MonoBehaviour
         }
 
         if (string.IsNullOrEmpty(gameOverSceneName))
+        {
+            return false;
+        }
+
+        if (GameManager.Instance != null && !GameManager.Instance.TryBeginGameOver())
         {
             return false;
         }
