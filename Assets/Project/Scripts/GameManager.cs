@@ -63,6 +63,9 @@ public class GameManager : MonoBehaviour
         if (mode == LoadSceneMode.Single && scene.name == GAME_SCENE_NAME)
         {
             _gameOutcome = GameOutcome.InProgress;
+
+            // 敵の撃破数・合計数をリセットする
+            ResetBattleCounts();
         }
     }
 
