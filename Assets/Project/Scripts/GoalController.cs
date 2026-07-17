@@ -1,22 +1,22 @@
 using UnityEngine;
 
 /// <summary>
-/// ƒS[ƒ‹’n“_(3‚Â–Ú‚Ì“GW’c‚Ì‰œ‚È‚Ç)‚É”z’u‚µAƒNƒŠƒA”»’è‚ğs‚¤ƒRƒ“ƒgƒ[ƒ‰[
+/// ã‚´ãƒ¼ãƒ«åœ°ç‚¹(3ã¤ç›®ã®æ•µé›†å›£ã®å¥¥ãªã©)ã«é…ç½®ã—ã€ã‚¯ãƒªã‚¢åˆ¤å®šã‚’è¡Œã†ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¼
 /// </summary>
 public class GoalController : MonoBehaviour
 {
     [SerializeField] private string _playerTag = "Player";
 
-    // ƒŠƒUƒ‹ƒg—pƒJƒƒ‰
-    [Header("‰‰o—pƒJƒƒ‰")]
+    // ãƒªã‚¶ãƒ«ãƒˆç”¨ã‚«ãƒ¡ãƒ©
+    [Header("æ¼”å‡ºç”¨ã‚«ãƒ¡ãƒ©")]
     [SerializeField] private GameObject _resultCameraObj;
-    [SerializeField] private GameObject _mainCameraObj;    // ƒvƒŒƒC’†‚ÌƒƒCƒ“ƒJƒƒ‰‚ğ“o˜^‚·‚é˜g
+    [SerializeField] private GameObject _mainCameraObj;    // ãƒ—ãƒ¬ã‚¤ä¸­ã®ãƒ¡ã‚¤ãƒ³ã‚«ãƒ¡ãƒ©ã‚’ç™»éŒ²ã™ã‚‹æ 
 
-    // ƒQ[ƒ€ƒvƒŒƒC’†‚ÌUI‘S‘Ì‚ğ“o˜^‚·‚é˜g
-    [Header("ƒQ[ƒ€UIi•¡”“o˜^‰Âj")]
+    // ã‚²ãƒ¼ãƒ ãƒ—ãƒ¬ã‚¤ä¸­ã®UIå…¨ä½“ã‚’ç™»éŒ²ã™ã‚‹æ 
+    [Header("ã‚²ãƒ¼ãƒ UIï¼ˆè¤‡æ•°ç™»éŒ²å¯ï¼‰")]
     [SerializeField] private GameObject[] _gameplayUIObjects;
 
-    // “ñd‚ÅƒS[ƒ‹ˆ—‚ª‘–‚ç‚È‚¢‚æ‚¤‚É‚·‚é‚½‚ß‚Ìƒtƒ‰ƒO
+    // äºŒé‡ã§ã‚´ãƒ¼ãƒ«å‡¦ç†ãŒèµ°ã‚‰ãªã„ã‚ˆã†ã«ã™ã‚‹ãŸã‚ã®ãƒ•ãƒ©ã‚°
     bool _hasReachedGoal = false;
 
     public bool HasReachedGoal=>_hasReachedGoal;
@@ -25,13 +25,19 @@ public class GoalController : MonoBehaviour
     {
         if (_hasReachedGoal) return;
 
-        // ƒvƒŒƒCƒ„[‚ªƒS[ƒ‹—p‚ÌƒRƒ‰ƒCƒ_[‚ÉÚG‚µ‚½‚©”»’è
+        // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãŒã‚´ãƒ¼ãƒ«ç”¨ã®ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã«æ¥è§¦ã—ãŸã‹åˆ¤å®š
         if(other.CompareTag(_playerTag))
         {
-            _hasReachedGoal = true;
-            UnityEngine.Debug.Log("ƒS[ƒ‹“’BIƒŠƒUƒ‹ƒg‚Ö‘JˆÚ‚µ‚Ü‚·B");
+            GameManager gameManager = GameManager.Instance;
+            if (gameManager != null && !gameManager.TryBeginResult())
+            {
+                return;
+            }
 
-            // G‚ê‚½ƒIƒuƒWƒFƒNƒg(other)‚©‚çBikeController‚ğæ“¾‚µAƒS[ƒ‹ŠÖ”‚ğŒÄ‚Ô
+            _hasReachedGoal = true;
+            UnityEngine.Debug.Log("ã‚´ãƒ¼ãƒ«åˆ°é”ï¼ãƒªã‚¶ãƒ«ãƒˆã¸é·ç§»ã—ã¾ã™ã€‚");
+
+            // è§¦ã‚ŒãŸã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ(other)ã‹ã‚‰BikeControllerã‚’å–å¾—ã—ã€ã‚´ãƒ¼ãƒ«é–¢æ•°ã‚’å‘¼ã¶
             other.GetComponent<BikeController>()?.OnGoalReached();
 
             if (_mainCameraObj != null)
@@ -39,7 +45,7 @@ public class GoalController : MonoBehaviour
                 _mainCameraObj.SetActive(false);
             }
 
-            // ƒQ[ƒ€’†‚ÌUI‚ğ”ñ•\¦‚É‚·‚é
+            // ã‚²ãƒ¼ãƒ ä¸­ã®UIã‚’éè¡¨ç¤ºã«ã™ã‚‹
             if (_gameplayUIObjects != null && _gameplayUIObjects.Length > 0)
             {
                 foreach (GameObject uiObj in _gameplayUIObjects)
@@ -51,21 +57,21 @@ public class GoalController : MonoBehaviour
                 }
             }
 
-            // ƒŠƒUƒ‹ƒg—p‚ÌƒJƒƒ‰‚ğƒIƒ“‚É‚·‚é
-            // ƒIƒ“‚É‚µ‚½uŠÔACinemachine‚ª©“®‚Å‹“_‚ğŠŠ‚ç‚©‚ÉØ‚è‘Ö‚¦‚Ä‚­‚ê‚é
+            // ãƒªã‚¶ãƒ«ãƒˆç”¨ã®ã‚«ãƒ¡ãƒ©ã‚’ã‚ªãƒ³ã«ã™ã‚‹
+            // ã‚ªãƒ³ã«ã—ãŸç¬é–“ã€CinemachineãŒè‡ªå‹•ã§è¦–ç‚¹ã‚’æ»‘ã‚‰ã‹ã«åˆ‡ã‚Šæ›¿ãˆã¦ãã‚Œã‚‹
             if (_resultCameraObj != null)
             {
                 _resultCameraObj.SetActive(true);
             }
 
-            // GameManagerŒo—R‚ÅƒŠƒUƒ‹ƒg‰æ–Ê‚Ö
-            if (GameManager.Instance != null)
+            // GameManagerçµŒç”±ã§ãƒªã‚¶ãƒ«ãƒˆç”»é¢ã¸
+            if (gameManager != null)
             {
-                GameManager.Instance.TransitionToResult();
+                gameManager.TransitionToResult();
             }
             else
             {
-                UnityEngine.Debug.LogWarning("GameManager‚ª‘¶İ‚µ‚Ü‚¹‚ñB");
+                UnityEngine.Debug.LogWarning("GameManagerãŒå­˜åœ¨ã—ã¾ã›ã‚“ã€‚");
             }
         }
     }
