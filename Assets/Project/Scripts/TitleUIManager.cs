@@ -93,6 +93,7 @@ public class TitleUIManager : MonoBehaviour
 
         // �Ō�ɃY����h�����߁A�m���ɖڕW�ʒu�֍��킹��
         _titleLogoRect.anchoredPosition = targetPos;
+        SoundManager.Instance?.PlaySe(SoundCueType.TitleLogo);
 
         // �ړ�������������t���O��true�ɂ��A�{�^���̓_�ł��ւ���
         _hasTitleSlideFinished = true;

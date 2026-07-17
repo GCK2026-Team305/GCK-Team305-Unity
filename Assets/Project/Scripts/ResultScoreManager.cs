@@ -48,6 +48,7 @@ public class ResultScoreManager : MonoBehaviour
 
             // スタンプを表示する
             _stampImages[i].gameObject.SetActive(true);
+            SoundManager.Instance?.PlaySe(SoundCueType.UiSelect);
 
             // 次のスタンプを出すまで 0.3秒 待つ（好きな速度に変更してください）
             yield return new WaitForSeconds(0.3f);

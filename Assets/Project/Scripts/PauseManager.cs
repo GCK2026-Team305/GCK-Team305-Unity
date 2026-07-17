@@ -12,9 +12,6 @@ using UnityEngine.UI;
 
 public class PauseManager : MonoBehaviour
 {
-    const string GAME_BGM_RESOURCE_PATH = "PauseAudio/pause_bgm";
-    const string PAUSE_SE_RESOURCE_PATH = "PauseAudio/se_pause";
-
     public static bool IsPaused { get; private set; }
 
     static PauseManager _instance;
@@ -28,20 +25,8 @@ public class PauseManager : MonoBehaviour
     [SerializeField, SceneDropdown] string _titleSceneName = "TitleScene";
     [FormerlySerializedAs("fadeDuration")]
     [SerializeField, Min(0f)] float _fadeDuration = 0.08f;
-    [FormerlySerializedAs("gameBgmVolume")]
-    [SerializeField, Range(0f, 1f)] float _gameBgmVolume = 0.55f;
-    [FormerlySerializedAs("pauseBgmVolumeMultiplier")]
-    [SerializeField, Range(0f, 1f)] float _pauseBgmVolumeMultiplier = 0.7f;
-    [FormerlySerializedAs("pauseSeVolume")]
-    [SerializeField, Range(0f, 1f)] float _pauseSeVolume = 0.8f;
-
-    AudioClip _gameBgmClip;
-    AudioClip _pauseSeClip;
-    AudioSource _gameBgmSource;
-    AudioSource _pauseSeSource;
     PauseMenuView _pauseMenuView;
     Coroutine _fadeRoutine;
-    bool _hasStartedGameBgm;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics()
@@ -85,11 +70,10 @@ public class PauseManager : MonoBehaviour
     {
         IsPaused = false;
         GameplaySlowMotion.ResetTimeScale();
-        AudioListener.pause = false;
+        SoundManager.Instance?.SetPaused(false);
 
         if (_instance != null)
         {
-            _instance.StopGameBgm();
             _instance.HideMenuImmediately();
         }
     }
@@ -103,8 +87,6 @@ public class PauseManager : MonoBehaviour
         }
 
         _instance = this;
-        LoadAudioClips();
-        CreateAudioSources();
         EnsureEventSystem();
         CreateMenuFromPrefab();
         HideMenuImmediately();
@@ -123,11 +105,6 @@ public class PauseManager : MonoBehaviour
 
     void Update()
     {
-        if (!_hasStartedGameBgm && GameStartManager.IsGameStarted)
-        {
-            StartGameBgm();
-        }
-
         if (!Input.GetKeyDown(_pauseKey))
         {
             return;
@@ -155,12 +132,10 @@ public class PauseManager : MonoBehaviour
         IsPaused = true;
         GameplaySlowMotion.ResetTimeScale();
         Time.timeScale = 0f;
-        AudioListener.pause = true;
+        SoundManager.Instance?.SetPaused(true);
 
         ShowMenu();
-        PlayPauseSe();
-        StartGameBgm();
-        SetGameBgmPaused(true);
+        SoundManager.Instance?.PlaySe(SoundCueType.Pause);
     }
 
     public void Resume()
@@ -172,10 +147,9 @@ public class PauseManager : MonoBehaviour
 
         IsPaused = false;
         GameplaySlowMotion.ResetTimeScale();
-        AudioListener.pause = false;
+        SoundManager.Instance?.SetPaused(false);
 
-        PlayPauseSe();
-        SetGameBgmPaused(false);
+        SoundManager.Instance?.PlaySe(SoundCueType.Pause);
         HideMenu();
     }
 
@@ -201,91 +175,6 @@ public class PauseManager : MonoBehaviour
         }
 
         SceneManager.LoadScene(_titleSceneName);
-    }
-
-    void LoadAudioClips()
-    {
-        _gameBgmClip = Resources.Load<AudioClip>(GAME_BGM_RESOURCE_PATH);
-        _pauseSeClip = Resources.Load<AudioClip>(PAUSE_SE_RESOURCE_PATH);
-
-        if (_gameBgmClip == null)
-        {
-            Debug.LogWarning($"Game BGM was not found at Resources/{GAME_BGM_RESOURCE_PATH}.");
-        }
-
-        if (_pauseSeClip == null)
-        {
-            Debug.LogWarning($"Pause SE was not found at Resources/{PAUSE_SE_RESOURCE_PATH}.");
-        }
-    }
-
-    void CreateAudioSources()
-    {
-        _gameBgmSource = gameObject.AddComponent<AudioSource>();
-        _gameBgmSource.playOnAwake = false;
-        _gameBgmSource.loop = true;
-        _gameBgmSource.spatialBlend = 0f;
-        _gameBgmSource.ignoreListenerPause = true;
-        _gameBgmSource.volume = _gameBgmVolume;
-
-        _pauseSeSource = gameObject.AddComponent<AudioSource>();
-        _pauseSeSource.playOnAwake = false;
-        _pauseSeSource.spatialBlend = 0f;
-        _pauseSeSource.ignoreListenerPause = true;
-        _pauseSeSource.volume = _pauseSeVolume;
-    }
-
-    void StartGameBgm()
-    {
-        if (_gameBgmClip == null || _gameBgmSource == null)
-        {
-            return;
-        }
-
-        _gameBgmSource.clip = _gameBgmClip;
-        _gameBgmSource.volume = IsPaused
-            ? _gameBgmVolume * _pauseBgmVolumeMultiplier
-            : _gameBgmVolume;
-
-        if (!_gameBgmSource.isPlaying)
-        {
-            _gameBgmSource.Play();
-        }
-
-        _hasStartedGameBgm = true;
-    }
-
-    void StopGameBgm()
-    {
-        if (_gameBgmSource != null)
-        {
-            _gameBgmSource.Stop();
-        }
-
-        _hasStartedGameBgm = false;
-    }
-
-    void SetGameBgmPaused(bool isPaused)
-    {
-        if (_gameBgmSource == null)
-        {
-            return;
-        }
-
-        _gameBgmSource.volume = isPaused
-            ? _gameBgmVolume * _pauseBgmVolumeMultiplier
-            : _gameBgmVolume;
-    }
-
-    void PlayPauseSe()
-    {
-        if (_pauseSeClip == null || _pauseSeSource == null)
-        {
-            return;
-        }
-
-        _pauseSeSource.volume = _pauseSeVolume;
-        _pauseSeSource.PlayOneShot(_pauseSeClip);
     }
 
     void CreateMenuFromPrefab()
@@ -314,6 +203,7 @@ public class PauseManager : MonoBehaviour
         _pauseMenuView.ResumeButton.onClick.AddListener(Resume);
         _pauseMenuView.RetryButton.onClick.AddListener(Retry);
         _pauseMenuView.ReturnToTitleButton.onClick.AddListener(ReturnToTitle);
+        SoundManager.Instance?.RegisterUiRoot(_pauseMenuView.gameObject);
     }
 
     static void LogMissingPauseMenuPrefab(string message)

@@ -5,13 +5,7 @@ public sealed class HitStopController : MonoBehaviour
 {
     public static HitStopController Instance { get; private set; }
 
-    GameplayTuning.EnemyHitStopTuning tuning;
-    [SerializeField] float LowSpeed = 0.0f;
-    [SerializeField] float MiddleSpeed = 200.0f;
-    [SerializeField] float HighSpeed = 300.0f;
-    [SerializeField] float LowStopScale = 0.5f;
-    [SerializeField] float MiddleStopScale = 0.7f;
-    [SerializeField] float HighStopScale = 1.0f;
+    GameplayTuning.EnemyHitStopTuning _tuning;
 
     public enum StrengthType
     {
@@ -38,7 +32,7 @@ public sealed class HitStopController : MonoBehaviour
             return;
         }
 
-        tuning = gameplayTuning.Enemy.HitStop;
+        _tuning = gameplayTuning.Enemy.HitStop;
     }
 
     void OnDestroy()
@@ -51,17 +45,23 @@ public sealed class HitStopController : MonoBehaviour
 
     public void Play(float seconds, float timeScale = 0.0f)
     {
-        if (!enabled || tuning == null || !tuning.Enabled)
+        if (!enabled || _tuning == null || !_tuning.Enabled)
         {
             return;
         }
 
-        float duration = Mathf.Clamp(seconds, 0f, tuning.MaxDurationSeconds);
+        float duration = Mathf.Clamp(seconds, 0f, _tuning.MaxDurationSeconds);
         if (duration <= 0f)
         {
             return;
         }
 
-        GameplaySlowMotion.PlayHitStop(duration,timeScale);
+        float strength = Mathf.Clamp01(duration / Mathf.Max(0.01f, _tuning.MaxDurationSeconds));
+        SoundManager.Instance?.PlaySe(
+            SoundCueType.PlayerAttack,
+            Mathf.Lerp(0.65f, 1f, strength),
+            Mathf.Lerp(0.9f, 1.15f, strength)
+        );
+        GameplaySlowMotion.PlayHitStop(duration, timeScale);
     }
 }

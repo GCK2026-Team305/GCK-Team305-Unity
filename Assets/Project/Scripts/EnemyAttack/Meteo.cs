@@ -11,6 +11,7 @@ public class Meteo : MonoBehaviour
 
     Rigidbody _rb;
     GameplayTuning.MeteoTuning tuning;
+    SoundLoopHandle _fallLoopHandle = SoundLoopHandle.Invalid;
 
     void Awake()
     {
@@ -28,6 +29,14 @@ public class Meteo : MonoBehaviour
     {
         _rb = GetComponent<Rigidbody>();
         _CopyDropPoint = Instantiate(_DropPoint, new Vector3(0f, 0.1f, transform.position.z), Quaternion.identity);
+        _fallLoopHandle = SoundManager.Instance != null
+            ? SoundManager.Instance.StartLoop(SoundCueType.RockRoll, transform)
+            : SoundLoopHandle.Invalid;
+    }
+
+    void OnDestroy()
+    {
+        SoundManager.Instance?.StopLoop(_fallLoopHandle);
     }
 
     private void FixedUpdate()
@@ -43,6 +52,10 @@ public class Meteo : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
+        SoundManager.Instance?.StopLoop(_fallLoopHandle);
+        _fallLoopHandle = SoundLoopHandle.Invalid;
+        SoundManager.Instance?.PlaySeAtPosition(SoundCueType.Explosion, transform.position);
+
         if (collision.gameObject.CompareTag("Player"))
         {
             BikeBoostStack boostStack = collision.gameObject.GetComponent<BikeBoostStack>();

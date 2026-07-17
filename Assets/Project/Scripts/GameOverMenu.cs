@@ -77,6 +77,7 @@ public class GameOverMenu : MonoBehaviour
 
         _menuView.RestartButton.onClick.AddListener(Restart);
         _menuView.QuitButton.onClick.AddListener(Quit);
+        SoundManager.Instance?.RegisterUiRoot(_menuView.gameObject);
     }
 
     void SelectInitialButton()

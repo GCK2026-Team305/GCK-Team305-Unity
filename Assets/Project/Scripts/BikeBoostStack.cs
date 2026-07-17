@@ -18,12 +18,12 @@ public class BikeBoostStack : MonoBehaviour
     public event Action<int> OnBoostStackChanged; // UIに変更を知らせるイベント
     public event Action<bool> OnInvincibleChanged;// 無敵状態かどうか確認するイベント
 
-    Rigidbody rb;
-    float recoveryTimer; // 経過時間
-    float boostTimer;
-    float invincibleTimer;
+    Rigidbody _rigidbody;
+    float _recoveryTimer; // 経過時間
+    float _boostTimer;
+    float _invincibleTimer;
 
-    bool isBoosting; // ブースト中かどうか
+    bool _isBoosting; // ブースト中かどうか
 
     void Awake()
     {
@@ -34,7 +34,7 @@ public class BikeBoostStack : MonoBehaviour
         }
 
         _tuning = gameplayTuning.Bike.Boost;
-        rb = GetComponent<Rigidbody>();
+        _rigidbody = GetComponent<Rigidbody>();
         CurrentBoostStack = _tuning.InitialStack;
     }
 
@@ -62,11 +62,7 @@ public class BikeBoostStack : MonoBehaviour
         UpdateBoostTimer();
         UpdateInvincibleTimer();
 
-        if (Input.GetKeyDown(BoostKey))
-        {
-            TryBoost();
-        }
-        if (_iaBoost.WasPressedThisFrame())
+        if (Input.GetKeyDown(BoostKey) || _iaBoost.WasPressedThisFrame())
         {
             TryBoost();
         }
@@ -75,9 +71,9 @@ public class BikeBoostStack : MonoBehaviour
     void FixedUpdate()
     {
         // ブースト中なら加速
-        if (isBoosting)
+        if (_isBoosting)
         {
-            rb.AddForce(transform.forward * _tuning.Power, ForceMode.Acceleration);
+            _rigidbody.AddForce(transform.forward * _tuning.Power, ForceMode.Acceleration);
         }
     }
 
@@ -87,6 +83,7 @@ public class BikeBoostStack : MonoBehaviour
         // スタック数が0なら処理しない
         if (CurrentBoostStack <= 0)
         {
+            SoundManager.Instance?.PlaySe(SoundCueType.UiMiss);
             return;
         }
 
@@ -94,28 +91,33 @@ public class BikeBoostStack : MonoBehaviour
         // スタックが減ったことをUIに通知
         OnBoostStackChanged?.Invoke(CurrentBoostStack);
 
-        isBoosting = true;
-        boostTimer = _tuning.Duration;
+        _isBoosting = true;
+        _boostTimer = _tuning.Duration;
+        SoundManager.Instance?.PlaySeAtPosition(SoundCueType.BoostStart, transform.position);
 
         SetInvincible(true);
-        invincibleTimer = _tuning.InvincibleDuration;
+        _invincibleTimer = _tuning.InvincibleDuration;
     }
 
     // ブースト状態の更新関数
     void UpdateBoostTimer()
     {
         // ブースト中のみタイマーを更新
-        if (!isBoosting)
+        if (!_isBoosting)
         {
             return;
         }
 
-        boostTimer -= Time.deltaTime;
+        _boostTimer -= Time.deltaTime;
         // タイマーが切れたらブーストを終了
-        if (boostTimer <= 0f)
+        if (_boostTimer <= 0f)
         {
-            isBoosting = false;
-            boostTimer = 0f;
+            _isBoosting = false;
+            _boostTimer = 0f;
+            SoundManager.Instance?.PlaySeAtPosition(
+                SoundCueType.BoostRecharge,
+                transform.position
+            );
         }
     }
 
@@ -128,11 +130,11 @@ public class BikeBoostStack : MonoBehaviour
             return;
         }
 
-        invincibleTimer -= Time.deltaTime;
+        _invincibleTimer -= Time.deltaTime;
         // タイマーが切れたら無敵状態を終了
-        if (invincibleTimer <= 0f)
+        if (_invincibleTimer <= 0f)
         {
-            invincibleTimer = 0f;
+            _invincibleTimer = 0f;
             SetInvincible(false);
         }
     }
@@ -155,19 +157,20 @@ public class BikeBoostStack : MonoBehaviour
         // スタック数が最大なら更新しない
         if (CurrentBoostStack >= MaxBoostStack)
         {
-            recoveryTimer = 0f;
+            _recoveryTimer = 0f;
             return;
         }
 
-        recoveryTimer += Time.deltaTime;
+        _recoveryTimer += Time.deltaTime;
 
         // 一定時間経過したらスタックを回復
-        if (recoveryTimer >= _tuning.RecoveryTime)
+        if (_recoveryTimer >= _tuning.RecoveryTime)
         {
             CurrentBoostStack++;
-            recoveryTimer = 0f;
+            _recoveryTimer = 0f;
 
             OnBoostStackChanged?.Invoke(CurrentBoostStack); // スタックが回復したことをUIに通知
+            SoundManager.Instance?.PlaySe(SoundCueType.BoostRecharge);
         }
     }
 }

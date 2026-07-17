@@ -53,6 +53,7 @@ public class EnemyShockwaveBreakthrough : MonoBehaviour
         }
 
         lastContactTime = Time.time;
+        SoundManager.Instance?.PlaySeAtPosition(SoundCueType.PlayerAttack, transform.position);
 
         if (!playerState.CanBreakThroughEnemies)
         {

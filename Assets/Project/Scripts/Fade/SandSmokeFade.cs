@@ -27,6 +27,7 @@ public class SandSmokeFade : MonoBehaviour
 
     public void FadeIn()
     {
+        SoundManager.Instance?.PlaySe(SoundCueType.UiMiss);
         StartFade(1f, _defaultDuration);
     }
 
@@ -38,6 +39,7 @@ public class SandSmokeFade : MonoBehaviour
 
     public void FadeIn(float duration)
     {
+        SoundManager.Instance?.PlaySe(SoundCueType.UiMiss);
         StartFade(1f, duration);
     }
 

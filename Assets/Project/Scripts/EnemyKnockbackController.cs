@@ -60,8 +60,13 @@ public class EnemyKnockbackController : MonoBehaviour
 
     public bool TryKnockback(Transform source, float sourceSpeedMps)
     {
+        if (isKnocked || source == null || rb == null)
+        {
+            return false;
+        }
+
         Rigidbody sourcerb = source.GetComponent<Rigidbody>();
-        if (isKnocked || source == null || rb == null || sourcerb == null)
+        if (sourcerb == null)
         {
             return false;
         }
@@ -76,6 +81,7 @@ public class EnemyKnockbackController : MonoBehaviour
         MoveToKnockedLayerAndTag();
         DisableInitialPhysics();
         CountDefeatedEnemy();
+        SoundManager.Instance?.PlaySeAtPosition(SoundCueType.Explosion, transform.position);
 
         if (knockbackDelay > 0f)
         {

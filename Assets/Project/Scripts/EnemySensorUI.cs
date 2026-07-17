@@ -31,18 +31,11 @@ public sealed class EnemySensorUI : MonoBehaviour
     [SerializeField] Text _requiredSpeedText;
     [SerializeField] Text _breakStatusText;
 
-    [Header("Danger audio")]
-    [FormerlySerializedAs("dangerAudioClip")]
-    [SerializeField] AudioClip _dangerAudioClip;
-    [SerializeField, Min(0.1f)] float _dangerAudioCooldown = 1f;
-
-    AudioSource _dangerAudioSource;
     EnemyProximityLevel _displayedLevel = (EnemyProximityLevel)(-1);
     int _displayedDistance = int.MinValue;
     int _displayedRequiredSpeed = int.MinValue;
     bool _hasDisplayedTarget;
     bool _canDisplayedTargetBreak;
-    float _lastDangerAudioTime = -999f;
 
     public void SetSensor(EnemyProximitySensor proximitySensor)
     {
@@ -54,11 +47,6 @@ public sealed class EnemySensorUI : MonoBehaviour
     {
         _shockwaveState = playerShockwaveState;
         UpdateVisuals(true);
-    }
-
-    public void SetDangerAudioClip(AudioClip audioClip)
-    {
-        _dangerAudioClip = audioClip;
     }
 
     public void ApplyLayout(float width, float height)
@@ -160,6 +148,9 @@ public sealed class EnemySensorUI : MonoBehaviour
             requiredSpeed != _displayedRequiredSpeed ||
             canBreak != _canDisplayedTargetBreak;
 
+        bool hasEnteredDanger = level == EnemyProximityLevel.Danger &&
+            _displayedLevel != EnemyProximityLevel.Danger;
+
         if (hasValuesChanged)
         {
             _displayedLevel = level;
@@ -208,7 +199,10 @@ public sealed class EnemySensorUI : MonoBehaviour
             _alertImage.color = alertColor;
         }
 
-        TryPlayDangerAudio(level);
+        if (hasEnteredDanger)
+        {
+            SoundManager.Instance?.PlaySe(SoundCueType.DangerAlert);
+        }
     }
 
     static void PositionArrow(RectTransform arrowRectTransform, float fill)
@@ -219,33 +213,8 @@ public sealed class EnemySensorUI : MonoBehaviour
         arrowRectTransform.anchoredPosition = Vector2.zero;
     }
 
-    void TryPlayDangerAudio(EnemyProximityLevel level)
-    {
-        if (level != EnemyProximityLevel.Danger || _dangerAudioClip == null)
-        {
-            return;
-        }
-
-        if (Time.unscaledTime - _lastDangerAudioTime < _dangerAudioCooldown)
-        {
-            return;
-        }
-
-        if (_dangerAudioSource == null)
-        {
-            _dangerAudioSource = gameObject.AddComponent<AudioSource>();
-            _dangerAudioSource.playOnAwake = false;
-            _dangerAudioSource.loop = false;
-            _dangerAudioSource.spatialBlend = 0f;
-        }
-
-        _dangerAudioSource.PlayOneShot(_dangerAudioClip);
-        _lastDangerAudioTime = Time.unscaledTime;
-    }
-
     void OnValidate()
     {
         _displayMaximumDistance = Mathf.Max(1f, _displayMaximumDistance);
-        _dangerAudioCooldown = Mathf.Max(0.1f, _dangerAudioCooldown);
     }
 }

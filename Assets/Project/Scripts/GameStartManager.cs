@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Playables;
@@ -5,6 +6,7 @@ using UnityEngine.Playables;
 public class GameStartManager : MonoBehaviour
 {
     public static bool IsGameStarted { get; private set; }
+    public static event Action GameStarted;
 
     [Header("UI")]
     public GameObject startUI;
@@ -21,6 +23,13 @@ public class GameStartManager : MonoBehaviour
     public PlayableDirector startTimeline;
 
     private bool isStarting = false;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        IsGameStarted = false;
+        GameStarted = null;
+    }
 
     void Start()
     {
@@ -56,6 +65,7 @@ public class GameStartManager : MonoBehaviour
     void ExecuteStartSequence()
     {
         isStarting = true;
+        SoundManager.Instance?.PlaySe(SoundCueType.StartBike);
 
         // UI非表示
         if (startUI != null)
@@ -104,6 +114,9 @@ public class GameStartManager : MonoBehaviour
         );
         if (gameplayHudView != null)
             gameplayHudView.Show();
+
+        SoundManager.Instance?.PlaySe(SoundCueType.StartBike);
+        GameStarted?.Invoke();
 
         Debug.Log("ゲーム開始");
     }
