@@ -39,6 +39,7 @@ public class EnemyKnockbackController : MonoBehaviour
     bool isKnocked;
 
     public bool IsKnocked => isKnocked;
+    public bool CanBeTargeted => !isKnocked;
 
     void Awake()
     {

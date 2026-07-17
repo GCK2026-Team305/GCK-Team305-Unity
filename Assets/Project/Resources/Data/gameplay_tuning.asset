@@ -129,10 +129,12 @@ MonoBehaviour:
       _cameraShakeStrength: 0.4
   _enemy:
     _proximity:
-      _updateInterval: 0.1
+      _updateInterval: 3
+      _detectionDistance: 2500
+      _detectionHalfWidth: 17
+      _detectionHalfHeight: 5
       _cautionDistance: 400
       _dangerDistance: 150
-      _behindIgnoreDistance: 5
     _breakthrough:
       _repeatContactDelay: 5
     _hitStop:
