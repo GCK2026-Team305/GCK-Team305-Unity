@@ -1,4 +1,4 @@
-public enum EnemyProximityLevel
+﻿public enum EnemyProximityLevel
 {
     None,
     Safe,

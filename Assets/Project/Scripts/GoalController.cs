@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 /// <summary>
 /// ゴール地点(3つ目の敵集団の奥など)に配置し、クリア判定を行うコントローラー
