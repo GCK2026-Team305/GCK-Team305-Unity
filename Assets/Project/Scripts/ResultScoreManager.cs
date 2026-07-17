@@ -39,6 +39,9 @@ public class ResultScoreManager : MonoBehaviour
             Debug.Log("全敵数が0のため、獲得スタンプを0とします。");
         }
 
+        // スタンプ保存処理
+        SaveStampResult(earnedStamps);
+
         // コルーチンを呼び出してスタンプ演出を開始（獲得数0個なら、全部グレーで表示される）
         StartCoroutine(ShowStampsRoutine(earnedStamps));
     }
@@ -113,4 +116,19 @@ private int CalculateStampCount(float rate)
         }
     }
 
+    /// <summary>
+    /// 獲得したスタンプ数をPlayerPrefsに保存する
+    /// （過去の最高記録を上回った場合のみ更新）
+    /// </summary>
+    /// <param name="earnedStamps">今回獲得したスタンプ数</param>
+    private void SaveStampResult(int earnedStamps)
+    {
+        // PlayerPrefsに記録されている「選択したステージ名」を取得する
+        string currentStageName = PlayerPrefs.GetString("SelectedStageScene", "");
+
+        // StampDataManager に保存をお願いする
+        StampDataManager.SaveStamp(currentStageName, earnedStamps);
+
+        UnityEngine.Debug.Log($"{currentStageName}のスタンプ記録を更新しました！: {earnedStamps}個");
+    }
 }

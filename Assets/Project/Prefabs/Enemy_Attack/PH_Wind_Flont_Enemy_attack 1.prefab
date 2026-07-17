@@ -4900,7 +4900,7 @@ ParticleSystemRenderer:
   m_VertexStreams: 000103040522
   m_UseCustomTrailVertexStreams: 0
   m_TrailVertexStreams: 00010304
-  m_Mesh: {fileID: 6099800089077584851, guid: 781f76aed83ed1849adb142d294e4b88, type: 3}
+  m_Mesh: {fileID: 6099800089077584851, guid: 5bfd6e17d0ffe8541ab94acbb1d5ae41, type: 3}
   m_Mesh1: {fileID: 0}
   m_Mesh2: {fileID: 0}
   m_Mesh3: {fileID: 0}
@@ -9809,7 +9809,7 @@ ParticleSystemRenderer:
   m_VertexStreams: 000103040522
   m_UseCustomTrailVertexStreams: 0
   m_TrailVertexStreams: 00010304
-  m_Mesh: {fileID: 6099800089077584851, guid: 781f76aed83ed1849adb142d294e4b88, type: 3}
+  m_Mesh: {fileID: 6099800089077584851, guid: 5bfd6e17d0ffe8541ab94acbb1d5ae41, type: 3}
   m_Mesh1: {fileID: 0}
   m_Mesh2: {fileID: 0}
   m_Mesh3: {fileID: 0}
@@ -19711,7 +19711,7 @@ ParticleSystemRenderer:
   m_VertexStreams: 000103040522
   m_UseCustomTrailVertexStreams: 0
   m_TrailVertexStreams: 00010304
-  m_Mesh: {fileID: 6099800089077584851, guid: 781f76aed83ed1849adb142d294e4b88, type: 3}
+  m_Mesh: {fileID: 6099800089077584851, guid: 5bfd6e17d0ffe8541ab94acbb1d5ae41, type: 3}
   m_Mesh1: {fileID: 0}
   m_Mesh2: {fileID: 0}
   m_Mesh3: {fileID: 0}
@@ -19734,19 +19734,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9ae32fd0d74db7f4b99cb588efe7bef8, type: 3}
       propertyPath: m_LocalScale.y
-      value: 5.9763
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9ae32fd0d74db7f4b99cb588efe7bef8, type: 3}
       propertyPath: m_LocalScale.z
-      value: 5.9763
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9ae32fd0d74db7f4b99cb588efe7bef8, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.00031
+      value: 0.001
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9ae32fd0d74db7f4b99cb588efe7bef8, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.354
+      value: -0.266
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9ae32fd0d74db7f4b99cb588efe7bef8, type: 3}
       propertyPath: m_LocalPosition.z
