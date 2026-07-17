@@ -17,6 +17,7 @@ public static class GameOverMenuRuntimeSmoke
     const string GAME_OVER_SCENE_PATH = "Assets/Project/Scenes/GameOver.unity";
     const string GAME_OVER_SCENE_NAME = "GameOver";
     const string GAME_SCENE_NAME = "Game";
+    const string RESULT_SCENE_NAME = "ResultScene";
     const string TITLE_SCENE_NAME = "TitleScene";
     const float SCENE_LOAD_TIMEOUT = 20f;
 
@@ -78,7 +79,37 @@ public static class GameOverMenuRuntimeSmoke
 
             try
             {
+                StartResultGuardScenario();
+            }
+            catch (Exception exception)
+            {
+                Fail(exception);
+                yield break;
+            }
+
+            yield return WaitForSceneLoaded(RESULT_SCENE_NAME);
+            yield return null;
+            yield return null;
+
+            try
+            {
+                ValidateResultGuardScenario();
+                SceneManager.LoadScene(GAME_SCENE_NAME);
+            }
+            catch (Exception exception)
+            {
+                Fail(exception);
+                yield break;
+            }
+
+            yield return WaitForScene(GAME_SCENE_NAME);
+            yield return null;
+            yield return null;
+
+            try
+            {
                 StartDeathPresentation();
+                ValidateGameOverWins();
             }
             catch (Exception exception)
             {
@@ -125,9 +156,25 @@ public static class GameOverMenuRuntimeSmoke
             }
         }
 
+        static IEnumerator WaitForSceneLoaded(string sceneName)
+        {
+            float elapsed = 0f;
+            while (!IsSceneLoaded(sceneName) && elapsed < SCENE_LOAD_TIMEOUT)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+        }
+
         static bool IsExpectedSceneActive(string sceneName)
         {
             return SceneManager.GetActiveScene().name == sceneName;
+        }
+
+        static bool IsSceneLoaded(string sceneName)
+        {
+            Scene scene = SceneManager.GetSceneByName(sceneName);
+            return scene.IsValid() && scene.isLoaded;
         }
 
         static GameOverMenuView ValidateMenuState(string context)
@@ -226,6 +273,62 @@ public static class GameOverMenuRuntimeSmoke
             );
         }
 
+        static void StartResultGuardScenario()
+        {
+            GameManager gameManager = GameManager.Instance;
+            BikeController bikeController = UnityEngine.Object.FindFirstObjectByType<BikeController>(
+                FindObjectsInactive.Include
+            );
+
+            Require(gameManager != null, "Game scene has no GameManager for the Result guard scenario.");
+            Require(bikeController != null, "Game scene has no BikeController for the Result guard scenario.");
+            Require(gameManager.TryBeginResult(), "Result outcome could not be committed from an in-progress game.");
+
+            bikeController.OnGoalReached();
+            gameManager.TransitionToResult();
+        }
+
+        static void ValidateResultGuardScenario()
+        {
+            PlayerZeroSpeedGameOver zeroSpeedGameOver =
+                UnityEngine.Object.FindFirstObjectByType<PlayerZeroSpeedGameOver>(
+                    FindObjectsInactive.Include
+                );
+            PlayerDeathPresentationController deathPresentationController =
+                UnityEngine.Object.FindFirstObjectByType<PlayerDeathPresentationController>(
+                    FindObjectsInactive.Include
+                );
+            BikeController bikeController = UnityEngine.Object.FindFirstObjectByType<BikeController>(
+                FindObjectsInactive.Include
+            );
+
+            Require(IsSceneLoaded(RESULT_SCENE_NAME), "Result scene was not loaded additively.");
+            Require(!IsSceneLoaded(GAME_OVER_SCENE_NAME), "Game Over scene loaded after Result was committed.");
+            Require(zeroSpeedGameOver != null, "Game scene has no PlayerZeroSpeedGameOver.");
+            Require(!zeroSpeedGameOver.enabled, "PlayerZeroSpeedGameOver stayed enabled after Result was committed.");
+            Require(
+                deathPresentationController != null,
+                "Game scene has no PlayerDeathPresentationController for the Result guard scenario."
+            );
+            Require(bikeController != null, "Game scene has no BikeController for the Result guard scenario.");
+            Require(
+                !deathPresentationController.TryPlay(
+                    DeathCauseType.ZeroSpeed,
+                    GAME_OVER_SCENE_NAME,
+                    bikeController.transform.position
+                ),
+                "Death presentation started after Result was committed."
+            );
+            Require(
+                !GameOverSceneLoader.TryLoad(GAME_OVER_SCENE_NAME),
+                "GameOverSceneLoader accepted a late load after Result was committed."
+            );
+            Require(
+                GameObject.Find("DeathPresentationCanvas") == null,
+                "Death presentation UI appeared after Result was committed."
+            );
+        }
+
         static void StartDeathPresentation()
         {
             PlayerDeathPresentationController deathPresentationController =
@@ -252,6 +355,16 @@ public static class GameOverMenuRuntimeSmoke
                 ),
                 "Death presentation refused to start the Game Over sequence."
             );
+        }
+
+        static void ValidateGameOverWins()
+        {
+            GameManager gameManager = GameManager.Instance;
+            Require(gameManager != null, "Game scene has no GameManager after the Result guard reset.");
+            Require(!gameManager.TryBeginResult(), "Result outcome replaced an already committed Game Over.");
+
+            gameManager.TransitionToResult();
+            Require(!IsSceneLoaded(RESULT_SCENE_NAME), "Result scene loaded after Game Over won the outcome race.");
         }
 
         static void ValidateSprite(string objectName, string context)
