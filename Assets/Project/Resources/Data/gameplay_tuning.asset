@@ -43,9 +43,9 @@ MonoBehaviour:
       _maxStack: 3
       _initialStack: 3
       _power: 8
-      _recoveryTime: 2
+      _recoveryTime: 1.5
       _duration: 0.7
-      _invincibleDuration: 0.35
+      _invincibleDuration: 0.5
     _rider:
       _ikBlendTime: 0.12
       _handPositionWeight: 1
@@ -138,9 +138,15 @@ MonoBehaviour:
     _breakthrough:
       _repeatContactDelay: 5
     _hitStop:
-      _enabled: 0
-      _maxDurationSeconds: 0.03
+      _enabled: 1
+      _maxDurationSeconds: 0.025
       _triggerDistanceMeters: 3
+      _lowSpeed: 0
+      _middleSpeed: 200
+      _highSpeed: 300
+      _lowTimeScale: 0.6
+      _middleTimeScale: 0.8
+      _highTimeScale: 1
     _knockback:
       _ragdollTotalMass: 35
       _ragdollBaseRadius: 0.055
@@ -161,8 +167,8 @@ MonoBehaviour:
     _bulletAttack:
       _minAttackDistance: 40
       _maxAttackDistance: 3000
-      _minInterval: 0.4
-      _maxInterval: 10
+      _minInterval: 5
+      _maxInterval: 8
       _intervalCurve:
         serializedVersion: 2
         m_Curve:
@@ -198,13 +204,13 @@ MonoBehaviour:
         m_RotationOrder: 4
       _enemyReachTime: 80
       _bulletReachTime: 5
-      _randomRollRange: 70
+      _randomRollRange: 720
     _projectile:
-      _speed: 20
-      _lifetime: 40
+      _speed: 6
+      _lifetime: 30
       _useRatio: 1
       _slowdownSpeedKmh: 0
-      _slowdownRatio: 10
+      _slowdownRatio: 5
       _absoluteDamageKmh: 10
     _homing:
       _homingTime: 1
