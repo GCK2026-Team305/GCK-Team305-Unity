@@ -88,7 +88,7 @@ public class LaneBuilder : MonoBehaviour
         part.tag = "StagePart";
         GameObject rev = Instantiate(parts[idx], placePos, Quaternion.identity, _partsGenerateTarget);
         rev.tag = "StagePart";
-        rev.transform.localScale = new Vector3(-1f, 1f, 1f);
+        rev.transform.localEulerAngles = new Vector3(0f, 180f, 0f);
         placedParts.Add(part);
         placedParts.Add(rev);
     }
