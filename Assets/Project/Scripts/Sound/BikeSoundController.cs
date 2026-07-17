@@ -4,9 +4,13 @@ using UnityEngine;
 [RequireComponent(typeof(BikeController))]
 public sealed class BikeSoundController : MonoBehaviour
 {
+    const float MOVEMENT_THRESHOLD_MPS = 0.1f;
+
     BikeController _bikeController;
     GameplaySoundTuning _soundTuning;
+    SoundLoopHandle _idleHandle = SoundLoopHandle.Invalid;
     SoundLoopHandle _engineHandle = SoundLoopHandle.Invalid;
+    bool _hasStartedMoving;
 
     void Awake()
     {
@@ -19,35 +23,59 @@ public sealed class BikeSoundController : MonoBehaviour
 
     void OnEnable()
     {
-        GameStartManager.GameStarted -= HandleGameStarted;
-        GameStartManager.GameStarted += HandleGameStarted;
-
-        if (GameStartManager.IsGameStarted)
+        GameStartManager.StartSequenceStarted -= HandleStartSequenceStarted;
+        GameStartManager.StartSequenceStarted += HandleStartSequenceStarted;
+        _hasStartedMoving = GameStartManager.IsGameStarted &&
+            _bikeController != null &&
+            _bikeController.CurrentSpeedMps > MOVEMENT_THRESHOLD_MPS;
+        if (GameStartManager.IsStartSequenceActive)
         {
-            StartEngine();
+            if (_hasStartedMoving)
+            {
+                StartEngine();
+            }
+            else
+            {
+                StartIdleEngine();
+            }
         }
     }
 
     void OnDisable()
     {
-        GameStartManager.GameStarted -= HandleGameStarted;
-        StopEngine();
+        GameStartManager.StartSequenceStarted -= HandleStartSequenceStarted;
+        StopAllEngineSounds();
     }
 
     void OnDestroy()
     {
-        StopEngine();
+        StopAllEngineSounds();
     }
 
     void Update()
     {
         if (_bikeController == null ||
             _soundTuning == null ||
-            !_bikeController.enabled ||
             _bikeController.IsGoalReached ||
-            !GameStartManager.IsGameStarted)
+            !GameStartManager.IsStartSequenceActive ||
+            (GameStartManager.IsGameStarted && !_bikeController.enabled))
         {
-            StopEngine();
+            StopAllEngineSounds();
+            return;
+        }
+
+        if (!_hasStartedMoving &&
+            GameStartManager.IsGameStarted &&
+            _bikeController.CurrentSpeedMps > MOVEMENT_THRESHOLD_MPS)
+        {
+            _hasStartedMoving = true;
+            StopIdleEngine();
+            StartEngine();
+        }
+
+        if (!_hasStartedMoving)
+        {
+            StartIdleEngine();
             return;
         }
 
@@ -57,7 +85,9 @@ public sealed class BikeSoundController : MonoBehaviour
         }
 
         float maximumSpeedMps = Mathf.Max(0.01f, _bikeController.MaxSpeed / 3.6f);
-        float normalizedSpeed = Mathf.Clamp01(_bikeController.CurrentSpeedMps / maximumSpeedMps);
+        float normalizedSpeed = GameStartManager.IsGameStarted
+            ? Mathf.Clamp01(_bikeController.CurrentSpeedMps / maximumSpeedMps)
+            : 0f;
         float pitch = Mathf.Lerp(
             _soundTuning.EngineMinimumPitch,
             _soundTuning.EngineMaximumPitch,
@@ -76,9 +106,24 @@ public sealed class BikeSoundController : MonoBehaviour
         );
     }
 
-    void HandleGameStarted()
+    void HandleStartSequenceStarted()
     {
-        StartEngine();
+        _hasStartedMoving = false;
+        StopEngine();
+        StartIdleEngine();
+    }
+
+    void StartIdleEngine()
+    {
+        if (_idleHandle.IsValid || SoundManager.Instance == null)
+        {
+            return;
+        }
+
+        _idleHandle = SoundManager.Instance.StartLoop(
+            SoundCueType.StartBike,
+            transform
+        );
     }
 
     void StartEngine()
@@ -94,6 +139,17 @@ public sealed class BikeSoundController : MonoBehaviour
         );
     }
 
+    void StopIdleEngine()
+    {
+        if (!_idleHandle.IsValid)
+        {
+            return;
+        }
+
+        SoundManager.Instance?.StopLoop(_idleHandle);
+        _idleHandle = SoundLoopHandle.Invalid;
+    }
+
     void StopEngine()
     {
         if (!_engineHandle.IsValid)
@@ -103,5 +159,11 @@ public sealed class BikeSoundController : MonoBehaviour
 
         SoundManager.Instance?.StopLoop(_engineHandle);
         _engineHandle = SoundLoopHandle.Invalid;
+    }
+
+    void StopAllEngineSounds()
+    {
+        StopIdleEngine();
+        StopEngine();
     }
 }

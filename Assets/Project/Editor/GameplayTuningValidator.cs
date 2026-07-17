@@ -185,6 +185,8 @@ public static class GameplayTuningValidator
             }
 
             if (cue.Volume < 0f || cue.Volume > 1f ||
+                cue.LoudnessOffsetDecibels < -40f ||
+                cue.LoudnessOffsetDecibels > 24f ||
                 cue.Pitch < 0.1f || cue.Pitch > 3f ||
                 cue.SpatialBlend < 0f || cue.SpatialBlend > 1f ||
                 cue.MaximumDistance < 1f)
@@ -262,14 +264,24 @@ public static class GameplayTuningValidator
             cue == SoundCueType.BgmGame ||
             cue == SoundCueType.BgmResult ||
             cue == SoundCueType.BgmGameOver ||
+            cue == SoundCueType.StartBike ||
             cue == SoundCueType.BikeEngine ||
             cue == SoundCueType.RockRoll ||
+            cue == SoundCueType.DangerAlert ||
             cue == SoundCueType.Ambience ||
             cue == SoundCueType.ExhaustFlame;
     }
 
     static void ValidateSoundMixer(GameplaySoundTuning soundTuning, List<string> errors)
     {
+        if (soundTuning.BgmMakeupGainDecibels < 0f ||
+            soundTuning.BgmMakeupGainDecibels > 20f ||
+            soundTuning.SeMakeupGainDecibels < 0f ||
+            soundTuning.SeMakeupGainDecibels > 20f)
+        {
+            errors.Add("Sound makeup gain must be between zero and 20 dB.");
+        }
+
         AudioMixer mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>(SOUND_MIXER_PATH);
         if (mixer == null || soundTuning.AudioMixer != mixer)
         {

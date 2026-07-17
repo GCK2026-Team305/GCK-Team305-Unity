@@ -1,4 +1,4 @@
-using EditorAttributes;
+﻿using EditorAttributes;
 using UnityEngine;
 
 public class EnemyShockwaveBreakthrough : MonoBehaviour
@@ -61,6 +61,13 @@ public class EnemyShockwaveBreakthrough : MonoBehaviour
             return;
         }
 
+        BreakThrough(playerState);
+
+        if (_hitEffectPrefab == null)
+        {
+            return;
+        }
+
         Rigidbody playerrb = other.GetComponentInParent<Rigidbody>();
         if (playerState != null)
         {
@@ -69,7 +76,6 @@ public class EnemyShockwaveBreakthrough : MonoBehaviour
             _hitEffect = Instantiate(_hitEffectPrefab, pos, Quaternion.identity, other.transform);
             Destroy(_hitEffect, 0.01f);
         }
-        BreakThrough(playerState);
     }
 
     void BreakThrough(PlayerShockwaveState playerState)

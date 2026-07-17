@@ -7,13 +7,25 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public class GameManager : MonoBehaviour
 {
+    const string GAME_SCENE_NAME = "Game";
+    const string RESULT_SCENE_NAME = "ResultScene";
+
+    enum GameOutcome
+    {
+        InProgress,
+        Result,
+        GameOver
+    }
+
     public static GameManager Instance { get; private set; }
 
     [SerializeField, ReadOnly] private int _totalEnemyCount = 0;
     [SerializeField, ReadOnly] private int _defeateEnemyCount = 0;
+    GameOutcome _gameOutcome = GameOutcome.InProgress;
 
     public int TotalEnemyCount => _totalEnemyCount;
     public int DefeatedEnemyCount => _defeateEnemyCount;
+    public bool IsResultCommitted => _gameOutcome == GameOutcome.Result;
 
     private void Awake()
     {
@@ -29,7 +41,55 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        _gameOutcome = GameOutcome.InProgress;
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+        SceneManager.sceneLoaded += HandleSceneLoaded;
         ResetBattleCounts();
+    }
+
+    void OnDestroy()
+    {
+        if (Instance != this)
+        {
+            return;
+        }
+
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+        Instance = null;
+    }
+
+    void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (mode == LoadSceneMode.Single && scene.name == GAME_SCENE_NAME)
+        {
+            _gameOutcome = GameOutcome.InProgress;
+        }
+    }
+
+    public bool TryBeginResult()
+    {
+        return TryBeginOutcome(GameOutcome.Result);
+    }
+
+    public bool TryBeginGameOver()
+    {
+        return TryBeginOutcome(GameOutcome.GameOver);
+    }
+
+    bool TryBeginOutcome(GameOutcome requestedOutcome)
+    {
+        if (_gameOutcome == requestedOutcome)
+        {
+            return true;
+        }
+
+        if (_gameOutcome != GameOutcome.InProgress)
+        {
+            return false;
+        }
+
+        _gameOutcome = requestedOutcome;
+        return true;
     }
 
     public void ResetBattleCounts()
@@ -61,6 +121,17 @@ public class GameManager : MonoBehaviour
     /// </summary>
     public void TransitionToResult()
     {
+        if (!TryBeginResult())
+        {
+            return;
+        }
+
+        Scene resultScene = SceneManager.GetSceneByName(RESULT_SCENE_NAME);
+        if (resultScene.IsValid() && resultScene.isLoaded)
+        {
+            return;
+        }
+
         SoundManager.Instance?.PlaySe(SoundCueType.UiDecision);
         GameplayHudView gameplayHudView = FindFirstObjectByType<GameplayHudView>(
             FindObjectsInactive.Include
@@ -73,6 +144,6 @@ public class GameManager : MonoBehaviour
         PauseManager.ResetPauseState();
         // 第二引数に LoadSceneMode.Additive を指定することで、
         // 現在のゲームシーンを残したまま、ResultSceneを上に重ねて表示できる。
-        SceneManager.LoadScene("ResultScene", LoadSceneMode.Additive);
+        SceneManager.LoadScene(RESULT_SCENE_NAME, LoadSceneMode.Additive);
     }
 }

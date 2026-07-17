@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -114,10 +114,6 @@ public class BikeBoostStack : MonoBehaviour
         {
             _isBoosting = false;
             _boostTimer = 0f;
-            SoundManager.Instance?.PlaySeAtPosition(
-                SoundCueType.BoostRecharge,
-                transform.position
-            );
         }
     }
 
@@ -170,7 +166,10 @@ public class BikeBoostStack : MonoBehaviour
             _recoveryTimer = 0f;
 
             OnBoostStackChanged?.Invoke(CurrentBoostStack); // スタックが回復したことをUIに通知
-            SoundManager.Instance?.PlaySe(SoundCueType.BoostRecharge);
+            SoundManager.Instance?.PlaySeAtPosition(
+                SoundCueType.BoostRecharge,
+                transform.position
+            );
         }
     }
 }

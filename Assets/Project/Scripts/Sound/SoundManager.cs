@@ -42,6 +42,7 @@ public sealed class SoundManager : MonoBehaviour
 
     GameplaySoundTuning _soundTuning;
     AudioSource[] _bgmSources;
+    SoundGainFilter[] _bgmGainFilters;
     float[] _bgmBaseVolumes;
     AudioSource _uiSource;
     AudioSource[] _oneShotSources;
@@ -156,7 +157,7 @@ public sealed class SoundManager : MonoBehaviour
         EnsureBikeSoundControllers();
     }
 
-    public void PlayBgm(SoundCueType cue)
+    public void PlayBgm(SoundCueType cue, float crossfadeDuration = -1f)
     {
         if (!TryGetPlayableCue(cue, out GameplaySoundTuning.CueTuning cueData) ||
             cueData.Bus != SoundBusType.Bgm)
@@ -177,15 +178,33 @@ public sealed class SoundManager : MonoBehaviour
         int targetIndex = 1 - _activeBgmSourceIndex;
         AudioSource incomingSource = _bgmSources[targetIndex];
         ConfigureSource(incomingSource, cueData, Vector3.zero);
+        _bgmGainFilters[targetIndex].Gain = GetCueLoudnessScale(cueData);
         incomingSource.loop = true;
         SetBgmBaseVolume(targetIndex, 0f);
         incomingSource.Play();
 
         _activeBgmCue = cue;
+        float targetVolume = cueData.Volume;
+        float actualCrossfadeDuration = crossfadeDuration >= 0f
+            ? crossfadeDuration
+            : _soundTuning.BgmCrossfadeDuration;
+        if (actualCrossfadeDuration <= 0f)
+        {
+            AudioSource outgoingSource = _bgmSources[_activeBgmSourceIndex];
+            outgoingSource.Stop();
+            outgoingSource.clip = null;
+            SetBgmBaseVolume(_activeBgmSourceIndex, 0f);
+            SetBgmBaseVolume(targetIndex, targetVolume);
+            _activeBgmSourceIndex = targetIndex;
+            _bgmFadeRoutine = null;
+            return;
+        }
+
         _bgmFadeRoutine = StartCoroutine(CrossfadeBgmRoutine(
             _activeBgmSourceIndex,
             targetIndex,
-            cueData.Volume
+            targetVolume,
+            actualCrossfadeDuration
         ));
     }
 
@@ -260,18 +279,32 @@ public sealed class SoundManager : MonoBehaviour
         }
     }
 
+    public void StopWorldSounds()
+    {
+        StopAllLoops();
+        StopAllOneShots();
+    }
+
     public void SetBgmVolume(float volume)
     {
         float normalizedVolume = Mathf.Clamp01(volume);
         PlayerPrefs.SetFloat(BGM_VOLUME_PLAYER_PREFS_KEY, normalizedVolume);
-        SetMixerVolume(BGM_VOLUME_PARAMETER, normalizedVolume);
+        SetMixerVolume(
+            BGM_VOLUME_PARAMETER,
+            normalizedVolume,
+            _soundTuning != null ? _soundTuning.BgmMakeupGainDecibels : 0f
+        );
     }
 
     public void SetSeVolume(float volume)
     {
         float normalizedVolume = Mathf.Clamp01(volume);
         PlayerPrefs.SetFloat(SE_VOLUME_PLAYER_PREFS_KEY, normalizedVolume);
-        SetMixerVolume(SE_VOLUME_PARAMETER, normalizedVolume);
+        SetMixerVolume(
+            SE_VOLUME_PARAMETER,
+            normalizedVolume,
+            _soundTuning != null ? _soundTuning.SeMakeupGainDecibels : 0f
+        );
     }
 
     public void SetPaused(bool isPaused)
@@ -442,10 +475,12 @@ public sealed class SoundManager : MonoBehaviour
     void CreateSources()
     {
         _bgmSources = new AudioSource[2];
+        _bgmGainFilters = new SoundGainFilter[_bgmSources.Length];
         _bgmBaseVolumes = new float[_bgmSources.Length];
         for (int i = 0; i < _bgmSources.Length; i++)
         {
             _bgmSources[i] = CreateSource($"BgmSource_{i + 1}");
+            _bgmGainFilters[i] = _bgmSources[i].gameObject.AddComponent<SoundGainFilter>();
             _bgmSources[i].ignoreListenerPause = true;
         }
 
@@ -505,7 +540,8 @@ public sealed class SoundManager : MonoBehaviour
         Vector3 sourcePosition = usePosition ? position : transform.position;
         ConfigureSource(source, cueData, sourcePosition);
         source.loop = false;
-        source.volume = cueData.Volume * Mathf.Clamp01(volumeMultiplier);
+        source.volume = GetCalibratedCueVolume(cueData) *
+            Mathf.Clamp01(volumeMultiplier);
         source.pitch = cueData.Pitch * Mathf.Clamp(pitchMultiplier, 0.1f, 3f);
         source.PlayOneShot(cueData.Clip);
     }
@@ -557,7 +593,7 @@ public sealed class SoundManager : MonoBehaviour
         slot.Owner = owner;
         slot.HasOwner = owner != null;
         slot.IsActive = true;
-        slot.BaseVolume = cueData.Volume;
+        slot.BaseVolume = GetCalibratedCueVolume(cueData);
         slot.BasePitch = cueData.Pitch;
         slot.StartedAt = Time.realtimeSinceStartupAsDouble;
         ConfigureSource(slot.Source, cueData, position);
@@ -680,7 +716,7 @@ public sealed class SoundManager : MonoBehaviour
         source.transform.position = position;
         source.spatialBlend = cueData.SpatialBlend;
         source.maxDistance = cueData.MaximumDistance;
-        source.volume = cueData.Volume;
+        source.volume = GetCalibratedCueVolume(cueData);
         source.pitch = cueData.Pitch;
         source.ignoreListenerPause = cueData.Bus == SoundBusType.Ui ||
             cueData.Bus == SoundBusType.Bgm;
@@ -721,14 +757,15 @@ public sealed class SoundManager : MonoBehaviour
     IEnumerator CrossfadeBgmRoutine(
         int outgoingIndex,
         int incomingIndex,
-        float targetVolume)
+        float targetVolume,
+        float crossfadeDuration)
     {
         AudioSource outgoingSource = _bgmSources[outgoingIndex];
         AudioSource incomingSource = _bgmSources[incomingIndex];
         float outgoingStartVolume = outgoingSource.isPlaying
             ? _bgmBaseVolumes[outgoingIndex]
             : 0f;
-        float crossfadeDuration = _soundTuning.BgmCrossfadeDuration;
+        crossfadeDuration = Mathf.Max(0f, crossfadeDuration);
         float elapsed = 0f;
         while (elapsed < crossfadeDuration)
         {
@@ -814,7 +851,28 @@ public sealed class SoundManager : MonoBehaviour
         }
     }
 
-    void SetMixerVolume(string parameterName, float normalizedVolume)
+    static float GetCalibratedCueVolume(GameplaySoundTuning.CueTuning cueData)
+    {
+        if (cueData == null)
+        {
+            return 0f;
+        }
+
+        float loudnessScale = GetCueLoudnessScale(cueData);
+        return Mathf.Clamp01(cueData.Volume * loudnessScale);
+    }
+
+    static float GetCueLoudnessScale(GameplaySoundTuning.CueTuning cueData)
+    {
+        return cueData == null
+            ? 0f
+            : Mathf.Pow(10f, cueData.LoudnessOffsetDecibels / 20f);
+    }
+
+    void SetMixerVolume(
+        string parameterName,
+        float normalizedVolume,
+        float makeupGainDecibels)
     {
         if (_soundTuning == null || _soundTuning.AudioMixer == null)
         {
@@ -823,7 +881,11 @@ public sealed class SoundManager : MonoBehaviour
 
         float decibels = normalizedVolume <= 0.0001f
             ? -80f
-            : Mathf.Clamp(20f * Mathf.Log10(normalizedVolume), -80f, 0f);
+            : Mathf.Clamp(
+                20f * Mathf.Log10(normalizedVolume) + makeupGainDecibels,
+                -80f,
+                20f
+            );
         if (!_soundTuning.AudioMixer.SetFloat(parameterName, decibels))
         {
             Debug.LogWarning($"SoundManager: mixer parameter {parameterName} is not exposed.", this);

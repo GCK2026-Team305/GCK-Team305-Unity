@@ -16,6 +16,7 @@ public sealed class GameplaySoundTuning
         [SerializeField] bool _isLoop;
         [SerializeField, Range(0f, 1f)] float _spatialBlend;
         [SerializeField, Range(0f, 1f)] float _volume = 1f;
+        [SerializeField, Range(-40f, 24f)] float _loudnessOffsetDecibels;
         [SerializeField, Range(0.1f, 3f)] float _pitch = 1f;
         [SerializeField, Min(1f)] float _maximumDistance = 80f;
 
@@ -26,6 +27,7 @@ public sealed class GameplaySoundTuning
         public bool IsLoop => _isLoop;
         public float SpatialBlend => _spatialBlend;
         public float Volume => _volume;
+        public float LoudnessOffsetDecibels => _loudnessOffsetDecibels;
         public float Pitch => _pitch;
         public float MaximumDistance => _maximumDistance;
 
@@ -33,6 +35,7 @@ public sealed class GameplaySoundTuning
         {
             _spatialBlend = Mathf.Clamp01(_spatialBlend);
             _volume = Mathf.Clamp01(_volume);
+            _loudnessOffsetDecibels = Mathf.Clamp(_loudnessOffsetDecibels, -40f, 24f);
             _pitch = Mathf.Clamp(_pitch, 0.1f, 3f);
             _maximumDistance = Mathf.Max(1f, _maximumDistance);
         }
@@ -47,6 +50,13 @@ public sealed class GameplaySoundTuning
             if (_volume < 0f || _volume > 1f)
             {
                 errors.Add($"Sound/Cues/{_cue}/Volume must be between zero and one.");
+            }
+
+            if (_loudnessOffsetDecibels < -40f || _loudnessOffsetDecibels > 24f)
+            {
+                errors.Add(
+                    $"Sound/Cues/{_cue}/LoudnessOffsetDecibels must be between -40 and 24."
+                );
             }
 
             if (_pitch < 0.1f || _pitch > 3f)
@@ -78,6 +88,8 @@ public sealed class GameplaySoundTuning
     [Header("System")]
     [SerializeField, Range(0f, 1f)] float _defaultBgmVolume = 0.8f;
     [SerializeField, Range(0f, 1f)] float _defaultSeVolume = 0.8f;
+    [SerializeField, Range(0f, 20f)] float _bgmMakeupGainDecibels = 20f;
+    [SerializeField, Range(0f, 20f)] float _seMakeupGainDecibels = 18f;
     [SerializeField, Range(0f, 1f)] float _pausedBgmVolumeMultiplier = 0.7f;
     [SerializeField, Min(0f)] float _bgmCrossfadeDuration = 0.35f;
     [SerializeField, Min(0f)] float _snapshotTransitionDuration = 0.08f;
@@ -99,6 +111,8 @@ public sealed class GameplaySoundTuning
     public AudioMixerSnapshot PausedSnapshot => _pausedSnapshot;
     public float DefaultBgmVolume => _defaultBgmVolume;
     public float DefaultSeVolume => _defaultSeVolume;
+    public float BgmMakeupGainDecibels => _bgmMakeupGainDecibels;
+    public float SeMakeupGainDecibels => _seMakeupGainDecibels;
     public float PausedBgmVolumeMultiplier => _pausedBgmVolumeMultiplier;
     public float BgmCrossfadeDuration => _bgmCrossfadeDuration;
     public float SnapshotTransitionDuration => _snapshotTransitionDuration;
@@ -145,6 +159,8 @@ public sealed class GameplaySoundTuning
     {
         _defaultBgmVolume = Mathf.Clamp01(_defaultBgmVolume);
         _defaultSeVolume = Mathf.Clamp01(_defaultSeVolume);
+        _bgmMakeupGainDecibels = Mathf.Clamp(_bgmMakeupGainDecibels, 0f, 20f);
+        _seMakeupGainDecibels = Mathf.Clamp(_seMakeupGainDecibels, 0f, 20f);
         _pausedBgmVolumeMultiplier = Mathf.Clamp01(_pausedBgmVolumeMultiplier);
         _bgmCrossfadeDuration = Mathf.Max(0f, _bgmCrossfadeDuration);
         _snapshotTransitionDuration = Mathf.Max(0f, _snapshotTransitionDuration);
@@ -177,6 +193,10 @@ public sealed class GameplaySoundTuning
         if (_seGroup == null) errors.Add("Sound/SeGroup is missing.");
         if (_uiGroup == null) errors.Add("Sound/UiGroup is missing.");
         if (_worldGroup == null) errors.Add("Sound/WorldGroup is missing.");
+        if (_bgmMakeupGainDecibels < 0f || _bgmMakeupGainDecibels > 20f)
+            errors.Add("Sound/BgmMakeupGainDecibels must be between zero and 20.");
+        if (_seMakeupGainDecibels < 0f || _seMakeupGainDecibels > 20f)
+            errors.Add("Sound/SeMakeupGainDecibels must be between zero and 20.");
         if (_oneShotSourceCount < 1) errors.Add("Sound/OneShotSourceCount must be at least one.");
         if (_loopSourceCount < 1) errors.Add("Sound/LoopSourceCount must be at least one.");
         if (_engineMaximumPitch < _engineMinimumPitch) errors.Add("Sound engine pitch range is reversed.");

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI; // UIを操作するために必要
 
 /// <summary>
@@ -11,6 +11,13 @@ public class ResultScoreManager : MonoBehaviour
     [SerializeField, Tooltip("スタンプを表示するUIのImage配列（3つセットする）")]
     private Image[] _stampImages;
 
+    [Header("スタンプの画像設定")]
+    [SerializeField, Tooltip("獲得した時のスタンプ（オレンジ）")]
+    private Sprite _earnedStampSprite;
+
+    [SerializeField, Tooltip("獲得できなかった時のスタンプ（グレー）")]
+    private Sprite _unearnedStampSprite;
+
     /// <summary>
     /// 撃破数と全敵数を受け取り、スタンプの数を計算してUIに反映する
     /// </summary>
@@ -18,50 +25,57 @@ public class ResultScoreManager : MonoBehaviour
     /// <param name="totalEnemyCount">ステージ内の全敵数</param>
     public void ShowResultScore(int defeatedCount, int totalEnemyCount)
     {
-        if (totalEnemyCount <= 0)
+        int earnedStamps = 0; // 最初は獲得数0としておく
+
+        // 全敵数が1以上の時だけ、きちんと計算する（0の時は計算せず、0個のままにする）
+        if (totalEnemyCount > 0)
         {
-            Debug.LogWarning("全敵数が0以下になっています。スタンプの計算ができません。");
-            return;
+            float killRate = (float)defeatedCount / totalEnemyCount;
+            earnedStamps = CalculateStampCount(killRate);
+        }
+        else
+        {
+            // 全敵数が0の場合はここを通る（テスト中や敵がいないステージなど）
+            Debug.Log("全敵数が0のため、獲得スタンプを0とします。");
         }
 
-        float killRate = (float)defeatedCount / totalEnemyCount;
-        int earnedStamps = CalculateStampCount(killRate);
-
-        // 変更箇所：一気に表示するのではなく、時間差で表示するコルーチンを呼び出す
+        // コルーチンを呼び出してスタンプ演出を開始（獲得数0個なら、全部グレーで表示される）
         StartCoroutine(ShowStampsRoutine(earnedStamps));
     }
 
+
     /// <summary>
-    /// スタンプを順番に（ポン、ポンと）表示していく演出
+    /// 最初にグレーの枠を出し、その後オレンジのスタンプを押していく演出
     /// </summary>
     private System.Collections.IEnumerator ShowStampsRoutine(int stampCount)
     {
         if (_stampImages == null) yield break;
-
+        // 【ステップ1】まずは全てのスタンプを「グレー（未獲得）」の状態で一気に画面に出す
         for (int i = 0; i < _stampImages.Length; i++)
         {
-            // もしループの回数が、獲得したスタンプ数に達していたら演出終了
-            if (i >= stampCount)
-            {
-                break;
-            }
-
-            // スタンプを表示する
+            _stampImages[i].sprite = _unearnedStampSprite;
             _stampImages[i].gameObject.SetActive(true);
+        }
+        // グレーの枠が出たのを見せるために少しだけ待機（例：0.5秒）
+        yield return new WaitForSeconds(0.5f);
+        // 【ステップ2】獲得した数だけ、順番に「オレンジ（獲得済）」の画像に差し替えていく
+        for (int i = 0; i < stampCount; i++)
+        {
+            _stampImages[i].sprite = _earnedStampSprite;
             SoundManager.Instance?.PlaySe(SoundCueType.UiSelect);
 
-            // 次のスタンプを出すまで 0.3秒 待つ（好きな速度に変更してください）
+            // ポン、ポンとスタンプを押す間隔（例：0.3秒待つ）
             yield return new WaitForSeconds(0.3f);
         }
     }
 
-    // ※ 以前書いた private void UpdateStampUI(...) はもう使わないので消してしまってOKです！
+// ※ 以前書いた private void UpdateStampUI(...) はもう使わないので消してしまってOKです！
 
 
-    /// <summary>
-    /// 撃破率からスタンプの獲得数を計算する
-    /// </summary>
-    private int CalculateStampCount(float rate)
+/// <summary>
+/// 撃破率からスタンプの獲得数を計算する
+/// </summary>
+private int CalculateStampCount(float rate)
     {
         // 撃破率が7割以上：スタンプ3個
         if (rate >= 0.7f)
@@ -98,4 +112,5 @@ public class ResultScoreManager : MonoBehaviour
             _stampImages[i].gameObject.SetActive(false);
         }
     }
+
 }

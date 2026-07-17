@@ -6,6 +6,8 @@ using UnityEngine.Playables;
 public class GameStartManager : MonoBehaviour
 {
     public static bool IsGameStarted { get; private set; }
+    public static bool IsStartSequenceActive { get; private set; }
+    public static event Action StartSequenceStarted;
     public static event Action GameStarted;
 
     [Header("UI")]
@@ -28,6 +30,8 @@ public class GameStartManager : MonoBehaviour
     static void ResetStatics()
     {
         IsGameStarted = false;
+        IsStartSequenceActive = false;
+        StartSequenceStarted = null;
         GameStarted = null;
     }
 
@@ -35,6 +39,7 @@ public class GameStartManager : MonoBehaviour
     {
         PauseManager.ResetPauseState();
         IsGameStarted = false;
+        IsStartSequenceActive = false;
 
         // タイトル画面表示
         if (startUI != null)
@@ -65,7 +70,8 @@ public class GameStartManager : MonoBehaviour
     void ExecuteStartSequence()
     {
         isStarting = true;
-        SoundManager.Instance?.PlaySe(SoundCueType.StartBike);
+        IsStartSequenceActive = true;
+        StartSequenceStarted?.Invoke();
 
         // UI非表示
         if (startUI != null)
@@ -115,7 +121,6 @@ public class GameStartManager : MonoBehaviour
         if (gameplayHudView != null)
             gameplayHudView.Show();
 
-        SoundManager.Instance?.PlaySe(SoundCueType.StartBike);
         GameStarted?.Invoke();
 
         Debug.Log("ゲーム開始");

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 // ヒットストップ要求をGameplaySlowMotionへ中継する。
 public sealed class HitStopController : MonoBehaviour

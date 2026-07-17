@@ -129,16 +129,24 @@ MonoBehaviour:
       _cameraShakeStrength: 0.4
   _enemy:
     _proximity:
-      _updateInterval: 0.1
+      _updateInterval: 3
+      _detectionDistance: 2500
+      _detectionHalfWidth: 17
+      _detectionHalfHeight: 5
       _cautionDistance: 400
       _dangerDistance: 150
-      _behindIgnoreDistance: 5
     _breakthrough:
       _repeatContactDelay: 5
     _hitStop:
       _enabled: 0
       _maxDurationSeconds: 0.03
       _triggerDistanceMeters: 3
+      _lowSpeed: 0
+      _middleSpeed: 200
+      _highSpeed: 300
+      _lowTimeScale: 0.5
+      _middleTimeScale: 0.7
+      _highTimeScale: 1
     _knockback:
       _ragdollTotalMass: 35
       _ragdollBaseRadius: 0.055
@@ -242,6 +250,8 @@ MonoBehaviour:
     _worldGroup: {fileID: -5484176337488347454, guid: 5825df0d7d0c46146a28a6d14586a3a0, type: 2}
     _defaultBgmVolume: 0.8
     _defaultSeVolume: 0.8
+    _bgmMakeupGainDecibels: 20
+    _seMakeupGainDecibels: 18
     _pausedBgmVolumeMultiplier: 0.7
     _bgmCrossfadeDuration: 0.35
     _snapshotTransitionDuration: 0.08
@@ -259,7 +269,8 @@ MonoBehaviour:
       _isRequired: 1
       _isLoop: 1
       _spatialBlend: 0
-      _volume: 0.8
+      _volume: 1
+      _loudnessOffsetDecibels: -4.2
       _pitch: 1
       _maximumDistance: 80
     - _cue: 1
@@ -268,7 +279,8 @@ MonoBehaviour:
       _isRequired: 1
       _isLoop: 1
       _spatialBlend: 0
-      _volume: 0.8
+      _volume: 1
+      _loudnessOffsetDecibels: 20.8
       _pitch: 1
       _maximumDistance: 80
     - _cue: 2
@@ -277,7 +289,8 @@ MonoBehaviour:
       _isRequired: 1
       _isLoop: 1
       _spatialBlend: 0
-      _volume: 0.8
+      _volume: 1
+      _loudnessOffsetDecibels: 20.2
       _pitch: 1
       _maximumDistance: 80
     - _cue: 3
@@ -286,7 +299,8 @@ MonoBehaviour:
       _isRequired: 1
       _isLoop: 1
       _spatialBlend: 0
-      _volume: 0.8
+      _volume: 1
+      _loudnessOffsetDecibels: 12.3
       _pitch: 1
       _maximumDistance: 80
     - _cue: 4
@@ -296,6 +310,7 @@ MonoBehaviour:
       _isLoop: 1
       _spatialBlend: 0
       _volume: 0.8
+      _loudnessOffsetDecibels: -25.9
       _pitch: 1
       _maximumDistance: 80
     - _cue: 5
@@ -305,6 +320,7 @@ MonoBehaviour:
       _isLoop: 0
       _spatialBlend: 0
       _volume: 0.85
+      _loudnessOffsetDecibels: 0
       _pitch: 1
       _maximumDistance: 80
     - _cue: 6
@@ -314,6 +330,7 @@ MonoBehaviour:
       _isLoop: 0
       _spatialBlend: 0
       _volume: 0.9
+      _loudnessOffsetDecibels: -12.8
       _pitch: 1
       _maximumDistance: 80
     - _cue: 7
@@ -323,6 +340,7 @@ MonoBehaviour:
       _isLoop: 0
       _spatialBlend: 0
       _volume: 0.85
+      _loudnessOffsetDecibels: -17.5
       _pitch: 1
       _maximumDistance: 80
     - _cue: 8
@@ -332,6 +350,7 @@ MonoBehaviour:
       _isLoop: 0
       _spatialBlend: 0
       _volume: 0.9
+      _loudnessOffsetDecibels: -12
       _pitch: 1
       _maximumDistance: 80
     - _cue: 9
@@ -341,15 +360,17 @@ MonoBehaviour:
       _isLoop: 0
       _spatialBlend: 0
       _volume: 0.9
+      _loudnessOffsetDecibels: -21.1
       _pitch: 1
       _maximumDistance: 80
     - _cue: 10
       _clip: {fileID: 8300000, guid: 37b784871452d3f4a844405cc4c948d2, type: 3}
       _bus: 3
       _isRequired: 1
-      _isLoop: 0
+      _isLoop: 1
       _spatialBlend: 0
       _volume: 1
+      _loudnessOffsetDecibels: -1.7
       _pitch: 1
       _maximumDistance: 80
     - _cue: 11
@@ -359,6 +380,7 @@ MonoBehaviour:
       _isLoop: 1
       _spatialBlend: 0.65
       _volume: 0.8
+      _loudnessOffsetDecibels: -2.1
       _pitch: 1
       _maximumDistance: 70
     - _cue: 12
@@ -368,6 +390,7 @@ MonoBehaviour:
       _isLoop: 0
       _spatialBlend: 0.65
       _volume: 0.95
+      _loudnessOffsetDecibels: -27
       _pitch: 1
       _maximumDistance: 70
     - _cue: 13
@@ -377,6 +400,7 @@ MonoBehaviour:
       _isLoop: 0
       _spatialBlend: 0.5
       _volume: 0.85
+      _loudnessOffsetDecibels: -13.3
       _pitch: 1
       _maximumDistance: 60
     - _cue: 14
@@ -386,15 +410,17 @@ MonoBehaviour:
       _isLoop: 0
       _spatialBlend: 1
       _volume: 0.85
+      _loudnessOffsetDecibels: -14.1
       _pitch: 1
       _maximumDistance: 120
     - _cue: 15
       _clip: {fileID: 8300000, guid: a6aa6a17d29ca9248a63349551d658f0, type: 3}
       _bus: 2
       _isRequired: 1
-      _isLoop: 0
+      _isLoop: 1
       _spatialBlend: 0
       _volume: 0.9
+      _loudnessOffsetDecibels: -20.2
       _pitch: 1
       _maximumDistance: 80
     - _cue: 16
@@ -404,6 +430,7 @@ MonoBehaviour:
       _isLoop: 0
       _spatialBlend: 0.75
       _volume: 0.9
+      _loudnessOffsetDecibels: -13.3
       _pitch: 1
       _maximumDistance: 90
     - _cue: 17
@@ -413,6 +440,7 @@ MonoBehaviour:
       _isLoop: 1
       _spatialBlend: 1
       _volume: 0.8
+      _loudnessOffsetDecibels: -25.1
       _pitch: 1
       _maximumDistance: 100
     - _cue: 18
@@ -422,6 +450,7 @@ MonoBehaviour:
       _isLoop: 0
       _spatialBlend: 1
       _volume: 1
+      _loudnessOffsetDecibels: -16.4
       _pitch: 1
       _maximumDistance: 140
     - _cue: 19
@@ -431,6 +460,7 @@ MonoBehaviour:
       _isLoop: 0
       _spatialBlend: 0.7
       _volume: 0.75
+      _loudnessOffsetDecibels: -17.5
       _pitch: 0.9
       _maximumDistance: 60
     - _cue: 20
@@ -440,6 +470,7 @@ MonoBehaviour:
       _isLoop: 1
       _spatialBlend: 1
       _volume: 0.7
+      _loudnessOffsetDecibels: 0
       _pitch: 1
       _maximumDistance: 160
     - _cue: 21
@@ -449,6 +480,7 @@ MonoBehaviour:
       _isLoop: 0
       _spatialBlend: 0
       _volume: 0.8
+      _loudnessOffsetDecibels: 0
       _pitch: 1
       _maximumDistance: 80
     - _cue: 22
@@ -458,6 +490,7 @@ MonoBehaviour:
       _isLoop: 1
       _spatialBlend: 0.7
       _volume: 0.7
+      _loudnessOffsetDecibels: 0
       _pitch: 1
       _maximumDistance: 60
     - _cue: 23
@@ -467,5 +500,6 @@ MonoBehaviour:
       _isLoop: 0
       _spatialBlend: 0
       _volume: 0.8
+      _loudnessOffsetDecibels: 0
       _pitch: 1
       _maximumDistance: 80

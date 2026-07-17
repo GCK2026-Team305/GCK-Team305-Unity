@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using static HitStopController;
 
 // 高速走行時に衝突を通り過ぎて見えないよう、距離で先行ヒットストップを要求する。
