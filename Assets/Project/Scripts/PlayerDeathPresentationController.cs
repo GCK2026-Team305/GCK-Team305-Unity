@@ -104,6 +104,11 @@ public class PlayerDeathPresentationController : MonoBehaviour
             return false;
         }
 
+        if (GameManager.Instance != null && !GameManager.Instance.TryBeginGameOver())
+        {
+            return false;
+        }
+
         _isPlaying = true;
         StartCoroutine(PlayRoutine(gameOverSceneName, impactSourcePosition));
         return true;

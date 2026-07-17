@@ -30,6 +30,11 @@ public static class GameOverSceneLoader
             return false;
         }
 
+        if (GameManager.Instance != null && !GameManager.Instance.TryBeginGameOver())
+        {
+            return false;
+        }
+
         // ミカより：同時発火でもScene読み込みは一回に寄せる
         isLoading = true;
         PauseManager.ResetPauseState();

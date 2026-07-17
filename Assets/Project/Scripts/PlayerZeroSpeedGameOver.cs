@@ -30,6 +30,13 @@ public class PlayerZeroSpeedGameOver : MonoBehaviour
 
     void Update()
     {
+        if (GameManager.Instance != null && GameManager.Instance.IsResultCommitted)
+        {
+            zeroSpeedTimer = 0f;
+            enabled = false;
+            return;
+        }
+
         if (shockwaveState == null)
         {
             return;
