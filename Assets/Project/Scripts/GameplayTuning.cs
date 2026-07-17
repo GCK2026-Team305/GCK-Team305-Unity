@@ -13,12 +13,14 @@ public sealed class GameplayTuning : ScriptableObject
     [SerializeField] EnemyTuning _enemy = new EnemyTuning();
     [SerializeField] EnemyAttackTuning _enemyAttacks = new EnemyAttackTuning();
     [SerializeField] ObstacleTuning _obstacles = new ObstacleTuning();
+    [SerializeField] GameplaySoundTuning _sound = new GameplaySoundTuning();
 
     public BikeTuning Bike => _bike;
     public PlayerTuning Player => _player;
     public EnemyTuning Enemy => _enemy;
     public EnemyAttackTuning EnemyAttacks => _enemyAttacks;
     public ObstacleTuning Obstacles => _obstacles;
+    public GameplaySoundTuning Sound => _sound;
 
     public IReadOnlyList<string> GetValidationErrors()
     {
@@ -28,6 +30,7 @@ public sealed class GameplayTuning : ScriptableObject
         if (_enemy == null) errors.Add("Enemy section is missing."); else _enemy.Validate(errors);
         if (_enemyAttacks == null) errors.Add("Enemy Attacks section is missing."); else _enemyAttacks.Validate(errors);
         if (_obstacles == null) errors.Add("Obstacles section is missing."); else _obstacles.Validate(errors);
+        if (_sound == null) errors.Add("Sound section is missing."); else _sound.Validate(errors);
         return errors;
     }
 
@@ -38,12 +41,14 @@ public sealed class GameplayTuning : ScriptableObject
         _enemy ??= new EnemyTuning();
         _enemyAttacks ??= new EnemyAttackTuning();
         _obstacles ??= new ObstacleTuning();
+        _sound ??= new GameplaySoundTuning();
 
         _bike.Normalize();
         _player.Normalize();
         _enemy.Normalize();
         _enemyAttacks.Normalize();
         _obstacles.Normalize();
+        _sound.Normalize();
     }
 
     static void RequirePositive(List<string> errors, string path, float value)

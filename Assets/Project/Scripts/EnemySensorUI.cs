@@ -31,18 +31,13 @@ public sealed class EnemySensorUI : MonoBehaviour
     [SerializeField] Text _requiredSpeedText;
     [SerializeField] Text _breakStatusText;
 
-    [Header("Danger audio")]
-    [FormerlySerializedAs("dangerAudioClip")]
-    [SerializeField] AudioClip _dangerAudioClip;
-    [SerializeField, Min(0.1f)] float _dangerAudioCooldown = 1f;
-
-    AudioSource _dangerAudioSource;
     EnemyProximityLevel _displayedLevel = (EnemyProximityLevel)(-1);
     int _displayedDistance = int.MinValue;
     int _displayedRequiredSpeed = int.MinValue;
     bool _hasDisplayedTarget;
     bool _canDisplayedTargetBreak;
-    float _lastDangerAudioTime = -999f;
+    CanvasGroup _hudCanvasGroup;
+    SoundLoopHandle _dangerAlertLoop = SoundLoopHandle.Invalid;
 
     public void SetSensor(EnemyProximitySensor proximitySensor)
     {
@@ -56,11 +51,6 @@ public sealed class EnemySensorUI : MonoBehaviour
         UpdateVisuals(true);
     }
 
-    public void SetDangerAudioClip(AudioClip audioClip)
-    {
-        _dangerAudioClip = audioClip;
-    }
-
     public void ApplyLayout(float width, float height)
     {
         RectTransform rectTransform = transform as RectTransform;
@@ -72,6 +62,8 @@ public sealed class EnemySensorUI : MonoBehaviour
 
     void Awake()
     {
+        _hudCanvasGroup = GetComponentInParent<CanvasGroup>();
+
         if (!HasRequiredReferences())
         {
             Debug.LogError("EnemySensorUI: the designer distance-panel references are incomplete.", this);
@@ -91,6 +83,11 @@ public sealed class EnemySensorUI : MonoBehaviour
         }
 
         UpdateVisuals(true);
+    }
+
+    void OnDisable()
+    {
+        StopDangerAlertLoop();
     }
 
     void Update()
@@ -175,6 +172,14 @@ public sealed class EnemySensorUI : MonoBehaviour
 
         bool isCaution = level == EnemyProximityLevel.Caution;
         bool isDanger = level == EnemyProximityLevel.Danger;
+        bool isHudVisible = _hudCanvasGroup == null || _hudCanvasGroup.alpha > 0.001f;
+        UpdateDangerAlertLoop(
+            GameStartManager.IsGameStarted &&
+            !PauseManager.IsPaused &&
+            isHudVisible &&
+            hasTarget &&
+            isDanger
+        );
         _safeFrameImage.gameObject.SetActive(!isDanger);
         _emergencyFrameImage.gameObject.SetActive(isDanger);
         _safeGaugeImage.gameObject.SetActive(!isDanger);
@@ -208,7 +213,34 @@ public sealed class EnemySensorUI : MonoBehaviour
             _alertImage.color = alertColor;
         }
 
-        TryPlayDangerAudio(level);
+    }
+
+    void UpdateDangerAlertLoop(bool shouldPlay)
+    {
+        if (!shouldPlay)
+        {
+            StopDangerAlertLoop();
+            return;
+        }
+
+        SoundManager soundManager = SoundManager.Instance;
+        if (soundManager == null || soundManager.IsLoopActive(_dangerAlertLoop))
+        {
+            return;
+        }
+
+        _dangerAlertLoop = soundManager.StartLoop(SoundCueType.DangerAlert);
+    }
+
+    void StopDangerAlertLoop()
+    {
+        if (!_dangerAlertLoop.IsValid)
+        {
+            return;
+        }
+
+        SoundManager.Instance?.StopLoop(_dangerAlertLoop);
+        _dangerAlertLoop = SoundLoopHandle.Invalid;
     }
 
     static void PositionArrow(RectTransform arrowRectTransform, float fill)
@@ -219,33 +251,8 @@ public sealed class EnemySensorUI : MonoBehaviour
         arrowRectTransform.anchoredPosition = Vector2.zero;
     }
 
-    void TryPlayDangerAudio(EnemyProximityLevel level)
-    {
-        if (level != EnemyProximityLevel.Danger || _dangerAudioClip == null)
-        {
-            return;
-        }
-
-        if (Time.unscaledTime - _lastDangerAudioTime < _dangerAudioCooldown)
-        {
-            return;
-        }
-
-        if (_dangerAudioSource == null)
-        {
-            _dangerAudioSource = gameObject.AddComponent<AudioSource>();
-            _dangerAudioSource.playOnAwake = false;
-            _dangerAudioSource.loop = false;
-            _dangerAudioSource.spatialBlend = 0f;
-        }
-
-        _dangerAudioSource.PlayOneShot(_dangerAudioClip);
-        _lastDangerAudioTime = Time.unscaledTime;
-    }
-
     void OnValidate()
     {
         _displayMaximumDistance = Mathf.Max(1f, _displayMaximumDistance);
-        _dangerAudioCooldown = Mathf.Max(0.1f, _dangerAudioCooldown);
     }
 }

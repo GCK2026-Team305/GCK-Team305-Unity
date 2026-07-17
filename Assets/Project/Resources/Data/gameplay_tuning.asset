@@ -141,6 +141,12 @@ MonoBehaviour:
       _enabled: 0
       _maxDurationSeconds: 0.03
       _triggerDistanceMeters: 3
+      _lowSpeed: 0
+      _middleSpeed: 200
+      _highSpeed: 300
+      _lowTimeScale: 0.5
+      _middleTimeScale: 0.7
+      _highTimeScale: 1
     _knockback:
       _ragdollTotalMass: 35
       _ragdollBaseRadius: 0.055
@@ -234,3 +240,266 @@ MonoBehaviour:
       _interval: 1.5
       _delay: 0
       _activationDistance: 1000
+  _sound:
+    _audioMixer: {fileID: 24100000, guid: 5825df0d7d0c46146a28a6d14586a3a0, type: 2}
+    _defaultSnapshot: {fileID: 24500006, guid: 5825df0d7d0c46146a28a6d14586a3a0, type: 2}
+    _pausedSnapshot: {fileID: 8188808079318981152, guid: 5825df0d7d0c46146a28a6d14586a3a0, type: 2}
+    _bgmGroup: {fileID: 7006865550594863146, guid: 5825df0d7d0c46146a28a6d14586a3a0, type: 2}
+    _seGroup: {fileID: 8496833886488115841, guid: 5825df0d7d0c46146a28a6d14586a3a0, type: 2}
+    _uiGroup: {fileID: -2008178240688057076, guid: 5825df0d7d0c46146a28a6d14586a3a0, type: 2}
+    _worldGroup: {fileID: -5484176337488347454, guid: 5825df0d7d0c46146a28a6d14586a3a0, type: 2}
+    _defaultBgmVolume: 0.8
+    _defaultSeVolume: 0.8
+    _bgmMakeupGainDecibels: 20
+    _seMakeupGainDecibels: 18
+    _pausedBgmVolumeMultiplier: 0.7
+    _bgmCrossfadeDuration: 0.35
+    _snapshotTransitionDuration: 0.08
+    _uiDebounceSeconds: 0.08
+    _oneShotSourceCount: 24
+    _loopSourceCount: 16
+    _engineMinimumPitch: 0.85
+    _engineMaximumPitch: 1.35
+    _engineMinimumVolume: 0.35
+    _engineMaximumVolume: 1
+    _cues:
+    - _cue: 0
+      _clip: {fileID: 8300000, guid: 772369e722f8a674cad601e0a976ee20, type: 3}
+      _bus: 0
+      _isRequired: 1
+      _isLoop: 1
+      _spatialBlend: 0
+      _volume: 1
+      _loudnessOffsetDecibels: -4.2
+      _pitch: 1
+      _maximumDistance: 80
+    - _cue: 1
+      _clip: {fileID: 8300000, guid: 763d582747b6c494cbf1b3d202ac7739, type: 3}
+      _bus: 0
+      _isRequired: 1
+      _isLoop: 1
+      _spatialBlend: 0
+      _volume: 1
+      _loudnessOffsetDecibels: 20.8
+      _pitch: 1
+      _maximumDistance: 80
+    - _cue: 2
+      _clip: {fileID: 8300000, guid: 0ea9ad1e804387942a116325b858e125, type: 3}
+      _bus: 0
+      _isRequired: 1
+      _isLoop: 1
+      _spatialBlend: 0
+      _volume: 1
+      _loudnessOffsetDecibels: 20.2
+      _pitch: 1
+      _maximumDistance: 80
+    - _cue: 3
+      _clip: {fileID: 8300000, guid: 7e73ad64b13766c4da3f875d38269b6b, type: 3}
+      _bus: 0
+      _isRequired: 1
+      _isLoop: 1
+      _spatialBlend: 0
+      _volume: 1
+      _loudnessOffsetDecibels: 12.3
+      _pitch: 1
+      _maximumDistance: 80
+    - _cue: 4
+      _clip: {fileID: 8300000, guid: d18b99df733da284d8492cef6c2647b9, type: 3}
+      _bus: 0
+      _isRequired: 1
+      _isLoop: 1
+      _spatialBlend: 0
+      _volume: 0.8
+      _loudnessOffsetDecibels: -25.9
+      _pitch: 1
+      _maximumDistance: 80
+    - _cue: 5
+      _clip: {fileID: 8300000, guid: 39833fd171e69c046834fa7caf226f57, type: 3}
+      _bus: 2
+      _isRequired: 1
+      _isLoop: 0
+      _spatialBlend: 0
+      _volume: 0.85
+      _loudnessOffsetDecibels: 0
+      _pitch: 1
+      _maximumDistance: 80
+    - _cue: 6
+      _clip: {fileID: 8300000, guid: 4460c77bf854b314997dc9cf0fddea18, type: 3}
+      _bus: 2
+      _isRequired: 1
+      _isLoop: 0
+      _spatialBlend: 0
+      _volume: 0.9
+      _loudnessOffsetDecibels: -12.8
+      _pitch: 1
+      _maximumDistance: 80
+    - _cue: 7
+      _clip: {fileID: 8300000, guid: 80548d97502e4f643b07aed1955ff085, type: 3}
+      _bus: 2
+      _isRequired: 1
+      _isLoop: 0
+      _spatialBlend: 0
+      _volume: 0.85
+      _loudnessOffsetDecibels: -17.5
+      _pitch: 1
+      _maximumDistance: 80
+    - _cue: 8
+      _clip: {fileID: 8300000, guid: dbb656d8509784041b26a5973d943373, type: 3}
+      _bus: 2
+      _isRequired: 1
+      _isLoop: 0
+      _spatialBlend: 0
+      _volume: 0.9
+      _loudnessOffsetDecibels: -12
+      _pitch: 1
+      _maximumDistance: 80
+    - _cue: 9
+      _clip: {fileID: 8300000, guid: 175f734460f903e49aaa6aaaf6802732, type: 3}
+      _bus: 2
+      _isRequired: 1
+      _isLoop: 0
+      _spatialBlend: 0
+      _volume: 0.9
+      _loudnessOffsetDecibels: -21.1
+      _pitch: 1
+      _maximumDistance: 80
+    - _cue: 10
+      _clip: {fileID: 8300000, guid: 37b784871452d3f4a844405cc4c948d2, type: 3}
+      _bus: 3
+      _isRequired: 1
+      _isLoop: 1
+      _spatialBlend: 0
+      _volume: 1
+      _loudnessOffsetDecibels: -1.7
+      _pitch: 1
+      _maximumDistance: 80
+    - _cue: 11
+      _clip: {fileID: 8300000, guid: 90514999c203ec44ea1230b01b9d5abc, type: 3}
+      _bus: 3
+      _isRequired: 1
+      _isLoop: 1
+      _spatialBlend: 0.65
+      _volume: 0.8
+      _loudnessOffsetDecibels: -2.1
+      _pitch: 1
+      _maximumDistance: 70
+    - _cue: 12
+      _clip: {fileID: 8300000, guid: e04fc3c998622c344a4ac1839569ce3a, type: 3}
+      _bus: 3
+      _isRequired: 1
+      _isLoop: 0
+      _spatialBlend: 0.65
+      _volume: 0.95
+      _loudnessOffsetDecibels: -27
+      _pitch: 1
+      _maximumDistance: 70
+    - _cue: 13
+      _clip: {fileID: 8300000, guid: 76284f8d997a5854abf48086b44b6f77, type: 3}
+      _bus: 3
+      _isRequired: 1
+      _isLoop: 0
+      _spatialBlend: 0.5
+      _volume: 0.85
+      _loudnessOffsetDecibels: -13.3
+      _pitch: 1
+      _maximumDistance: 60
+    - _cue: 14
+      _clip: {fileID: 8300000, guid: 4a85596335fe02941a1567dcbcb8fa77, type: 3}
+      _bus: 3
+      _isRequired: 1
+      _isLoop: 0
+      _spatialBlend: 1
+      _volume: 0.85
+      _loudnessOffsetDecibels: -14.1
+      _pitch: 1
+      _maximumDistance: 120
+    - _cue: 15
+      _clip: {fileID: 8300000, guid: a6aa6a17d29ca9248a63349551d658f0, type: 3}
+      _bus: 2
+      _isRequired: 1
+      _isLoop: 1
+      _spatialBlend: 0
+      _volume: 0.9
+      _loudnessOffsetDecibels: -20.2
+      _pitch: 1
+      _maximumDistance: 80
+    - _cue: 16
+      _clip: {fileID: 8300000, guid: 41138e089d5159f47af9e2f6f4082cf3, type: 3}
+      _bus: 3
+      _isRequired: 1
+      _isLoop: 0
+      _spatialBlend: 0.75
+      _volume: 0.9
+      _loudnessOffsetDecibels: -13.3
+      _pitch: 1
+      _maximumDistance: 90
+    - _cue: 17
+      _clip: {fileID: 8300000, guid: 31bdc5003b9368e41b6a73c0843e136e, type: 3}
+      _bus: 3
+      _isRequired: 1
+      _isLoop: 1
+      _spatialBlend: 1
+      _volume: 0.8
+      _loudnessOffsetDecibels: -25.1
+      _pitch: 1
+      _maximumDistance: 100
+    - _cue: 18
+      _clip: {fileID: 8300000, guid: d22591449fbe7c843806d99b7774e760, type: 3}
+      _bus: 3
+      _isRequired: 1
+      _isLoop: 0
+      _spatialBlend: 1
+      _volume: 1
+      _loudnessOffsetDecibels: -16.4
+      _pitch: 1
+      _maximumDistance: 140
+    - _cue: 19
+      _clip: {fileID: 8300000, guid: 80548d97502e4f643b07aed1955ff085, type: 3}
+      _bus: 3
+      _isRequired: 1
+      _isLoop: 0
+      _spatialBlend: 0.7
+      _volume: 0.75
+      _loudnessOffsetDecibels: -17.5
+      _pitch: 0.9
+      _maximumDistance: 60
+    - _cue: 20
+      _clip: {fileID: 0}
+      _bus: 3
+      _isRequired: 0
+      _isLoop: 1
+      _spatialBlend: 1
+      _volume: 0.7
+      _loudnessOffsetDecibels: 0
+      _pitch: 1
+      _maximumDistance: 160
+    - _cue: 21
+      _clip: {fileID: 0}
+      _bus: 2
+      _isRequired: 0
+      _isLoop: 0
+      _spatialBlend: 0
+      _volume: 0.8
+      _loudnessOffsetDecibels: 0
+      _pitch: 1
+      _maximumDistance: 80
+    - _cue: 22
+      _clip: {fileID: 0}
+      _bus: 3
+      _isRequired: 0
+      _isLoop: 1
+      _spatialBlend: 0.7
+      _volume: 0.7
+      _loudnessOffsetDecibels: 0
+      _pitch: 1
+      _maximumDistance: 60
+    - _cue: 23
+      _clip: {fileID: 0}
+      _bus: 2
+      _isRequired: 0
+      _isLoop: 0
+      _spatialBlend: 0
+      _volume: 0.8
+      _loudnessOffsetDecibels: 0
+      _pitch: 1
+      _maximumDistance: 80

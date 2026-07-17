@@ -89,7 +89,9 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
             {
                 if (tuning.RandomRollRange - 1 == Random.Range(1, tuning.RandomRollRange))
                 {
-                    Instantiate(_bullet, transform.position + offset, Quaternion.Euler(-90.0f, 0.0f, 0.0f));
+                    Vector3 spawnPosition = transform.position + offset;
+                    Instantiate(_bullet, spawnPosition, Quaternion.Euler(-90.0f, 0.0f, 0.0f));
+                    SoundManager.Instance?.PlaySeAtPosition(SoundCueType.EnemyBullet, spawnPosition);
                     time = 0;
                 }
             }
@@ -112,6 +114,7 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
                         if(pos.z < _goal.transform.position.z)
                         {
                             Instantiate(_bullet, pos, Quaternion.Euler(-90.0f, 0.0f, 0.0f));
+                            SoundManager.Instance?.PlaySeAtPosition(SoundCueType.EnemyBullet, pos);
                             time = 0;
                         }
                     }

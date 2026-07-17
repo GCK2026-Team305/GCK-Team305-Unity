@@ -132,6 +132,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        SoundManager.Instance?.PlaySe(SoundCueType.UiDecision);
         GameplayHudView gameplayHudView = FindFirstObjectByType<GameplayHudView>(
             FindObjectsInactive.Include
         );

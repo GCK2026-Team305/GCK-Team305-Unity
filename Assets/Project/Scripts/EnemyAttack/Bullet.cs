@@ -40,6 +40,7 @@ public class Bullet : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Player"))
         {
+            SoundManager.Instance?.PlaySeAtPosition(SoundCueType.PlayerAttack, transform.position);
             BikeBoostStack boostStack = collision.gameObject.GetComponent<BikeBoostStack>();
             Instantiate(_hitEffect, transform.position + Vector3.forward * (((collision.gameObject.GetComponent<BikeController>().CurrentSpeedMps * 3.6f) / 100f) + 1f), Quaternion.identity, collision.transform);
             if (boostStack != null && !boostStack.IsInvincible)

@@ -124,6 +124,11 @@ public static class GameOverMenuRuntimeSmoke
             try
             {
                 Require(IsExpectedSceneActive(GAME_OVER_SCENE_NAME), "Game Over scene did not reopen.");
+                Require(
+                    SoundManager.Instance != null &&
+                    SoundManager.Instance.ActiveBgmCue == SoundCueType.BgmGameOver,
+                    "Game Over BGM did not continue into the Game Over scene."
+                );
                 GameOverMenuView reopenedMenuView = ValidateMenuState("reopened scene");
                 SubmitQuit(reopenedMenuView);
             }
@@ -354,6 +359,11 @@ public static class GameOverMenuRuntimeSmoke
                     bikeController.transform.position
                 ),
                 "Death presentation refused to start the Game Over sequence."
+            );
+            Require(
+                SoundManager.Instance != null &&
+                SoundManager.Instance.ActiveBgmCue == SoundCueType.BgmGameOver,
+                "Game Over BGM did not start with the death presentation."
             );
         }
 

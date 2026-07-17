@@ -110,6 +110,10 @@ public class PlayerDeathPresentationController : MonoBehaviour
         }
 
         _isPlaying = true;
+        SoundManager soundManager = SoundManager.Instance;
+        soundManager?.StopWorldSounds();
+        soundManager?.PlayBgm(SoundCueType.BgmGameOver, 0f);
+        soundManager?.PlaySeAtPosition(SoundCueType.Explosion, impactSourcePosition);
         StartCoroutine(PlayRoutine(gameOverSceneName, impactSourcePosition));
         return true;
     }

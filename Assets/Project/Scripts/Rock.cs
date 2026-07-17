@@ -6,6 +6,7 @@ public class Rock : MonoBehaviour
     Rigidbody _rb;
     GameplayTuning.RockTuning tuning;
     [SerializeField] private Mesh[] _mesh;
+    SoundLoopHandle _rollLoopHandle = SoundLoopHandle.Invalid;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -28,6 +29,14 @@ public class Rock : MonoBehaviour
 
         SetMesh();
         _rb.AddForce(tuning.LaunchForce, 0.0f, 0.0f, ForceMode.Impulse);
+        _rollLoopHandle = SoundManager.Instance != null
+            ? SoundManager.Instance.StartLoop(SoundCueType.RockRoll, transform)
+            : SoundLoopHandle.Invalid;
+    }
+
+    void OnDestroy()
+    {
+        SoundManager.Instance?.StopLoop(_rollLoopHandle);
     }
 
     // Update is called once per frame
@@ -43,6 +52,7 @@ public class Rock : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Player"))
         {
+            SoundManager.Instance?.PlaySeAtPosition(SoundCueType.PlayerAttack, transform.position);
             BikeBoostStack boostStack = collision.gameObject.GetComponent<BikeBoostStack>();
             if (boostStack != null && !boostStack.IsInvincible)
             {

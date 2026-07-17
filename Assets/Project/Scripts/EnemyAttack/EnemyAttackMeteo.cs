@@ -36,7 +36,13 @@ public class EnemyAttackMeteo : MonoBehaviour
 
         if (_bike != null && time > tuning.Interval)
         {
-            Instantiate(_meteo, new Vector3(_bike.transform.position.x, 10.0f, _bike.transform.position.z + 10.0f), Quaternion.identity);
+            Vector3 spawnPosition = new Vector3(
+                _bike.transform.position.x,
+                10.0f,
+                _bike.transform.position.z + 10.0f
+            );
+            Instantiate(_meteo, spawnPosition, Quaternion.identity);
+            SoundManager.Instance?.PlaySeAtPosition(SoundCueType.DangerAlert, spawnPosition);
             time = 0;
         }
 

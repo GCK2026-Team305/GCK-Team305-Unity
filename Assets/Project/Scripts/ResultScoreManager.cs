@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI; // UIを操作するために必要
 
 /// <summary>
@@ -66,6 +65,7 @@ public class ResultScoreManager : MonoBehaviour
         for (int i = 0; i < stampCount; i++)
         {
             _stampImages[i].sprite = _earnedStampSprite;
+            SoundManager.Instance?.PlaySe(SoundCueType.UiSelect);
 
             // ポン、ポンとスタンプを押す間隔（例：0.3秒待つ）
             yield return new WaitForSeconds(0.3f);

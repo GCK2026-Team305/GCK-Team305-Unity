@@ -70,6 +70,8 @@ public class TitleUIManager : MonoBehaviour
     /// </summary>
     private IEnumerator SlideInTitleRoutine()
     {
+        SoundManager.Instance?.PlaySe(SoundCueType.TitleLogo);
+
         float elapsedTime = 0f;
         Vector2 startPos = new Vector2(_startPosX, _titleLogoRect.anchoredPosition.y);
         Vector2 targetPos = new Vector2(_targetPosX, _titleLogoRect.anchoredPosition.y);

@@ -34,6 +34,7 @@ public class OilSlowZone : MonoBehaviour
         Vector3 hitPosition =
             other.ClosestPoint(transform.position);
 
+        SoundManager.Instance?.PlaySeAtPosition(SoundCueType.OilSlowdown, hitPosition);
         PlayHitEffect(hitPosition);
     }
 
@@ -55,6 +56,7 @@ public class OilSlowZone : MonoBehaviour
             ? collision.GetContact(0).point
             : collision.transform.position;
 
+        SoundManager.Instance?.PlaySeAtPosition(SoundCueType.OilSlowdown, hitPosition);
         PlayHitEffect(hitPosition);
     }
 

@@ -99,9 +99,14 @@ public class ResultUIManager : BaseUIManager
             if (_resultMessageText != null)
             {
                 if (defeated >= _requiredClearCount)
+                {
                     _resultMessageText.text = "CLEAR NEXT STAGE";
+                    SoundManager.Instance?.PlaySe(SoundCueType.BoostRecharge);
+                }
                 else
+                {
                     _resultMessageText.text = "CLEAR";
+                }
             }
         }
 
