@@ -1,4 +1,4 @@
-using EditorAttributes;
+﻿using EditorAttributes;
 using UnityEngine;
 
 [DisallowMultipleComponent]

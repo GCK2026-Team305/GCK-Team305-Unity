@@ -1,4 +1,4 @@
-using EditorAttributes;
+﻿using EditorAttributes;
 using UnityEngine;
 
 public class EnemyShockwaveBreakthrough : MonoBehaviour

@@ -1,4 +1,4 @@
-public enum DeathCauseType
+﻿public enum DeathCauseType
 {
     ZeroSpeed,
     LowSpeedEnemyContact

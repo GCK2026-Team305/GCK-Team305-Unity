@@ -1,74 +1,74 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Splines;
 
 public class CustomTools : EditorWindow
 {
-    // Œ»İ”z’u‚·‚éPrefab
+    // ç¾åœ¨é…ç½®ã™ã‚‹Prefab
     private GameObject _selectedPrefab;
 
-    // 1ƒ^ƒCƒ‹‚Ìƒ[ƒ‹ƒhƒTƒCƒY
+    // 1ã‚¿ã‚¤ãƒ«ã®ãƒ¯ãƒ¼ãƒ«ãƒ‰ã‚µã‚¤ã‚º
     private float _tileSize = 1f;
 
-    // ”z’u‚·‚é‰œs‚«ƒŒƒCƒ„[
+    // é…ç½®ã™ã‚‹å¥¥è¡Œããƒ¬ã‚¤ãƒ¤ãƒ¼
     private int _depthLayer = 0;
 
-    // ƒ^ƒCƒ‹‘I‘ğ‚Ég‚¤Spline
+    // ã‚¿ã‚¤ãƒ«é¸æŠã«ä½¿ã†Spline
     private SplineContainer _selectedSplineContainer;
 
-    // Spline‚ğ•ªŠ„‚µ‚Ä“Ç‚Ş‰ñ”
+    // Splineã‚’åˆ†å‰²ã—ã¦èª­ã‚€å›æ•°
     private int _splineSampleCount = 300;
 
-    // Spline‚©‚çL‚°‚é‘I‘ğ•
+    // Splineã‹ã‚‰åºƒã’ã‚‹é¸æŠå¹…
     private int _splineWidth = 1;
 
-    // ‘I‘ğ’†‚Ìƒ^ƒCƒ‹ˆê——
+    // é¸æŠä¸­ã®ã‚¿ã‚¤ãƒ«ä¸€è¦§
     private readonly HashSet<Vector2Int> _selectedTiles = new HashSet<Vector2Int>();
 
-    // SceneView‚Ì‘€ì‚ğó‚¯æ‚é‚½‚ß‚ÌID
+    // SceneViewã®æ“ä½œã‚’å—ã‘å–ã‚‹ãŸã‚ã®ID
     private int _sceneControlId;
 
-    // ƒhƒ‰ƒbƒO‘I‘ğ’†‚©‚Ç‚¤‚©
+    // ãƒ‰ãƒ©ãƒƒã‚°é¸æŠä¸­ã‹ã©ã†ã‹
     private bool _isDragging;
 
-    // ƒhƒ‰ƒbƒOŠJnˆÊ’u‚Ìƒ^ƒCƒ‹
+    // ãƒ‰ãƒ©ãƒƒã‚°é–‹å§‹ä½ç½®ã®ã‚¿ã‚¤ãƒ«
     private Vector2Int _dragStartTile;
 
-    // ƒzƒbƒgƒo[‚Ì”
+    // ãƒ›ãƒƒãƒˆãƒãƒ¼ã®æ•°
     private const int HOTBAR_SLOT_COUNT = 8;
 
-    // ƒOƒŠƒbƒh‚Ì•\¦”ÍˆÍ
+    // ã‚°ãƒªãƒƒãƒ‰ã®è¡¨ç¤ºç¯„å›²
     private const int GRID_TILE_RANGE = 100;
 
-    // ŒÂ•Ê”z’u‚ÌÅ‘å”
+    // å€‹åˆ¥é…ç½®ã®æœ€å¤§æ•°
     private const int MAX_PLACE_OBJECT_COUNT = 50;
 
-    // ‚±‚Ì”ˆÈã‚È‚çŒ‹‡ƒƒbƒVƒ…‚Å”z’u‚·‚é
+    // ã“ã®æ•°ä»¥ä¸Šãªã‚‰çµåˆãƒ¡ãƒƒã‚·ãƒ¥ã§é…ç½®ã™ã‚‹
     private const int COMBINE_MESH_THRESHOLD = 50;
 
-    // ƒzƒbƒgƒo[‚É“o˜^‚µ‚½Prefabˆê——
+    // ãƒ›ãƒƒãƒˆãƒãƒ¼ã«ç™»éŒ²ã—ãŸPrefabä¸€è¦§
     private readonly GameObject[] _hotbarPrefabs = new GameObject[HOTBAR_SLOT_COUNT];
 
-    // ‘I‘ğ’†‚Ìƒzƒbƒgƒo[”Ô†
+    // é¸æŠä¸­ã®ãƒ›ãƒƒãƒˆãƒãƒ¼ç•ªå·
     private int _selectedHotbarIndex = 0;
 
-    // Œ»İ‚ÌƒOƒŠƒbƒh’†S
+    // ç¾åœ¨ã®ã‚°ãƒªãƒƒãƒ‰ä¸­å¿ƒ
     private Vector2Int _gridOriginTile = Vector2Int.zero;
 
-    // WASD‚Å“®‚©‚·ƒOƒŠƒbƒh‚Ì‚¸‚ê
+    // WASDã§å‹•ã‹ã™ã‚°ãƒªãƒƒãƒ‰ã®ãšã‚Œ
     private Vector2Int _gridOffsetTile = Vector2Int.zero;
 
-    // ŒÂ•Ê”z’u‚µ‚½ƒIƒuƒWƒFƒNƒg–¼‚Ìæ“ª•¶š
+    // å€‹åˆ¥é…ç½®ã—ãŸã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆåã®å…ˆé ­æ–‡å­—
     private const string PLACED_OBJECT_PREFIX = "StageToolObj_";
 
-    // Œ‹‡”z’u‚µ‚½ƒIƒuƒWƒFƒNƒg–¼‚Ìæ“ª•¶š
+    // çµåˆé…ç½®ã—ãŸã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆåã®å…ˆé ­æ–‡å­—
     private const string COMBINED_OBJECT_PREFIX = "StageToolCombined_";
 
-    // ”z’uƒIƒuƒWƒFƒNƒg‚ğ‚Ü‚Æ‚ß‚ée‚Ì–¼‘O
+    // é…ç½®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ã¾ã¨ã‚ã‚‹è¦ªã®åå‰
     private const string PLACED_OBJECT_PARENT_NAME = "StageTool_PlacedObjects";
 
-    // •ÒW‚·‚éŒü‚«
+    // ç·¨é›†ã™ã‚‹å‘ã
     private enum ViewType
     {
         Top,
@@ -80,7 +80,7 @@ public class CustomTools : EditorWindow
 
     private ViewType _currentViewType = ViewType.Top;
 
-    // ƒc[ƒ‹‚Ìó‘Ô
+    // ãƒ„ãƒ¼ãƒ«ã®çŠ¶æ…‹
     private enum ToolState
     {
         TileSelect,
@@ -89,7 +89,7 @@ public class CustomTools : EditorWindow
 
     private ToolState _currentToolState = ToolState.TileSelect;
 
-    // Œ»İ‚Ì‰œs‚«ˆÊ’u
+    // ç¾åœ¨ã®å¥¥è¡Œãä½ç½®
     private float PlacementDepth
     {
         get { return _depthLayer * _tileSize; }
@@ -218,7 +218,7 @@ public class CustomTools : EditorWindow
         }
     }
 
-    // ƒzƒbƒgƒo[‚ğ•\¦‚µ‚ÄPrefab‚ğ“o˜^‚·‚é
+    // ãƒ›ãƒƒãƒˆãƒãƒ¼ã‚’è¡¨ç¤ºã—ã¦Prefabã‚’ç™»éŒ²ã™ã‚‹
     private void DrawHotbar()
     {
         EditorGUILayout.LabelField("Prefab Hotbar");
@@ -264,7 +264,7 @@ public class CustomTools : EditorWindow
         }
     }
 
-    // Spline‚©‚çƒ^ƒCƒ‹‚ğ‘I‘ğ‚·‚éUI‚ğ•\¦‚·‚é
+    // Splineã‹ã‚‰ã‚¿ã‚¤ãƒ«ã‚’é¸æŠã™ã‚‹UIã‚’è¡¨ç¤ºã™ã‚‹
     private void DrawSplineSelectionGUI()
     {
         EditorGUILayout.LabelField("Spline Selection");
@@ -295,7 +295,7 @@ public class CustomTools : EditorWindow
         }
     }
 
-    // SceneView‚ğw’è‚µ‚½Œü‚«‚É‚·‚é
+    // SceneViewã‚’æŒ‡å®šã—ãŸå‘ãã«ã™ã‚‹
     private void SetSceneView2D(ViewType viewType)
     {
         _currentViewType = viewType;
@@ -333,7 +333,7 @@ public class CustomTools : EditorWindow
         Repaint();
     }
 
-    // SceneViewã‚Ì•\¦‚Æ“ü—Í‚ğˆ—‚·‚é
+    // SceneViewä¸Šã®è¡¨ç¤ºã¨å…¥åŠ›ã‚’å‡¦ç†ã™ã‚‹
     private void OnSceneGUI(SceneView sceneView)
     {
         UpdateGridOriginFromSceneView(sceneView);
@@ -454,7 +454,7 @@ public class CustomTools : EditorWindow
         }
     }
 
-    // SceneView‚Ì’†S‚©‚çƒOƒŠƒbƒh’†S‚ğŒˆ‚ß‚é
+    // SceneViewã®ä¸­å¿ƒã‹ã‚‰ã‚°ãƒªãƒƒãƒ‰ä¸­å¿ƒã‚’æ±ºã‚ã‚‹
     private void UpdateGridOriginFromSceneView(SceneView sceneView)
     {
         if (sceneView == null) return;
@@ -463,7 +463,7 @@ public class CustomTools : EditorWindow
         _gridOriginTile = sceneCenterTile + _gridOffsetTile;
     }
 
-    // SceneView‚Ì‹“_‘€ì‚Ég‚¤“ü—Í‚©‚Ç‚¤‚©
+    // SceneViewã®è¦–ç‚¹æ“ä½œã«ä½¿ã†å…¥åŠ›ã‹ã©ã†ã‹
     private bool IsSceneViewNavigationEvent(Event currentEvent)
     {
         if (currentEvent.alt)
@@ -486,7 +486,7 @@ public class CustomTools : EditorWindow
         return (currentEvent.modifiers & EventModifiers.Shift) != 0;
     }
 
-    // ƒXƒNƒ[ƒ‹—Ê‚ğæ“¾‚·‚é
+    // ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«é‡ã‚’å–å¾—ã™ã‚‹
     private float GetScrollDelta(Event currentEvent)
     {
         if (Mathf.Abs(currentEvent.delta.y) >= Mathf.Abs(currentEvent.delta.x))
@@ -497,7 +497,7 @@ public class CustomTools : EditorWindow
         return currentEvent.delta.x;
     }
 
-    // ƒXƒNƒ[ƒ‹‚Åƒzƒbƒgƒo[‚ğØ‚è‘Ö‚¦‚é
+    // ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ã§ãƒ›ãƒƒãƒˆãƒãƒ¼ã‚’åˆ‡ã‚Šæ›¿ãˆã‚‹
     private void ChangeHotbarByScroll(float scrollDelta)
     {
         if (scrollDelta > 0f)
@@ -521,7 +521,7 @@ public class CustomTools : EditorWindow
         _selectedPrefab = _hotbarPrefabs[_selectedHotbarIndex];
     }
 
-    // WASD‚ÅƒOƒŠƒbƒh‚Ì‚¸‚ê‚ğ•Ï‚¦‚é
+    // WASDã§ã‚°ãƒªãƒƒãƒ‰ã®ãšã‚Œã‚’å¤‰ãˆã‚‹
     private bool TryMoveGridByKey(KeyCode keyCode)
     {
         Vector2Int moveDirection = Vector2Int.zero;
@@ -556,7 +556,7 @@ public class CustomTools : EditorWindow
         return true;
     }
 
-    // ”šƒL[‚Åƒzƒbƒgƒo[‚ğØ‚è‘Ö‚¦‚é
+    // æ•°å­—ã‚­ãƒ¼ã§ãƒ›ãƒƒãƒˆãƒãƒ¼ã‚’åˆ‡ã‚Šæ›¿ãˆã‚‹
     private bool TrySelectHotbarByKey(KeyCode keyCode)
     {
         int hotbarIndex = -1;
@@ -607,7 +607,7 @@ public class CustomTools : EditorWindow
         return true;
     }
 
-    // Spline‚Ì’Ê‚éêŠ‚ğƒ^ƒCƒ‹‘I‘ğ‚É•ÏŠ·‚·‚é
+    // Splineã®é€šã‚‹å ´æ‰€ã‚’ã‚¿ã‚¤ãƒ«é¸æŠã«å¤‰æ›ã™ã‚‹
     private void SelectTilesFromSpline()
     {
         if (_selectedSplineContainer == null) return;
@@ -639,7 +639,7 @@ public class CustomTools : EditorWindow
         Repaint();
     }
 
-    // ƒ^ƒCƒ‹ŠÔ‚ğü‚Å‚Â‚È‚°‚Ä•‚ğ‚Â‚¯‚é
+    // ã‚¿ã‚¤ãƒ«é–“ã‚’ç·šã§ã¤ãªã’ã¦å¹…ã‚’ã¤ã‘ã‚‹
     private void AddTileLineWithWidth(Vector2Int startTile, Vector2Int endTile, int width)
     {
         int deltaX = Mathf.Abs(endTile.x - startTile.x);
@@ -677,7 +677,7 @@ public class CustomTools : EditorWindow
         }
     }
 
-    // ’†Sƒ^ƒCƒ‹‚ÌüˆÍ‚ğ•‚Â‚«‚Å’Ç‰Á‚·‚é
+    // ä¸­å¿ƒã‚¿ã‚¤ãƒ«ã®å‘¨å›²ã‚’å¹…ã¤ãã§è¿½åŠ ã™ã‚‹
     private void AddTileWithWidth(Vector2Int centerTile, int width)
     {
         int radius = Mathf.Max(0, width - 1);
@@ -705,7 +705,7 @@ public class CustomTools : EditorWindow
         return IsTileInGridRange(tilePosition);
     }
 
-    // •\¦’†‚ÌƒOƒŠƒbƒh”ÍˆÍ“à‚©‚Ç‚¤‚©
+    // è¡¨ç¤ºä¸­ã®ã‚°ãƒªãƒƒãƒ‰ç¯„å›²å†…ã‹ã©ã†ã‹
     private bool IsTileInGridRange(Vector2Int tilePosition)
     {
         int minX = _gridOriginTile.x - GRID_TILE_RANGE;
@@ -719,7 +719,7 @@ public class CustomTools : EditorWindow
                tilePosition.y < maxY;
     }
 
-    // ƒ^ƒCƒ‹À•W‚ğ•\¦’†‚ÌƒOƒŠƒbƒh“à‚Éû‚ß‚é
+    // ã‚¿ã‚¤ãƒ«åº§æ¨™ã‚’è¡¨ç¤ºä¸­ã®ã‚°ãƒªãƒƒãƒ‰å†…ã«åã‚ã‚‹
     private Vector2Int ClampTileToGridRange(Vector2Int tilePosition)
     {
         int minX = _gridOriginTile.x - GRID_TILE_RANGE;
@@ -733,7 +733,7 @@ public class CustomTools : EditorWindow
         );
     }
 
-    // ƒ}ƒEƒXˆÊ’u‚ğƒ^ƒCƒ‹À•W‚É•ÏŠ·‚·‚é
+    // ãƒã‚¦ã‚¹ä½ç½®ã‚’ã‚¿ã‚¤ãƒ«åº§æ¨™ã«å¤‰æ›ã™ã‚‹
     private Vector2Int GetMouseTile(Vector2 mousePosition)
     {
         Vector3 worldPosition = GetMouseWorldPosition(mousePosition);
@@ -764,7 +764,7 @@ public class CustomTools : EditorWindow
         return Vector2Int.zero;
     }
 
-    // ƒ}ƒEƒXˆÊ’u‚©‚ç•ÒW•½–Êã‚Ìƒ[ƒ‹ƒhÀ•W‚ğæ“¾‚·‚é
+    // ãƒã‚¦ã‚¹ä½ç½®ã‹ã‚‰ç·¨é›†å¹³é¢ä¸Šã®ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã‚’å–å¾—ã™ã‚‹
     private Vector3 GetMouseWorldPosition(Vector2 mousePosition)
     {
         Ray ray = HandleUtility.GUIPointToWorldRay(mousePosition);
@@ -778,7 +778,7 @@ public class CustomTools : EditorWindow
         return Vector3.zero;
     }
 
-    // •ÒW•½–Ê‚ÌŒü‚«‚ğæ“¾‚·‚é
+    // ç·¨é›†å¹³é¢ã®å‘ãã‚’å–å¾—ã™ã‚‹
     private Vector3 GetPlaneNormal()
     {
         switch (_currentViewType)
@@ -798,7 +798,7 @@ public class CustomTools : EditorWindow
         return Vector3.up;
     }
 
-    // •ÒW•½–Ê‚ÌˆÊ’u‚ğæ“¾‚·‚é
+    // ç·¨é›†å¹³é¢ã®ä½ç½®ã‚’å–å¾—ã™ã‚‹
     private Vector3 GetPlanePoint()
     {
         switch (_currentViewType)
@@ -818,7 +818,7 @@ public class CustomTools : EditorWindow
         return Vector3.zero;
     }
 
-    // ƒhƒ‰ƒbƒO”ÍˆÍ‚Ìƒ^ƒCƒ‹‚ğ‘I‘ğ‚·‚é
+    // ãƒ‰ãƒ©ãƒƒã‚°ç¯„å›²ã®ã‚¿ã‚¤ãƒ«ã‚’é¸æŠã™ã‚‹
     private void AddTileRange(Vector2Int startTile, Vector2Int endTile)
     {
         startTile = ClampTileToGridRange(startTile);
@@ -843,7 +843,7 @@ public class CustomTools : EditorWindow
         }
     }
 
-    // ‘I‘ğƒ^ƒCƒ‹‚ÉPrefab‚ğ”z’u‚·‚é
+    // é¸æŠã‚¿ã‚¤ãƒ«ã«Prefabã‚’é…ç½®ã™ã‚‹
     private void PlaceSelectedTiles()
     {
         if (_selectedPrefab == null) return;
@@ -857,7 +857,7 @@ public class CustomTools : EditorWindow
         PlaceSelectedTilesAsIndividualObjects();
     }
 
-    // Prefab‚ğŒÂ•Ê‚É”z’u‚·‚é
+    // Prefabã‚’å€‹åˆ¥ã«é…ç½®ã™ã‚‹
     private void PlaceSelectedTilesAsIndividualObjects()
     {
         int placedCount = 0;
@@ -889,7 +889,7 @@ public class CustomTools : EditorWindow
         }
     }
 
-    // •¡”‚ÌPrefabƒƒbƒVƒ…‚ğ1‚Â‚É‚Ü‚Æ‚ß‚Ä”z’u‚·‚é
+    // è¤‡æ•°ã®Prefabãƒ¡ãƒƒã‚·ãƒ¥ã‚’1ã¤ã«ã¾ã¨ã‚ã¦é…ç½®ã™ã‚‹
     private void PlaceSelectedTilesAsCombinedMesh()
     {
         MeshFilter prefabMeshFilter = _selectedPrefab.GetComponent<MeshFilter>();
@@ -947,7 +947,7 @@ public class CustomTools : EditorWindow
         Undo.RegisterCreatedObjectUndo(combinedObject, "Place Combined Mesh");
     }
 
-    // ”z’uƒIƒuƒWƒFƒNƒg—p‚Ìe‚ğæ“¾‚·‚é
+    // é…ç½®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆç”¨ã®è¦ªã‚’å–å¾—ã™ã‚‹
     private Transform GetOrCreatePlacedObjectParent()
     {
         GameObject parentObject = GameObject.Find(PLACED_OBJECT_PARENT_NAME);
@@ -961,7 +961,7 @@ public class CustomTools : EditorWindow
         return parentObject.transform;
     }
 
-    // ƒ^ƒCƒ‹À•W‚ğƒ[ƒ‹ƒhÀ•W‚É•ÏŠ·‚·‚é
+    // ã‚¿ã‚¤ãƒ«åº§æ¨™ã‚’ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã«å¤‰æ›ã™ã‚‹
     private Vector3 TileToWorldCenter(Vector2Int tilePosition)
     {
         float tileAxisA = tilePosition.x * _tileSize + _tileSize * 0.5f;
@@ -984,7 +984,7 @@ public class CustomTools : EditorWindow
         return Vector3.zero;
     }
 
-    // ƒOƒŠƒbƒhü‚ğ•`‰æ‚·‚é
+    // ã‚°ãƒªãƒƒãƒ‰ç·šã‚’æç”»ã™ã‚‹
     private void DrawGrid()
     {
         Handles.color = new Color(1f, 1f, 1f, 0.25f);
@@ -1011,7 +1011,7 @@ public class CustomTools : EditorWindow
         }
     }
 
-    // ‘I‘ğ’†ƒ^ƒCƒ‹‚ğ•`‰æ‚·‚é
+    // é¸æŠä¸­ã‚¿ã‚¤ãƒ«ã‚’æç”»ã™ã‚‹
     private void DrawSelectedTiles()
     {
         foreach (Vector2Int tilePosition in _selectedTiles)
@@ -1032,7 +1032,7 @@ public class CustomTools : EditorWindow
         }
     }
 
-    // ƒ^ƒCƒ‹•½–ÊÀ•W‚ğƒ[ƒ‹ƒhÀ•W‚É•ÏŠ·‚·‚é
+    // ã‚¿ã‚¤ãƒ«å¹³é¢åº§æ¨™ã‚’ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã«å¤‰æ›ã™ã‚‹
     private Vector3 TilePlaneToWorld(float tileX, float tileY)
     {
         float tileAxisA = tileX * _tileSize;
@@ -1060,7 +1060,7 @@ public class CustomTools : EditorWindow
         return Vector3.zero;
     }
 
-    // ‘I‘ğ’†ƒ^ƒCƒ‹‚É‚ ‚é”z’uÏ‚İƒIƒuƒWƒFƒNƒg‚ğíœ‚·‚é
+    // é¸æŠä¸­ã‚¿ã‚¤ãƒ«ã«ã‚ã‚‹é…ç½®æ¸ˆã¿ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å‰Šé™¤ã™ã‚‹
     private void DeleteSelectedTiles()
     {
         GameObject[] sceneObjects = UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None);
@@ -1082,7 +1082,7 @@ public class CustomTools : EditorWindow
         SceneView.RepaintAll();
     }
 
-    // ƒ[ƒ‹ƒhÀ•W‚ğƒ^ƒCƒ‹À•W‚É•ÏŠ·‚·‚é
+    // ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã‚’ã‚¿ã‚¤ãƒ«åº§æ¨™ã«å¤‰æ›ã™ã‚‹
     private Vector2Int WorldToTile(Vector3 worldPosition)
     {
         switch (_currentViewType)
@@ -1111,14 +1111,14 @@ public class CustomTools : EditorWindow
         return Vector2Int.zero;
     }
 
-    // Œ»İ‚Ì‰œs‚«‚Æ“¯‚¶êŠ‚©‚Ç‚¤‚©
+    // ç¾åœ¨ã®å¥¥è¡Œãã¨åŒã˜å ´æ‰€ã‹ã©ã†ã‹
     private bool IsSameDepth(Vector3 worldPosition)
     {
         float depth = GetDepthValue(worldPosition);
         return Mathf.Abs(depth - PlacementDepth) < 0.001f;
     }
 
-    // Œ»İ‚ÌŒü‚«‚É‰‚¶‚½‰œs‚«’l‚ğæ“¾‚·‚é
+    // ç¾åœ¨ã®å‘ãã«å¿œã˜ãŸå¥¥è¡Œãå€¤ã‚’å–å¾—ã™ã‚‹
     private float GetDepthValue(Vector3 worldPosition)
     {
         switch (_currentViewType)

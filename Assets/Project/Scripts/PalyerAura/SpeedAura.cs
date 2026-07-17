@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 using UnityEngine;
 
 public class SpeedAura : MonoBehaviour
@@ -192,7 +192,7 @@ public class SpeedAura : MonoBehaviour
 
         if (player == null)
         {
-            Debug.LogError("Playerƒ^ƒO‚ÌƒIƒuƒWƒFƒNƒg‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñ");
+            Debug.LogError("Playerã‚¿ã‚°ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆãŒè¦‹ã¤ã‹ã‚Šã¾ã›ã‚“");
             return;
         }
 
@@ -210,7 +210,7 @@ public class SpeedAura : MonoBehaviour
 
         if (_bikeRigidbody == null)
         {
-            Debug.LogError("Player‚©‚çRigidbody‚ğæ“¾‚Å‚«‚Ü‚¹‚ñ‚Å‚µ‚½");
+            Debug.LogError("Playerã‹ã‚‰Rigidbodyã‚’å–å¾—ã§ãã¾ã›ã‚“ã§ã—ãŸ");
         }
     }
 
@@ -247,7 +247,7 @@ public class SpeedAura : MonoBehaviour
 
         if (playerAura == null)
         {
-            Debug.LogError("PlayerAuraƒ^ƒO‚ÌƒIƒuƒWƒFƒNƒg‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñ");
+            Debug.LogError("PlayerAuraã‚¿ã‚°ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆãŒè¦‹ã¤ã‹ã‚Šã¾ã›ã‚“");
             return;
         }
 
@@ -255,7 +255,7 @@ public class SpeedAura : MonoBehaviour
 
         if (_playerAuraCapsuleCollider == null)
         {
-            Debug.LogError("PlayerAuraƒ^ƒO‚ÌƒIƒuƒWƒFƒNƒg‚©‚çCapsuleCollider‚ğæ“¾‚Å‚«‚Ü‚¹‚ñ‚Å‚µ‚½");
+            Debug.LogError("PlayerAuraã‚¿ã‚°ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‹ã‚‰CapsuleColliderã‚’å–å¾—ã§ãã¾ã›ã‚“ã§ã—ãŸ");
             return;
         }
 
