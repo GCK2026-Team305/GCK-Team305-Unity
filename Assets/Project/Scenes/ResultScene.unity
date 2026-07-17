@@ -1548,8 +1548,8 @@ MonoBehaviour:
   _delayBetweenItems: 1
   _startPosX: 1000
   _nextStageButton: {fileID: 1570801312}
-  _finalStageName: Stage_Proto_Savanna
-  _nextStageName: Stage_Proto_Savanna
+  _finalStageName: Stage_3
+  _nextStageName: Stage_2
   _titleReturnSceneName: TitleScene
   _runDuration: 1.5
   _resultScoreManager: {fileID: 1935688558}
