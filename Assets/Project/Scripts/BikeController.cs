@@ -117,7 +117,14 @@ public class BikeController : MonoBehaviour
     // ゴール到達後はプレイヤー入力を無視し、同じ横移動制御で中央へ寄せる。
     public void OnGoalReached()
     {
+        if (_isGoalReached)
+        {
+            return;
+        }
+
         _isGoalReached = true;
+        _lean?.Disable();
+        GetComponent<BikeBoostStack>()?.LockInput();
     }
 
     void Awake()
@@ -172,7 +179,10 @@ public class BikeController : MonoBehaviour
             return;
         }
 
-        _lean?.Enable();
+        if (!_isGoalReached)
+        {
+            _lean?.Enable();
+        }
     }
 
     void OnDisable()
