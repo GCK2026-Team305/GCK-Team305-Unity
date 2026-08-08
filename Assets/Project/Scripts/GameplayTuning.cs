@@ -13,6 +13,7 @@ public sealed class GameplayTuning : ScriptableObject
     [SerializeField] EnemyTuning _enemy = new EnemyTuning();
     [SerializeField] EnemyAttackTuning _enemyAttacks = new EnemyAttackTuning();
     [SerializeField] ObstacleTuning _obstacles = new ObstacleTuning();
+    [SerializeField] HudTuning _hud = new HudTuning();
     [SerializeField] GameplaySoundTuning _sound = new GameplaySoundTuning();
 
     public BikeTuning Bike => _bike;
@@ -20,6 +21,7 @@ public sealed class GameplayTuning : ScriptableObject
     public EnemyTuning Enemy => _enemy;
     public EnemyAttackTuning EnemyAttacks => _enemyAttacks;
     public ObstacleTuning Obstacles => _obstacles;
+    public HudTuning Hud => _hud;
     public GameplaySoundTuning Sound => _sound;
 
     public IReadOnlyList<string> GetValidationErrors()
@@ -30,6 +32,7 @@ public sealed class GameplayTuning : ScriptableObject
         if (_enemy == null) errors.Add("Enemy section is missing."); else _enemy.Validate(errors);
         if (_enemyAttacks == null) errors.Add("Enemy Attacks section is missing."); else _enemyAttacks.Validate(errors);
         if (_obstacles == null) errors.Add("Obstacles section is missing."); else _obstacles.Validate(errors);
+        if (_hud == null) errors.Add("HUD section is missing."); else _hud.Validate(errors);
         if (_sound == null) errors.Add("Sound section is missing."); else _sound.Validate(errors);
         return errors;
     }
@@ -41,6 +44,7 @@ public sealed class GameplayTuning : ScriptableObject
         _enemy ??= new EnemyTuning();
         _enemyAttacks ??= new EnemyAttackTuning();
         _obstacles ??= new ObstacleTuning();
+        _hud ??= new HudTuning();
         _sound ??= new GameplaySoundTuning();
 
         _bike.Normalize();
@@ -48,6 +52,7 @@ public sealed class GameplayTuning : ScriptableObject
         _enemy.Normalize();
         _enemyAttacks.Normalize();
         _obstacles.Normalize();
+        _hud.Normalize();
         _sound.Normalize();
     }
 
@@ -639,6 +644,70 @@ public sealed class GameplayTuning : ScriptableObject
             RequireNonNegative(errors, "Player/Death/BikeBreakupUpwardSpeed", _bikeBreakupUpwardSpeed);
             RequireNonNegative(errors, "Player/Death/BikeBreakupForwardSpeed", _bikeBreakupForwardSpeed);
             RequireNonNegative(errors, "Player/Death/BikeBreakupAngularSpeed", _bikeBreakupAngularSpeed);
+        }
+    }
+
+    [Serializable]
+    public sealed class HudTuning
+    {
+        [SerializeField] SpeedometerTuning _speedometer = new SpeedometerTuning();
+
+        public SpeedometerTuning Speedometer => _speedometer;
+
+        internal void Normalize()
+        {
+            _speedometer ??= new SpeedometerTuning();
+            _speedometer.Normalize();
+        }
+
+        internal void Validate(List<string> errors)
+        {
+            if (_speedometer == null)
+            {
+                errors.Add("HUD/Speedometer is missing.");
+            }
+            else
+            {
+                _speedometer.Validate(errors);
+            }
+        }
+    }
+
+    [Serializable]
+    public sealed class SpeedometerTuning
+    {
+        [Header("スピードメーター針揺れ")]
+        [SerializeField, Min(1f), InspectorName("基準最高速度 (km/h)"), Tooltip("針の揺れ開始速度を計算するための表示上の最高速度。バイク物理の最高速度には影響しない。")]
+        float _shakeReferenceMaximumSpeedKmh = 150f;
+        [SerializeField, Range(0f, 1f), InspectorName("開始速度比率"), Tooltip("基準最高速度に対して、針の揺れを開始する速度の比率。")]
+        float _shakeStartSpeedRatio = 0.7f;
+        [SerializeField, Min(0f), InspectorName("振幅 (deg)"), Tooltip("針を基準角度から左右へ揺らす最大角度。")]
+        float _shakeAmplitudeDegrees = 5f;
+        [SerializeField, Min(0f), InspectorName("周波数 (Hz)"), Tooltip("1秒あたりの針揺れ往復回数。")]
+        float _shakeFrequencyHz = 8f;
+
+        public float ShakeReferenceMaximumSpeedKmh => _shakeReferenceMaximumSpeedKmh;
+        public float ShakeStartSpeedRatio => _shakeStartSpeedRatio;
+        public float ShakeAmplitudeDegrees => _shakeAmplitudeDegrees;
+        public float ShakeFrequencyHz => _shakeFrequencyHz;
+
+        internal void Normalize()
+        {
+            _shakeReferenceMaximumSpeedKmh = Mathf.Max(1f, _shakeReferenceMaximumSpeedKmh);
+            _shakeStartSpeedRatio = Mathf.Clamp01(_shakeStartSpeedRatio);
+            _shakeAmplitudeDegrees = Mathf.Max(0f, _shakeAmplitudeDegrees);
+            _shakeFrequencyHz = Mathf.Max(0f, _shakeFrequencyHz);
+        }
+
+        internal void Validate(List<string> errors)
+        {
+            RequirePositive(errors, "HUD/Speedometer/ShakeReferenceMaximumSpeedKmh", _shakeReferenceMaximumSpeedKmh);
+            if (_shakeStartSpeedRatio <= 0f || _shakeStartSpeedRatio > 1f)
+            {
+                errors.Add("HUD/Speedometer/ShakeStartSpeedRatio must be greater than zero and at most one.");
+            }
+            RequirePositive(errors, "HUD/Speedometer/ShakeAmplitudeDegrees", _shakeAmplitudeDegrees);
+            RequirePositive(errors, "HUD/Speedometer/ShakeFrequencyHz", _shakeFrequencyHz);
         }
     }
 

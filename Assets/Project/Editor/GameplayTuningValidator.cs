@@ -43,7 +43,11 @@ public static class GameplayTuningValidator
         },
         ["Assets/Project/Resources/UI/gameplay_hud.prefab"] = new[]
         {
-            "  updateInterval:", "  cautionDistance:", "  dangerDistance:"
+            "  updateInterval:", "  cautionDistance:", "  dangerDistance:",
+            "  _needleShakeReferenceMaximumSpeedKmh:",
+            "  _needleShakeStartSpeedRatio:",
+            "  _needleShakeAmplitudeDegrees:",
+            "  _needleShakeFrequencyHz:"
         },
         ["Assets/Project/Prefabs/Bullet.prefab"] = new[]
         {

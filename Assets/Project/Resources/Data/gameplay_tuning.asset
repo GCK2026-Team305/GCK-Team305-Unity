@@ -240,6 +240,12 @@ MonoBehaviour:
       _interval: 1.5
       _delay: 0
       _activationDistance: 1000
+  _hud:
+    _speedometer:
+      _shakeReferenceMaximumSpeedKmh: 300
+      _shakeStartSpeedRatio: 0.7
+      _shakeAmplitudeDegrees: 3
+      _shakeFrequencyHz: 5
   _sound:
     _audioMixer: {fileID: 24100000, guid: 5825df0d7d0c46146a28a6d14586a3a0, type: 2}
     _defaultSnapshot: {fileID: 24500006, guid: 5825df0d7d0c46146a28a6d14586a3a0, type: 2}

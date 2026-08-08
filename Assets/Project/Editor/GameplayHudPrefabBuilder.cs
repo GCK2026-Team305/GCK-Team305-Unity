@@ -181,6 +181,7 @@ public static class GameplayHudPrefabBuilder
                 new Vector2(0.53f, 0.32f),
                 "SpeedReadout anchorMax"
             );
+            SetPrivateField(speedUI, "_tuning", null);
             ValidateSpeedState(speedUI, shockwaveState, rigidbody, speedReadoutText, needleRectTransform, 0f, 86.5f);
             ValidateSpeedState(speedUI, shockwaveState, rigidbody, speedReadoutText, needleRectTransform, 100f, 18.3f);
             ValidateSpeedState(speedUI, shockwaveState, rigidbody, speedReadoutText, needleRectTransform, 142f, 2.6865f);
@@ -326,6 +327,77 @@ public static class GameplayHudPrefabBuilder
             }
             UnityEngine.Object.DestroyImmediate(instanceGameObject);
         }
+    }
+
+    public static void ValidateNeedleShakeFromCommandLine()
+    {
+        GameObject prefabGameObject = AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH);
+        SpeedUI speedUI = prefabGameObject != null
+            ? prefabGameObject.GetComponentInChildren<SpeedUI>(true)
+            : null;
+        if (speedUI == null)
+        {
+            throw new InvalidOperationException(
+                "Needle shake validation requires the Gameplay HUD prefab."
+            );
+        }
+
+        GameplayTuning gameplayTuning = Resources.Load<GameplayTuning>(
+            GameplayTuning.RESOURCE_PATH
+        );
+        GameplayTuning.SpeedometerTuning speedometerTuning = gameplayTuning?.Hud?.Speedometer;
+        MethodInfo resolveOffsetMethod = typeof(SpeedUI).GetMethod(
+            "ResolveNeedleShakeOffset",
+            BindingFlags.Instance | BindingFlags.NonPublic
+        );
+        if (speedometerTuning == null || resolveOffsetMethod == null)
+        {
+            throw new InvalidOperationException(
+                "Needle shake gameplay tuning or calculation is missing."
+            );
+        }
+
+        SetPrivateField(speedUI, "_tuning", speedometerTuning);
+        float maximumSpeedKmh = speedometerTuning.ShakeReferenceMaximumSpeedKmh;
+        float startSpeedRatio = speedometerTuning.ShakeStartSpeedRatio;
+        float amplitudeDegrees = speedometerTuning.ShakeAmplitudeDegrees;
+        float frequencyHz = speedometerTuning.ShakeFrequencyHz;
+        if (maximumSpeedKmh <= 0f ||
+            startSpeedRatio < 0f || startSpeedRatio > 1f ||
+            amplitudeDegrees <= 0f ||
+            frequencyHz <= 0f)
+        {
+            throw new InvalidOperationException("Needle shake settings are outside valid ranges.");
+        }
+
+        float thresholdSpeedKmh = maximumSpeedKmh * startSpeedRatio;
+        float peakTime = 1f / (frequencyHz * 4f);
+        float troughTime = 3f / (frequencyHz * 4f);
+        AssertApproximately(
+            (float)resolveOffsetMethod.Invoke(
+                speedUI,
+                new object[] { thresholdSpeedKmh - 0.01f, peakTime }
+            ),
+            0f,
+            "below-threshold needle shake"
+        );
+        AssertApproximately(
+            (float)resolveOffsetMethod.Invoke(
+                speedUI,
+                new object[] { thresholdSpeedKmh, peakTime }
+            ),
+            amplitudeDegrees,
+            "at-threshold needle shake"
+        );
+        AssertApproximately(
+            (float)resolveOffsetMethod.Invoke(
+                speedUI,
+                new object[] { thresholdSpeedKmh, troughTime }
+            ),
+            -amplitudeDegrees,
+            "stable needle shake oscillation"
+        );
+        Debug.Log("SPEEDUI_NEEDLE_SHAKE_SMOKE PASS");
     }
 
     static void ValidateBoostState(

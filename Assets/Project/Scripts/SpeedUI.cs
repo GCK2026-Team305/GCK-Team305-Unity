@@ -19,6 +19,7 @@ public sealed class SpeedUI : MonoBehaviour
     [SerializeField] float _maximumSpeedAngle = -130.4f;
     [SerializeField, Min(0f)] float _needleSmoothTime = 0.08f;
 
+    GameplayTuning.SpeedometerTuning _tuning;
     BikeController _bikeController;
     PlayerShockwaveState _shockwaveState;
     float _displayedSpeedKmh;
@@ -60,6 +61,17 @@ public sealed class SpeedUI : MonoBehaviour
             enabled = false;
             return;
         }
+
+        if (!GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning) ||
+            gameplayTuning.Hud == null ||
+            gameplayTuning.Hud.Speedometer == null)
+        {
+            Debug.LogError("SpeedUI: gameplay tuning has no HUD/Speedometer section.", this);
+            enabled = false;
+            return;
+        }
+
+        _tuning = gameplayTuning.Hud.Speedometer;
 
         Font hudFont = JapaneseHudFont.GetOrCreate();
         if (hudFont != null)
@@ -129,10 +141,15 @@ public sealed class SpeedUI : MonoBehaviour
             _speedReadoutText.text = FormatSpeedReadout(roundedSpeedKmh);
         }
 
+        float needleAngle = ResolveNeedleAngle(_displayedSpeedKmh);
+        needleAngle += ResolveNeedleShakeOffset(
+            targetSpeedKmh,
+            Time.unscaledTime
+        );
         _needleRectTransform.localRotation = Quaternion.Euler(
             0f,
             0f,
-            ResolveNeedleAngle(_displayedSpeedKmh)
+            needleAngle
         );
     }
 
@@ -151,6 +168,30 @@ public sealed class SpeedUI : MonoBehaviour
             clampedSpeed
         );
         return Mathf.Lerp(_middleSpeedAngle, _maximumSpeedAngle, secondSegment);
+    }
+
+    float ResolveNeedleShakeOffset(
+        float currentSpeedKmh,
+        float unscaledTime
+    )
+    {
+        if (_tuning == null)
+        {
+            return 0f;
+        }
+
+        float maximumSpeedKmh = _tuning.ShakeReferenceMaximumSpeedKmh;
+        float shakeStartSpeedKmh = maximumSpeedKmh * _tuning.ShakeStartSpeedRatio;
+        if (maximumSpeedKmh <= 0f ||
+            currentSpeedKmh < shakeStartSpeedKmh ||
+            _tuning.ShakeAmplitudeDegrees <= 0f ||
+            _tuning.ShakeFrequencyHz <= 0f)
+        {
+            return 0f;
+        }
+
+        float cycle = Mathf.Repeat(unscaledTime * _tuning.ShakeFrequencyHz, 1f);
+        return Mathf.Sin(cycle * Mathf.PI * 2f) * _tuning.ShakeAmplitudeDegrees;
     }
 
     string FormatSpeedReadout(int roundedSpeedKmh)
