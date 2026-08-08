@@ -108,6 +108,7 @@ public static class GameOverMenuRuntimeSmoke
 
             try
             {
+                ValidateGameplayInputReset();
                 StartDeathPresentation();
                 ValidateGameOverWins();
             }
@@ -284,12 +285,18 @@ public static class GameOverMenuRuntimeSmoke
             BikeController bikeController = UnityEngine.Object.FindFirstObjectByType<BikeController>(
                 FindObjectsInactive.Include
             );
+            BikeBoostStack bikeBoostStack = bikeController != null
+                ? bikeController.GetComponent<BikeBoostStack>()
+                : null;
 
             Require(gameManager != null, "Game scene has no GameManager for the Result guard scenario.");
             Require(bikeController != null, "Game scene has no BikeController for the Result guard scenario.");
+            Require(bikeBoostStack != null, "Game scene has no BikeBoostStack for the input lock scenario.");
             Require(gameManager.TryBeginResult(), "Result outcome could not be committed from an in-progress game.");
 
             bikeController.OnGoalReached();
+            Require(bikeController.IsGoalReached, "BikeController did not enter the goal state.");
+            Require(bikeBoostStack.IsInputLocked, "Boost input stayed enabled after the goal was reached.");
             gameManager.TransitionToResult();
         }
 
@@ -332,6 +339,21 @@ public static class GameOverMenuRuntimeSmoke
                 GameObject.Find("DeathPresentationCanvas") == null,
                 "Death presentation UI appeared after Result was committed."
             );
+        }
+
+        static void ValidateGameplayInputReset()
+        {
+            BikeController bikeController = UnityEngine.Object.FindFirstObjectByType<BikeController>(
+                FindObjectsInactive.Include
+            );
+            BikeBoostStack bikeBoostStack = bikeController != null
+                ? bikeController.GetComponent<BikeBoostStack>()
+                : null;
+
+            Require(bikeController != null, "Reloaded Game scene has no BikeController.");
+            Require(bikeBoostStack != null, "Reloaded Game scene has no BikeBoostStack.");
+            Require(!bikeController.IsGoalReached, "Steering input lock survived the Game scene reload.");
+            Require(!bikeBoostStack.IsInputLocked, "Boost input lock survived the Game scene reload.");
         }
 
         static void StartDeathPresentation()

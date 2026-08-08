@@ -24,6 +24,9 @@ public class BikeBoostStack : MonoBehaviour
     float _invincibleTimer;
 
     bool _isBoosting; // ブースト中かどうか
+    bool _isInputLocked;
+
+    public bool IsInputLocked => _isInputLocked;
 
     void Awake()
     {
@@ -43,7 +46,10 @@ public class BikeBoostStack : MonoBehaviour
         // ゲーム開始時にUIへ初期スタック数を通知する
         OnBoostStackChanged?.Invoke(CurrentBoostStack);
         OnInvincibleChanged?.Invoke(IsInvincible);
-        _iaBoost.Enable();
+        if (!_isInputLocked)
+        {
+            _iaBoost.Enable();
+        }
     }
 
     void OnDestroy()
@@ -62,10 +68,26 @@ public class BikeBoostStack : MonoBehaviour
         UpdateBoostTimer();
         UpdateInvincibleTimer();
 
+        if (_isInputLocked)
+        {
+            return;
+        }
+
         if (Input.GetKeyDown(BoostKey) || _iaBoost.WasPressedThisFrame())
         {
             TryBoost();
         }
+    }
+
+    public void LockInput()
+    {
+        if (_isInputLocked)
+        {
+            return;
+        }
+
+        _isInputLocked = true;
+        _iaBoost.Disable();
     }
 
     void FixedUpdate()
