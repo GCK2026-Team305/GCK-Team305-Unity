@@ -17,9 +17,11 @@ public class EnemySpawnManager : MonoBehaviour
     //敵を追加可能List
     private readonly List<GameObject> _spawnedEnemies = new List<GameObject>();
 
+    GoalController _goal;
 
     private void Start()
     {
+        _goal = GameObject.FindAnyObjectByType<GoalController>();
         SpawnRegisteredEnemies();
     }
 
@@ -35,7 +37,7 @@ public class EnemySpawnManager : MonoBehaviour
 
     private void SpawnRegisteredEnemies()
     {
-        if (_playerTransform == null || _enemyPrefabs.Count == 0)
+        if (_playerTransform == null || _enemyPrefabs.Count == 0 || _goal.HasReachedGoal)
         {
             return;
         }
