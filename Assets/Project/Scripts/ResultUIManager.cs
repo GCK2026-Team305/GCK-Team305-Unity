@@ -263,10 +263,49 @@ public class ResultUIManager : BaseUIManager
         yield return StartCoroutine(FadeOutRoutine());
 
         // 4. 次のシーン（ステージ）へ遷移
-        PlayerPrefs.SetString("SelectedStageScene", _nextStageName);
+        // 現在のステージ名を取得
+        string currentSceneName = PlayerPrefs.GetString("SelectedStageScene", "");
+
+        // 現在のステージ名から、次に読み込むステージ名を取得
+        string nextStage = GetNextStageName(currentSceneName);
+
+        // 次のシーンの情報を保存して遷移
+        PlayerPrefs.SetString("SelectedStageScene", nextStage);
         PlayerPrefs.Save();
         SceneManager.LoadScene("Game");
     }
+
+    /// <summary>
+    /// 現在のステージ名から、次のステージ名を判定して返す
+    /// </summary>
+    private string GetNextStageName(string currentStageName)
+    {
+        switch (currentStageName)
+        {
+            //case "Stage_Proto":
+            //    // Stage_Proto をクリアしたら Stage_Proto_Savanna に進む
+            //    return "Stage_Proto_Savanna";
+
+            //case "Stage_Proto_Savanna":
+            //    // Stage_Proto_Savanna の次のステージがあればここに追加します
+            //    // 例: return "Stage_3";
+            //    return _finalStageName;
+
+            case "Stage_1":
+                return "Stage_2";
+
+            case "Stage_2":
+                return "Stage_3"; // Stage_2 をクリアしたら Stage_3 へ
+
+            case "Stage_3":
+                return _finalStageName; // 最終ステージクリア後の遷移先
+
+            default:
+                // 該当しないステージの場合は、インスペクターで設定されているデフォルト値を返す
+                return _nextStageName;
+        }
+    }
+
 
     /// <summary>
     /// スコア（倒した数と総数）を画像で表示する
