@@ -10,6 +10,7 @@ public class EnemyShockwaveBreakthrough : MonoBehaviour
     float lastContactTime = -999f;
     [SerializeField] GameObject _hitEffectPrefab;
     GameObject _hitEffect;
+    GoalController _goal;
 
     void Awake()
     {
@@ -18,7 +19,7 @@ public class EnemyShockwaveBreakthrough : MonoBehaviour
             enabled = false;
             return;
         }
-
+        _goal = GameObject.FindAnyObjectByType<GoalController>();
         tuning = gameplayTuning.Enemy.Breakthrough;
         knockbackController = GetComponent<EnemyKnockbackController>();
     }
@@ -85,7 +86,7 @@ public class EnemyShockwaveBreakthrough : MonoBehaviour
             Debug.LogWarning("EnemyKnockbackController is missing, so this enemy cannot be knocked back.", this);
             return;
         }
-
+        if (_goal.HasReachedGoal != true)
         knockbackController.TryKnockback(playerState.transform, playerState.CurrentSpeedMps);
     }
 
