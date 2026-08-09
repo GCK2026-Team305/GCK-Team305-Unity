@@ -28,6 +28,15 @@ public class GoalController : MonoBehaviour
         // プレイヤーがゴール用のコライダーに接触したか判定
         if(other.CompareTag(_playerTag))
         {
+            BikeController bike = other.GetComponent<BikeController>();
+            if (bike != null && GameManager.Instance != null)
+            {
+                // 秒速(m/s)を時速(km/h)に変換してGameManagerに保存
+                float speedKmh = bike.CurrentSpeedMps * 3.6f;
+                GameManager.Instance.SetClearSpeed(speedKmh);
+                UnityEngine.Debug.Log($"ゴール時のスピード: {speedKmh:F1} km/h");
+            }
+
             GameManager gameManager = GameManager.Instance;
             if (gameManager != null && !gameManager.TryBeginResult())
             {
