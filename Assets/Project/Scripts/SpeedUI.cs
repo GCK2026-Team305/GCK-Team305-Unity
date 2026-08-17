@@ -190,8 +190,16 @@ public sealed class SpeedUI : MonoBehaviour
             return 0f;
         }
 
+        float shakeProgress = Mathf.InverseLerp(
+            shakeStartSpeedKmh,
+            maximumSpeedKmh,
+            currentSpeedKmh
+        );
+        float shakeStrength = shakeProgress * shakeProgress;
         float cycle = Mathf.Repeat(unscaledTime * _tuning.ShakeFrequencyHz, 1f);
-        return Mathf.Sin(cycle * Mathf.PI * 2f) * _tuning.ShakeAmplitudeDegrees;
+        return Mathf.Sin(cycle * Mathf.PI * 2f) *
+            _tuning.ShakeAmplitudeDegrees *
+            shakeStrength;
     }
 
     string FormatSpeedReadout(int roundedSpeedKmh)
