@@ -43,6 +43,9 @@ public class ResultUIManager : BaseUIManager
     [SerializeField, Tooltip("0～9の数字スプライト一覧")]
     private Sprite[] _numberSprites;
 
+    [Header("スピード表示用UI")]
+    [SerializeField] private TextMeshProUGUI _speedText;
+
     [SerializeField, Tooltip("倒した敵の数: 百の位")]
     private UnityEngine.UI.Image _defeatedHundredsImage;
     [SerializeField, Tooltip("倒した敵の数: 十の位")]
@@ -84,6 +87,12 @@ public class ResultUIManager : BaseUIManager
             //if (_scoreText != null) _scoreText.text = $"SCORE:{defeated} / {total}";
 
             UpdateScoreImages(defeated, total);
+
+            float clearSpeed = GameManager.Instance.ClearSpeed;
+            if (_speedText != null)
+            {
+                _speedText.text = $"SPEED: {clearSpeed:F1} km/h";
+            }
 
             // 先ほど作成した関数の呼び出し
             if (_resultScoreManager != null)

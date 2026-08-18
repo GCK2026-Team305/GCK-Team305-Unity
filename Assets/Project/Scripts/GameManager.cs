@@ -27,6 +27,8 @@ public class GameManager : MonoBehaviour
     public int DefeatedEnemyCount => _defeateEnemyCount;
     public bool IsResultCommitted => _gameOutcome == GameOutcome.Result;
 
+    public float ClearSpeed { get; private set; } // クリア時のスピードを保持するプロパティ
+
     private void Awake()
     {
         // シングルトンの設定(シーン遷移でも破棄されないようにする)
@@ -99,6 +101,7 @@ public class GameManager : MonoBehaviour
     {
         _defeateEnemyCount = 0;
         _totalEnemyCount = 0;
+        ClearSpeed = 0f;
     }
 
     /// <summary>
@@ -148,5 +151,13 @@ public class GameManager : MonoBehaviour
         // 第二引数に LoadSceneMode.Additive を指定することで、
         // 現在のゲームシーンを残したまま、ResultSceneを上に重ねて表示できる。
         SceneManager.LoadScene(RESULT_SCENE_NAME, LoadSceneMode.Additive);
+    }
+
+    /// <summary>
+    /// クリア時のスピードを保存する
+    /// </summary>
+    public void SetClearSpeed(float speed)
+    {
+        ClearSpeed = speed;
     }
 }
