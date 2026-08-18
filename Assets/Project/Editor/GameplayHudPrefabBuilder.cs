@@ -371,6 +371,7 @@ public static class GameplayHudPrefabBuilder
         }
 
         float thresholdSpeedKmh = maximumSpeedKmh * startSpeedRatio;
+        float midpointSpeedKmh = Mathf.Lerp(thresholdSpeedKmh, maximumSpeedKmh, 0.5f);
         float peakTime = 1f / (frequencyHz * 4f);
         float troughTime = 3f / (frequencyHz * 4f);
         AssertApproximately(
@@ -386,16 +387,48 @@ public static class GameplayHudPrefabBuilder
                 speedUI,
                 new object[] { thresholdSpeedKmh, peakTime }
             ),
-            amplitudeDegrees,
+            0f,
             "at-threshold needle shake"
         );
         AssertApproximately(
             (float)resolveOffsetMethod.Invoke(
                 speedUI,
-                new object[] { thresholdSpeedKmh, troughTime }
+                new object[] { midpointSpeedKmh, peakTime }
+            ),
+            amplitudeDegrees * 0.25f,
+            "midpoint quadratic needle shake"
+        );
+        AssertApproximately(
+            (float)resolveOffsetMethod.Invoke(
+                speedUI,
+                new object[] { maximumSpeedKmh, peakTime }
+            ),
+            amplitudeDegrees,
+            "maximum-speed needle shake"
+        );
+        AssertApproximately(
+            (float)resolveOffsetMethod.Invoke(
+                speedUI,
+                new object[] { maximumSpeedKmh + 1f, peakTime }
+            ),
+            amplitudeDegrees,
+            "above-maximum capped needle shake"
+        );
+        AssertApproximately(
+            (float)resolveOffsetMethod.Invoke(
+                speedUI,
+                new object[] { maximumSpeedKmh, troughTime }
             ),
             -amplitudeDegrees,
             "stable needle shake oscillation"
+        );
+        AssertApproximately(
+            (float)resolveOffsetMethod.Invoke(
+                speedUI,
+                new object[] { thresholdSpeedKmh - 0.01f, peakTime }
+            ),
+            0f,
+            "needle shake after speed decrease"
         );
         Debug.Log("SPEEDUI_NEEDLE_SHAKE_SMOKE PASS");
     }
