@@ -14810,7 +14810,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c3c5adcaac5bbc41a3e9389724ac4dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _hitEffect: {fileID: 5131511559952221954}
+  _hitEffect: {fileID: 5942996845154224259, guid: 943b54a7cc52f4746ae3b8afe6323fa7, type: 3}
 --- !u!1 &5169340014181782579
 GameObject:
   m_ObjectHideFlags: 0
