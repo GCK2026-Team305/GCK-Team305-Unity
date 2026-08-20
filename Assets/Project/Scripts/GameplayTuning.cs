@@ -686,10 +686,27 @@ public sealed class GameplayTuning : ScriptableObject
         [SerializeField, Min(0f), InspectorName("周波数 (Hz)"), Tooltip("1秒あたりの針揺れ往復回数。")]
         float _shakeFrequencyHz = 8f;
 
+        [Header("スピードメーター表示色")]
+        [SerializeField, Min(0f), InspectorName("青になる速度 (km/h)"), Tooltip("初期色の黒から変化し、この速度で青になる。")]
+        float _blueSpeedKmh = 100f;
+        [SerializeField, Min(0f), InspectorName("赤になる速度 (km/h)"), Tooltip("この速度以上ではメーターを赤で表示する。")]
+        float _redSpeedKmh = 300f;
+        [SerializeField, InspectorName("低速色 (青)"), Tooltip("低速域で外側の細い縁に表示する色。")]
+        Color _blueColor = new Color(0.25f, 0.55f, 1f, 1f);
+        [SerializeField, InspectorName("中間色 (黄)"), Tooltip("青と赤の中間速度で外側の細い縁に表示する色。")]
+        Color _middleColor = new Color(1f, 0.85f, 0.1f, 1f);
+        [SerializeField, InspectorName("高速色 (赤)"), Tooltip("高速域で外側の細い縁に表示する色。")]
+        Color _redColor = new Color(1f, 0.25f, 0.25f, 1f);
+
         public float ShakeReferenceMaximumSpeedKmh => _shakeReferenceMaximumSpeedKmh;
         public float ShakeStartSpeedRatio => _shakeStartSpeedRatio;
         public float ShakeAmplitudeDegrees => _shakeAmplitudeDegrees;
         public float ShakeFrequencyHz => _shakeFrequencyHz;
+        public float BlueSpeedKmh => _blueSpeedKmh;
+        public float RedSpeedKmh => _redSpeedKmh;
+        public Color BlueColor => _blueColor;
+        public Color MiddleColor => _middleColor;
+        public Color RedColor => _redColor;
 
         internal void Normalize()
         {
@@ -697,6 +714,8 @@ public sealed class GameplayTuning : ScriptableObject
             _shakeStartSpeedRatio = Mathf.Clamp01(_shakeStartSpeedRatio);
             _shakeAmplitudeDegrees = Mathf.Max(0f, _shakeAmplitudeDegrees);
             _shakeFrequencyHz = Mathf.Max(0f, _shakeFrequencyHz);
+            _blueSpeedKmh = Mathf.Max(0.01f, _blueSpeedKmh);
+            _redSpeedKmh = Mathf.Max(_blueSpeedKmh + 0.01f, _redSpeedKmh);
         }
 
         internal void Validate(List<string> errors)
@@ -708,6 +727,11 @@ public sealed class GameplayTuning : ScriptableObject
             }
             RequirePositive(errors, "HUD/Speedometer/ShakeAmplitudeDegrees", _shakeAmplitudeDegrees);
             RequirePositive(errors, "HUD/Speedometer/ShakeFrequencyHz", _shakeFrequencyHz);
+            RequirePositive(errors, "HUD/Speedometer/BlueSpeedKmh", _blueSpeedKmh);
+            if (_redSpeedKmh <= _blueSpeedKmh)
+            {
+                errors.Add("HUD/Speedometer/RedSpeedKmh must be greater than BlueSpeedKmh.");
+            }
         }
     }
 
