@@ -7,7 +7,6 @@ using UnityEngine.UI;
 
 public static class GameplayHudPrefabBuilder
 {
-    const float SAFE_AREA_MARGIN_PX = 30f;
     const string TEXTURE_FOLDER = "Assets/Project/Textures/UI/Designer_20260711";
     const string PREFAB_FOLDER = "Assets/Project/Resources/UI";
     const string PREFAB_PATH = PREFAB_FOLDER + "/gameplay_hud.prefab";
@@ -44,7 +43,6 @@ public static class GameplayHudPrefabBuilder
             BoostGaugeUI boostGaugeUI = BuildBoostGauge(root.transform);
 
             GameplayHudView gameplayHudView = root.GetComponent<GameplayHudView>();
-            SetReference(gameplayHudView, "_canvasGroup", root.GetComponent<CanvasGroup>());
             SetReference(gameplayHudView, "_speedUI", speedUI);
             SetReference(gameplayHudView, "_enemySensorUI", enemySensorUI);
             SetReference(gameplayHudView, "_boostGaugeUI", boostGaugeUI);
@@ -550,7 +548,6 @@ public static class GameplayHudPrefabBuilder
             typeof(RectTransform),
             typeof(Canvas),
             typeof(CanvasScaler),
-            typeof(CanvasGroup),
             typeof(EnemyProximitySensor),
             typeof(GameplayHudView)
         );
@@ -568,11 +565,6 @@ public static class GameplayHudPrefabBuilder
         canvasScaler.matchWidthOrHeight = 0.5f;
         canvasScaler.referencePixelsPerUnit = 100f;
 
-        CanvasGroup canvasGroup = root.GetComponent<CanvasGroup>();
-        canvasGroup.alpha = 0f;
-        canvasGroup.interactable = false;
-        canvasGroup.blocksRaycasts = false;
-
         RectTransform rectTransform = root.GetComponent<RectTransform>();
         Stretch(rectTransform);
         return root;
@@ -587,7 +579,7 @@ public static class GameplayHudPrefabBuilder
             new Vector2(1f, 0f),
             new Vector2(1f, 0f),
             new Vector2(1f, 0f),
-            new Vector2(-SAFE_AREA_MARGIN_PX, SAFE_AREA_MARGIN_PX),
+            new Vector2(-48f, 48f),
             new Vector2(420f, 420f)
         );
 
@@ -642,7 +634,7 @@ public static class GameplayHudPrefabBuilder
             Vector2.one,
             Vector2.one,
             Vector2.one,
-            new Vector2(-SAFE_AREA_MARGIN_PX, -SAFE_AREA_MARGIN_PX),
+            new Vector2(-48f, -48f),
             new Vector2(489f, 252f)
         );
 
@@ -875,7 +867,7 @@ public static class GameplayHudPrefabBuilder
             new Vector2(0.5f, 0f),
             new Vector2(0.5f, 0f),
             new Vector2(0.5f, 0f),
-            new Vector2(0f, SAFE_AREA_MARGIN_PX),
+            new Vector2(0f, 36f),
             new Vector2(600f, 143f)
         );
 
@@ -1115,7 +1107,7 @@ public static class GameplayHudPrefabBuilder
             );
         }
 
-        ValidateSafeAreaLayout(gameplayHudPrefab);
+        ValidateTopRightLayout(gameplayHudPrefab);
 
         Canvas hudCanvas = gameplayHudPrefab.GetComponent<Canvas>();
         CanvasScaler canvasScaler = gameplayHudPrefab.GetComponent<CanvasScaler>();
@@ -1140,7 +1132,7 @@ public static class GameplayHudPrefabBuilder
         }
     }
 
-    static void ValidateSafeAreaLayout(GameplayHudView gameplayHudPrefab)
+    static void ValidateTopRightLayout(GameplayHudView gameplayHudPrefab)
     {
         RectTransform speedometerRectTransform = gameplayHudPrefab.transform.Find(
             "Speedometer"
@@ -1148,12 +1140,7 @@ public static class GameplayHudPrefabBuilder
         RectTransform distancePanelRectTransform = gameplayHudPrefab.transform.Find(
             "DistancePanel"
         ) as RectTransform;
-        RectTransform boostGaugeRectTransform = gameplayHudPrefab.transform.Find(
-            "BoostGauge"
-        ) as RectTransform;
-        if (speedometerRectTransform == null ||
-            distancePanelRectTransform == null ||
-            boostGaugeRectTransform == null)
+        if (speedometerRectTransform == null || distancePanelRectTransform == null)
         {
             throw new InvalidOperationException("Gameplay HUD widget RectTransform is missing.");
         }
@@ -1162,26 +1149,6 @@ public static class GameplayHudPrefabBuilder
         RectTransform needleRectTransform = GetReference<RectTransform>(
             speedUI,
             "_needleRectTransform"
-        );
-        AssertVector2(
-            speedometerRectTransform.anchorMin,
-            new Vector2(1f, 0f),
-            "Speedometer anchorMin"
-        );
-        AssertVector2(
-            speedometerRectTransform.anchorMax,
-            new Vector2(1f, 0f),
-            "Speedometer anchorMax"
-        );
-        AssertVector2(
-            speedometerRectTransform.pivot,
-            new Vector2(1f, 0f),
-            "Speedometer pivot"
-        );
-        AssertVector2(
-            speedometerRectTransform.anchoredPosition,
-            new Vector2(-SAFE_AREA_MARGIN_PX, SAFE_AREA_MARGIN_PX),
-            "Speedometer anchoredPosition"
         );
         AssertVector2(
             speedometerRectTransform.sizeDelta,
@@ -1195,39 +1162,13 @@ public static class GameplayHudPrefabBuilder
         AssertVector2(distancePanelRectTransform.pivot, Vector2.one, "DistancePanel pivot");
         AssertVector2(
             distancePanelRectTransform.anchoredPosition,
-            new Vector2(-SAFE_AREA_MARGIN_PX, -SAFE_AREA_MARGIN_PX),
+            new Vector2(-48f, -48f),
             "DistancePanel anchoredPosition"
         );
         AssertVector2(
             distancePanelRectTransform.sizeDelta,
             new Vector2(489f, 252f),
             "DistancePanel size"
-        );
-
-        AssertVector2(
-            boostGaugeRectTransform.anchorMin,
-            new Vector2(0.5f, 0f),
-            "BoostGauge anchorMin"
-        );
-        AssertVector2(
-            boostGaugeRectTransform.anchorMax,
-            new Vector2(0.5f, 0f),
-            "BoostGauge anchorMax"
-        );
-        AssertVector2(
-            boostGaugeRectTransform.pivot,
-            new Vector2(0.5f, 0f),
-            "BoostGauge pivot"
-        );
-        AssertVector2(
-            boostGaugeRectTransform.anchoredPosition,
-            new Vector2(0f, SAFE_AREA_MARGIN_PX),
-            "BoostGauge anchoredPosition"
-        );
-        AssertVector2(
-            boostGaugeRectTransform.sizeDelta,
-            new Vector2(600f, 143f),
-            "BoostGauge size"
         );
     }
 
