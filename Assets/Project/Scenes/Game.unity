@@ -4861,12 +4861,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfada5a041c05d4409f7519f3bbfdee4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  LowSpeed: 0
-  MiddleSpeed: 200
-  HighSpeed: 300
-  LowStopScale: 0.5
-  MiddleStopScale: 0.7
-  HighStopScale: 1
 --- !u!1 &1599269839
 GameObject:
   m_ObjectHideFlags: 0
