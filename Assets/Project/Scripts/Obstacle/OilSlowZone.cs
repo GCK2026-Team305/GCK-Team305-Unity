@@ -68,8 +68,16 @@ public class OilSlowZone : MonoBehaviour
     private void SlowDown(Collider other)
     {
         if (!TryGetPlayerRigidbody(
-                other,
-                out Rigidbody rb))
+                   other,
+                   out Rigidbody rb))
+        {
+            return;
+        }
+
+        // ブーストによる無敵時間中は減速させない
+        if (rb.TryGetComponent(
+                out BikeBoostStack boostStack) &&
+            boostStack.IsInvincible)
         {
             return;
         }
