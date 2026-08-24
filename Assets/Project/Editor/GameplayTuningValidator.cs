@@ -49,15 +49,15 @@ public static class GameplayTuningValidator
             "  _needleShakeAmplitudeDegrees:",
             "  _needleShakeFrequencyHz:"
         },
-        ["Assets/Project/Prefabs/Bullet.prefab"] = new[]
+        ["Assets/Project/Prefabs/Enemy_Attack/Bullet.prefab"] = new[]
         {
             "  _bulletSpped:", "  _bulletTime:", "  _slowdownRatio:"
         },
-        ["Assets/Project/Prefabs/HomingBullet.prefab"] = new[]
+        ["Assets/Project/Prefabs/Enemy_Attack/HomingBullet.prefab"] = new[]
         {
             "  _bulletSpped:", "  _homingTime:", "  _homingRate:"
         },
-        ["Assets/Project/Prefabs/Meteo.prefab"] = new[]
+        ["Assets/Project/Prefabs/Enemy_Attack/Meteo.prefab"] = new[]
         {
             "  _MeteoSpeed:", "  _slowdownRatio:"
         },
