@@ -8,6 +8,7 @@ public sealed class SpeedUI : MonoBehaviour
     const float KILOMETERS_PER_HOUR_PER_METER_PER_SECOND = 3.6f;
 
     [Header("Designer meter")]
+    [SerializeField] Image _meterBaseImage;
     [SerializeField] RectTransform _needleRectTransform;
     [FormerlySerializedAs("_speedValueText")]
     [SerializeField] Text _speedReadoutText;
@@ -55,7 +56,7 @@ public sealed class SpeedUI : MonoBehaviour
 
     void Awake()
     {
-        if (_needleRectTransform == null || _speedReadoutText == null)
+        if (_meterBaseImage == null || _needleRectTransform == null || _speedReadoutText == null)
         {
             Debug.LogError("SpeedUI: the designer meter references are incomplete.", this);
             enabled = false;
@@ -110,7 +111,7 @@ public sealed class SpeedUI : MonoBehaviour
 
     void Refresh(bool isForced)
     {
-        if (_needleRectTransform == null || _speedReadoutText == null)
+        if (_meterBaseImage == null || _needleRectTransform == null || _speedReadoutText == null)
         {
             return;
         }
@@ -140,6 +141,8 @@ public sealed class SpeedUI : MonoBehaviour
             _displayedRoundedSpeedKmh = roundedSpeedKmh;
             _speedReadoutText.text = FormatSpeedReadout(roundedSpeedKmh);
         }
+
+        _meterBaseImage.color = ResolveMeterColor(_displayedSpeedKmh);
 
         float needleAngle = ResolveNeedleAngle(_displayedSpeedKmh);
         needleAngle += ResolveNeedleShakeOffset(
@@ -200,6 +203,36 @@ public sealed class SpeedUI : MonoBehaviour
         return Mathf.Sin(cycle * Mathf.PI * 2f) *
             _tuning.ShakeAmplitudeDegrees *
             shakeStrength;
+    }
+
+    Color ResolveMeterColor(float speedKmh)
+    {
+        if (_tuning == null)
+        {
+            return Color.white;
+        }
+
+        if (speedKmh <= _tuning.BlueSpeedKmh)
+        {
+            float blueProgress = Mathf.InverseLerp(0f, _tuning.BlueSpeedKmh, speedKmh);
+            return Color.Lerp(Color.black, _tuning.BlueColor, blueProgress);
+        }
+
+        float colorProgress = Mathf.InverseLerp(
+            _tuning.BlueSpeedKmh,
+            _tuning.RedSpeedKmh,
+            speedKmh
+        );
+        if (colorProgress <= 0.5f)
+        {
+            return Color.Lerp(_tuning.BlueColor, _tuning.MiddleColor, colorProgress * 2f);
+        }
+
+        return Color.Lerp(
+            _tuning.MiddleColor,
+            _tuning.RedColor,
+            (colorProgress - 0.5f) * 2f
+        );
     }
 
     string FormatSpeedReadout(int roundedSpeedKmh)

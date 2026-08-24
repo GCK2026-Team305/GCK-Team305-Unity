@@ -10,6 +10,10 @@ public static class GameplayHudPrefabBuilder
     const string TEXTURE_FOLDER = "Assets/Project/Textures/UI/Designer_20260711";
     const string PREFAB_FOLDER = "Assets/Project/Resources/UI";
     const string PREFAB_PATH = PREFAB_FOLDER + "/gameplay_hud.prefab";
+    const string SPEEDOMETER_FRAME_SHADER_NAME = "UI/Team305/SpeedometerFrameTint";
+    const string SPEEDOMETER_FRAME_MATERIAL_FOLDER = "Assets/Project/Materials/UI";
+    const string SPEEDOMETER_FRAME_MATERIAL_PATH =
+        SPEEDOMETER_FRAME_MATERIAL_FOLDER + "/SpeedometerFrameTint.mat";
 
     static readonly string[] _textureNames =
     {
@@ -43,6 +47,7 @@ public static class GameplayHudPrefabBuilder
             BoostGaugeUI boostGaugeUI = BuildBoostGauge(root.transform);
 
             GameplayHudView gameplayHudView = root.GetComponent<GameplayHudView>();
+            SetReference(gameplayHudView, "_canvasGroup", root.GetComponent<CanvasGroup>());
             SetReference(gameplayHudView, "_speedUI", speedUI);
             SetReference(gameplayHudView, "_enemySensorUI", enemySensorUI);
             SetReference(gameplayHudView, "_boostGaugeUI", boostGaugeUI);
@@ -350,10 +355,14 @@ public static class GameplayHudPrefabBuilder
             "ResolveNeedleShakeOffset",
             BindingFlags.Instance | BindingFlags.NonPublic
         );
-        if (speedometerTuning == null || resolveOffsetMethod == null)
+        MethodInfo resolveColorMethod = typeof(SpeedUI).GetMethod(
+            "ResolveMeterColor",
+            BindingFlags.Instance | BindingFlags.NonPublic
+        );
+        if (speedometerTuning == null || resolveOffsetMethod == null || resolveColorMethod == null)
         {
             throw new InvalidOperationException(
-                "Needle shake gameplay tuning or calculation is missing."
+                "Speedometer gameplay tuning or calculation is missing."
             );
         }
 
@@ -431,6 +440,75 @@ public static class GameplayHudPrefabBuilder
             "needle shake after speed decrease"
         );
         Debug.Log("SPEEDUI_NEEDLE_SHAKE_SMOKE PASS");
+
+        float blueSpeedKmh = speedometerTuning.BlueSpeedKmh;
+        float redSpeedKmh = speedometerTuning.RedSpeedKmh;
+        float blackToBlueSpeedKmh = blueSpeedKmh * 0.5f;
+        float firstQuarterSpeedKmh = Mathf.Lerp(blueSpeedKmh, redSpeedKmh, 0.25f);
+        float middleSpeedKmh = (blueSpeedKmh + redSpeedKmh) * 0.5f;
+        float thirdQuarterSpeedKmh = Mathf.Lerp(blueSpeedKmh, redSpeedKmh, 0.75f);
+        if (blueSpeedKmh <= 0f || redSpeedKmh <= blueSpeedKmh)
+        {
+            throw new InvalidOperationException("Speedometer color settings are outside valid ranges.");
+        }
+
+        AssertColor(
+            (Color)resolveColorMethod.Invoke(speedUI, new object[] { 0f }),
+            Color.black,
+            "initial black speedometer edge color"
+        );
+        AssertColor(
+            (Color)resolveColorMethod.Invoke(speedUI, new object[] { blackToBlueSpeedKmh }),
+            Color.Lerp(Color.black, speedometerTuning.BlueColor, 0.5f),
+            "black-to-blue speedometer edge gradient"
+        );
+        AssertColor(
+            (Color)resolveColorMethod.Invoke(speedUI, new object[] { blueSpeedKmh }),
+            speedometerTuning.BlueColor,
+            "blue-threshold speedometer edge color"
+        );
+        AssertColor(
+            (Color)resolveColorMethod.Invoke(speedUI, new object[] { firstQuarterSpeedKmh }),
+            Color.Lerp(speedometerTuning.BlueColor, speedometerTuning.MiddleColor, 0.5f),
+            "blue-to-yellow speedometer edge gradient"
+        );
+        AssertColor(
+            (Color)resolveColorMethod.Invoke(speedUI, new object[] { middleSpeedKmh }),
+            speedometerTuning.MiddleColor,
+            "middle-speed yellow edge color"
+        );
+        AssertColor(
+            (Color)resolveColorMethod.Invoke(speedUI, new object[] { thirdQuarterSpeedKmh }),
+            Color.Lerp(speedometerTuning.MiddleColor, speedometerTuning.RedColor, 0.5f),
+            "yellow-to-red speedometer edge gradient"
+        );
+        AssertColor(
+            (Color)resolveColorMethod.Invoke(speedUI, new object[] { redSpeedKmh }),
+            speedometerTuning.RedColor,
+            "red-threshold speedometer edge color"
+        );
+        AssertColor(
+            (Color)resolveColorMethod.Invoke(speedUI, new object[] { redSpeedKmh + 1f }),
+            speedometerTuning.RedColor,
+            "above-red-threshold speedometer edge color"
+        );
+
+        Image meterBaseImage = GetReference<Image>(speedUI, "_meterBaseImage");
+        if (meterBaseImage.material == null ||
+            meterBaseImage.material.shader == null ||
+            meterBaseImage.material.shader.name != SPEEDOMETER_FRAME_SHADER_NAME)
+        {
+            throw new InvalidOperationException(
+                "Speedometer frame tint material is missing from MeterBase."
+            );
+        }
+        speedUI.SetController(null);
+        AssertColor(
+            meterBaseImage.color,
+            Color.black,
+            "reinitialized black speedometer edge color"
+        );
+        Debug.Log("SPEEDUI_FRAME_COLOR_SMOKE PASS");
     }
 
     static void ValidateBoostState(
@@ -548,6 +626,7 @@ public static class GameplayHudPrefabBuilder
             typeof(RectTransform),
             typeof(Canvas),
             typeof(CanvasScaler),
+            typeof(CanvasGroup),
             typeof(EnemyProximitySensor),
             typeof(GameplayHudView)
         );
@@ -564,6 +643,11 @@ public static class GameplayHudPrefabBuilder
         canvasScaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
         canvasScaler.matchWidthOrHeight = 0.5f;
         canvasScaler.referencePixelsPerUnit = 100f;
+
+        CanvasGroup canvasGroup = root.GetComponent<CanvasGroup>();
+        canvasGroup.alpha = 0f;
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = false;
 
         RectTransform rectTransform = root.GetComponent<RectTransform>();
         Stretch(rectTransform);
@@ -590,6 +674,8 @@ public static class GameplayHudPrefabBuilder
         );
         Stretch(meterBaseImage.rectTransform);
         meterBaseImage.preserveAspect = true;
+        meterBaseImage.material = LoadSpeedometerFrameMaterial();
+        meterBaseImage.color = Color.black;
 
         Image needleImage = CreateImage(root.transform, "Needle", LoadSprite("meter_ui_hari.png"));
         ConfigureRect(
@@ -620,6 +706,7 @@ public static class GameplayHudPrefabBuilder
         speedReadoutText.resizeTextForBestFit = false;
 
         SpeedUI speedUI = root.GetComponent<SpeedUI>();
+        SetReference(speedUI, "_meterBaseImage", meterBaseImage);
         SetReference(speedUI, "_needleRectTransform", needleImage.rectTransform);
         SetReference(speedUI, "_speedReadoutText", speedReadoutText);
         return speedUI;
@@ -1086,6 +1173,34 @@ public static class GameplayHudPrefabBuilder
         }
 
         return sprite;
+    }
+
+    static Material LoadSpeedometerFrameMaterial()
+    {
+        Shader shader = Shader.Find(SPEEDOMETER_FRAME_SHADER_NAME);
+        if (shader == null)
+        {
+            throw new InvalidOperationException(
+                $"Missing speedometer frame shader: {SPEEDOMETER_FRAME_SHADER_NAME}"
+            );
+        }
+
+        Material material = AssetDatabase.LoadAssetAtPath<Material>(
+            SPEEDOMETER_FRAME_MATERIAL_PATH
+        );
+        if (material == null)
+        {
+            EnsureAssetFolder(SPEEDOMETER_FRAME_MATERIAL_FOLDER);
+            material = new Material(shader) { name = "SpeedometerFrameTint" };
+            AssetDatabase.CreateAsset(material, SPEEDOMETER_FRAME_MATERIAL_PATH);
+        }
+        else if (material.shader != shader)
+        {
+            material.shader = shader;
+            EditorUtility.SetDirty(material);
+        }
+
+        return material;
     }
 
     static void ValidatePrefab()

@@ -246,6 +246,11 @@ MonoBehaviour:
       _shakeStartSpeedRatio: 0.7
       _shakeAmplitudeDegrees: 3
       _shakeFrequencyHz: 5
+      _blueSpeedKmh: 100
+      _redSpeedKmh: 300
+      _blueColor: {r: 0.25, g: 0.55, b: 1, a: 1}
+      _middleColor: {r: 1, g: 0.85, b: 0.1, a: 1}
+      _redColor: {r: 1, g: 0.25, b: 0.25, a: 1}
   _sound:
     _audioMixer: {fileID: 24100000, guid: 5825df0d7d0c46146a28a6d14586a3a0, type: 2}
     _defaultSnapshot: {fileID: 24500006, guid: 5825df0d7d0c46146a28a6d14586a3a0, type: 2}
