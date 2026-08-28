@@ -10,6 +10,7 @@ public sealed class GameplayTuning : ScriptableObject
 
     [SerializeField] BikeTuning _bike = new BikeTuning();
     [SerializeField] PlayerTuning _player = new PlayerTuning();
+    [SerializeField] GoalSlowMotionSettings _goalSlowMotion = new GoalSlowMotionSettings();
     [SerializeField] EnemyTuning _enemy = new EnemyTuning();
     [SerializeField] EnemyAttackTuning _enemyAttacks = new EnemyAttackTuning();
     [SerializeField] ObstacleTuning _obstacles = new ObstacleTuning();
@@ -18,6 +19,7 @@ public sealed class GameplayTuning : ScriptableObject
 
     public BikeTuning Bike => _bike;
     public PlayerTuning Player => _player;
+    public GoalSlowMotionSettings GoalSlowMotion => _goalSlowMotion;
     public EnemyTuning Enemy => _enemy;
     public EnemyAttackTuning EnemyAttacks => _enemyAttacks;
     public ObstacleTuning Obstacles => _obstacles;
@@ -29,6 +31,7 @@ public sealed class GameplayTuning : ScriptableObject
         List<string> errors = new List<string>();
         if (_bike == null) errors.Add("Bike section is missing."); else _bike.Validate(errors);
         if (_player == null) errors.Add("Player section is missing."); else _player.Validate(errors);
+        if (_goalSlowMotion == null) errors.Add("Goal Slow Motion section is missing."); else _goalSlowMotion.Validate(errors);
         if (_enemy == null) errors.Add("Enemy section is missing."); else _enemy.Validate(errors);
         if (_enemyAttacks == null) errors.Add("Enemy Attacks section is missing."); else _enemyAttacks.Validate(errors);
         if (_obstacles == null) errors.Add("Obstacles section is missing."); else _obstacles.Validate(errors);
@@ -41,6 +44,7 @@ public sealed class GameplayTuning : ScriptableObject
     {
         _bike ??= new BikeTuning();
         _player ??= new PlayerTuning();
+        _goalSlowMotion ??= new GoalSlowMotionSettings();
         _enemy ??= new EnemyTuning();
         _enemyAttacks ??= new EnemyAttackTuning();
         _obstacles ??= new ObstacleTuning();
@@ -49,6 +53,7 @@ public sealed class GameplayTuning : ScriptableObject
 
         _bike.Normalize();
         _player.Normalize();
+        _goalSlowMotion.Normalize();
         _enemy.Normalize();
         _enemyAttacks.Normalize();
         _obstacles.Normalize();
@@ -64,6 +69,62 @@ public sealed class GameplayTuning : ScriptableObject
     static void RequireNonNegative(List<string> errors, string path, float value)
     {
         if (value < 0f) errors.Add($"{path} must not be negative.");
+    }
+
+    [Serializable]
+    public sealed class GoalSlowMotionSettings
+    {
+        [SerializeField, InspectorName("有効"), Tooltip("ゴール確定時のスローモーションを有効化する。")]
+        bool _isEnabled = true;
+        [SerializeField, Range(0.05f, 1f), InspectorName("Time Scale"), Tooltip("クリア演出中の最小Time.timeScale。")]
+        float _timeScale = 0.25f;
+        [SerializeField, Min(0f), InspectorName("継続時間 (実秒)"), Tooltip("スローモーション全体の実時間。")]
+        float _durationSeconds = 0.9f;
+        [SerializeField, InspectorName("強度カーブ"), Tooltip("0～1の正規化時間に対するスローモーション強度。0は通常速度、1は指定Time Scale。")]
+        AnimationCurve _intensityCurve = CreateDefaultIntensityCurve();
+
+        public bool IsEnabled => _isEnabled;
+        public float TimeScale => _timeScale;
+        public float DurationSeconds => _durationSeconds;
+        public AnimationCurve IntensityCurve => _intensityCurve;
+
+        internal void Normalize()
+        {
+            _timeScale = Mathf.Clamp(_timeScale, 0.05f, 1f);
+            _durationSeconds = Mathf.Max(0f, _durationSeconds);
+            _intensityCurve ??= CreateDefaultIntensityCurve();
+        }
+
+        internal void Validate(List<string> errors)
+        {
+            if (_timeScale < 0.05f || _timeScale > 1f)
+            {
+                errors.Add("Goal Slow Motion/TimeScale must be between 0.05 and 1.");
+            }
+
+            RequirePositive(errors, "Goal Slow Motion/DurationSeconds", _durationSeconds);
+            if (_intensityCurve == null || _intensityCurve.length < 2)
+            {
+                errors.Add("Goal Slow Motion/IntensityCurve requires at least two keys.");
+                return;
+            }
+
+            Keyframe firstKey = _intensityCurve.keys[0];
+            Keyframe lastKey = _intensityCurve.keys[_intensityCurve.length - 1];
+            if (firstKey.time > 0f || lastKey.time < 1f)
+            {
+                errors.Add("Goal Slow Motion/IntensityCurve must cover normalized time 0 to 1.");
+            }
+        }
+
+        static AnimationCurve CreateDefaultIntensityCurve()
+        {
+            return new AnimationCurve(
+                new Keyframe(0f, 0f),
+                new Keyframe(0.12f, 1f),
+                new Keyframe(0.7f, 1f),
+                new Keyframe(1f, 0f));
+        }
     }
 
     [Serializable]

@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public class EnemySpawnManager : MonoBehaviour
@@ -58,6 +57,7 @@ public class EnemySpawnManager : MonoBehaviour
             );
 
             GameObject enemy = Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
+            AttachSlowMotionState(enemy);
             _spawnedEnemies.Add(enemy);
 
             if (GameManager.Instance != null)
@@ -65,6 +65,23 @@ public class EnemySpawnManager : MonoBehaviour
                 int enemyCount = enemyPrefab.transform.childCount;
                 GameManager.Instance.AddTotalEnemy(enemyCount);
             }
+        }
+    }
+
+    private static void AttachSlowMotionState(GameObject enemyGroup)
+    {
+        EnemyGroupSlowMotionState slowMotionState =
+            enemyGroup.GetComponent<EnemyGroupSlowMotionState>();
+        if (slowMotionState == null)
+        {
+            slowMotionState = enemyGroup.AddComponent<EnemyGroupSlowMotionState>();
+        }
+
+        EnemyKnockbackController[] enemies =
+            enemyGroup.GetComponentsInChildren<EnemyKnockbackController>(true);
+        for (int i = 0; i < enemies.Length; i++)
+        {
+            enemies[i].SetGroupSlowMotionState(slowMotionState);
         }
     }
 
