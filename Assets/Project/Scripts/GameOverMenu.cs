@@ -11,8 +11,10 @@ public class GameOverMenu : MonoBehaviour
 {
     [FormerlySerializedAs("restartSceneName")]
     [SerializeField, SceneDropdown] string _restartSceneName = "Game";
+    [SerializeField, SceneDropdown] string _stageSelectSceneName = "StageSelectScene";
     [SerializeField, SceneDropdown] string _titleSceneName = "TitleScene";
     GameOverMenuView _menuView;
+    bool _isTransitioning;
 
     void Awake()
     {
@@ -33,23 +35,43 @@ public class GameOverMenu : MonoBehaviour
         }
 
         _menuView.RestartButton.onClick.RemoveListener(Restart);
+        _menuView.StageSelectButton.onClick.RemoveListener(OpenStageSelect);
         _menuView.QuitButton.onClick.RemoveListener(Quit);
     }
 
     public void Restart()
     {
-        PauseManager.ResetPauseState();
-
         // ミカより：リスタート先は通常プレイ用のGameシーン
-        SceneManager.LoadScene(_restartSceneName);
+        TryLoadScene(_restartSceneName);
+    }
+
+    public void OpenStageSelect()
+    {
+        TryLoadScene(_stageSelectSceneName);
     }
 
     public void Quit()
     {
-        PauseManager.ResetPauseState();
-
         // ミカより：ゲームオーバー画面からタイトルへ戻す
-        SceneManager.LoadScene(_titleSceneName);
+        TryLoadScene(_titleSceneName);
+    }
+
+    void TryLoadScene(string sceneName)
+    {
+        if (_isTransitioning)
+        {
+            return;
+        }
+
+        if (string.IsNullOrEmpty(sceneName))
+        {
+            Debug.LogError("GameOverMenu: target scene name is empty.", this);
+            return;
+        }
+
+        _isTransitioning = true;
+        PauseManager.ResetPauseState();
+        SceneManager.LoadScene(sceneName);
     }
 
     void CreateMenuFromPrefab()
@@ -76,6 +98,7 @@ public class GameOverMenu : MonoBehaviour
         }
 
         _menuView.RestartButton.onClick.AddListener(Restart);
+        _menuView.StageSelectButton.onClick.AddListener(OpenStageSelect);
         _menuView.QuitButton.onClick.AddListener(Quit);
         SoundManager.Instance?.RegisterUiRoot(_menuView.gameObject);
     }
