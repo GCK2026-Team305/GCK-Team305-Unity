@@ -18,6 +18,7 @@ public static class GameOverMenuRuntimeSmoke
     const string GAME_OVER_SCENE_NAME = "GameOver";
     const string GAME_SCENE_NAME = "Game";
     const string RESULT_SCENE_NAME = "ResultScene";
+    const string STAGE_SELECT_SCENE_NAME = "StageSelectScene";
     const string TITLE_SCENE_NAME = "TitleScene";
     const float SCENE_LOAD_TIMEOUT = 20f;
 
@@ -51,6 +52,20 @@ public static class GameOverMenuRuntimeSmoke
 
     sealed class Runner : MonoBehaviour
     {
+        bool _isTrackingSceneLoads;
+        int _trackedSingleSceneLoadCount;
+        string _lastTrackedSceneName;
+
+        void OnEnable()
+        {
+            SceneManager.sceneLoaded += HandleSceneLoaded;
+        }
+
+        void OnDisable()
+        {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+        }
+
         IEnumerator Start()
         {
             yield return null;
@@ -59,7 +74,12 @@ public static class GameOverMenuRuntimeSmoke
             try
             {
                 GameOverMenuView menuView = ValidateMenuState("initial load");
+                GameOverMenu menu = GetMenuController("initial load");
+                BeginSceneLoadTracking();
                 SubmitRestart(menuView);
+                menu.Restart();
+                menu.OpenStageSelect();
+                menu.Quit();
             }
             catch (Exception exception)
             {
@@ -68,9 +88,13 @@ public static class GameOverMenuRuntimeSmoke
             }
 
             yield return WaitForScene(GAME_SCENE_NAME);
-            if (!IsExpectedSceneActive(GAME_SCENE_NAME))
+            try
             {
-                Fail(new InvalidOperationException("Restart did not load the Game scene."));
+                ValidateTrackedSceneLoad(GAME_SCENE_NAME, "Restart");
+            }
+            catch (Exception exception)
+            {
+                Fail(exception);
                 yield break;
             }
 
@@ -131,7 +155,44 @@ public static class GameOverMenuRuntimeSmoke
                     "Game Over BGM did not continue into the Game Over scene."
                 );
                 GameOverMenuView reopenedMenuView = ValidateMenuState("reopened scene");
-                SubmitQuit(reopenedMenuView);
+                GameOverMenu reopenedMenu = GetMenuController("reopened scene");
+                BeginSceneLoadTracking();
+                SubmitStageSelect(reopenedMenuView);
+                reopenedMenu.OpenStageSelect();
+                reopenedMenu.Quit();
+                reopenedMenu.Restart();
+            }
+            catch (Exception exception)
+            {
+                Fail(exception);
+                yield break;
+            }
+
+            yield return WaitForScene(STAGE_SELECT_SCENE_NAME);
+            try
+            {
+                ValidateTrackedSceneLoad(STAGE_SELECT_SCENE_NAME, "Stage Select");
+                SceneManager.LoadScene(GAME_OVER_SCENE_NAME);
+            }
+            catch (Exception exception)
+            {
+                Fail(exception);
+                yield break;
+            }
+
+            yield return WaitForScene(GAME_OVER_SCENE_NAME);
+            yield return null;
+            yield return null;
+
+            try
+            {
+                GameOverMenuView finalMenuView = ValidateMenuState("second reopened scene");
+                GameOverMenu finalMenu = GetMenuController("second reopened scene");
+                BeginSceneLoadTracking();
+                SubmitQuit(finalMenuView);
+                finalMenu.Quit();
+                finalMenu.Restart();
+                finalMenu.OpenStageSelect();
             }
             catch (Exception exception)
             {
@@ -142,7 +203,7 @@ public static class GameOverMenuRuntimeSmoke
             yield return WaitForScene(TITLE_SCENE_NAME);
             try
             {
-                Require(IsExpectedSceneActive(TITLE_SCENE_NAME), "Quit did not load the Title scene.");
+                ValidateTrackedSceneLoad(TITLE_SCENE_NAME, "Quit");
                 Debug.Log("GAME_OVER_MENU_RUNTIME_SMOKE: PASS");
                 ExitEditor(0);
             }
@@ -150,6 +211,38 @@ public static class GameOverMenuRuntimeSmoke
             {
                 Fail(exception);
             }
+        }
+
+        void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (!_isTrackingSceneLoads || mode != LoadSceneMode.Single)
+            {
+                return;
+            }
+
+            _trackedSingleSceneLoadCount++;
+            _lastTrackedSceneName = scene.name;
+        }
+
+        void BeginSceneLoadTracking()
+        {
+            _trackedSingleSceneLoadCount = 0;
+            _lastTrackedSceneName = null;
+            _isTrackingSceneLoads = true;
+        }
+
+        void ValidateTrackedSceneLoad(string expectedSceneName, string actionName)
+        {
+            _isTrackingSceneLoads = false;
+            Require(
+                IsExpectedSceneActive(expectedSceneName),
+                $"{actionName} did not load the {expectedSceneName} scene."
+            );
+            Require(
+                _trackedSingleSceneLoadCount == 1 && _lastTrackedSceneName == expectedSceneName,
+                $"{actionName} loaded {_trackedSingleSceneLoadCount} single scenes; " +
+                $"last destination was {_lastTrackedSceneName ?? "<none>"}."
+            );
         }
 
         static IEnumerator WaitForScene(string sceneName)
@@ -210,37 +303,51 @@ public static class GameOverMenuRuntimeSmoke
                 $"Game Over {context} did not select Restart initially."
             );
             Require(menuView.RestartButton.interactable, $"Game Over {context} Restart is not interactable.");
+            Require(menuView.StageSelectButton.interactable, $"Game Over {context} Stage Select is not interactable.");
             Require(menuView.QuitButton.interactable, $"Game Over {context} Quit is not interactable.");
             Require(
                 menuView.RestartButton.GetComponent<CommonButtonStateController>() != null &&
+                menuView.StageSelectButton.GetComponent<CommonButtonStateController>() != null &&
                 menuView.QuitButton.GetComponent<CommonButtonStateController>() != null,
                 $"Game Over {context} is missing common button-state controllers."
             );
 
             Navigation restartNavigation = menuView.RestartButton.navigation;
+            Navigation stageSelectNavigation = menuView.StageSelectButton.navigation;
             Navigation quitNavigation = menuView.QuitButton.navigation;
             Require(
                 restartNavigation.mode == Navigation.Mode.Explicit &&
                 restartNavigation.selectOnUp == menuView.QuitButton &&
-                restartNavigation.selectOnDown == menuView.QuitButton,
+                restartNavigation.selectOnDown == menuView.StageSelectButton,
                 $"Game Over {context} Restart navigation is invalid."
             );
             Require(
+                stageSelectNavigation.mode == Navigation.Mode.Explicit &&
+                stageSelectNavigation.selectOnUp == menuView.RestartButton &&
+                stageSelectNavigation.selectOnDown == menuView.QuitButton,
+                $"Game Over {context} Stage Select navigation is invalid."
+            );
+            Require(
                 quitNavigation.mode == Navigation.Mode.Explicit &&
-                quitNavigation.selectOnUp == menuView.RestartButton &&
+                quitNavigation.selectOnUp == menuView.StageSelectButton &&
                 quitNavigation.selectOnDown == menuView.RestartButton,
                 $"Game Over {context} Quit navigation is invalid."
             );
 
             MoveSelection(menuView.RestartButton.gameObject, MoveDirection.Down);
             Require(
-                EventSystem.current.currentSelectedGameObject == menuView.QuitButton.gameObject,
-                $"Game Over {context} controller Down did not select Quit."
+                EventSystem.current.currentSelectedGameObject == menuView.StageSelectButton.gameObject,
+                $"Game Over {context} controller Down did not select Stage Select."
             );
-            MoveSelection(menuView.QuitButton.gameObject, MoveDirection.Up);
+            MoveSelection(menuView.StageSelectButton.gameObject, MoveDirection.Down);
+            Require(
+                EventSystem.current.currentSelectedGameObject == menuView.QuitButton.gameObject,
+                $"Game Over {context} second controller Down did not select Quit."
+            );
+            MoveSelection(menuView.QuitButton.gameObject, MoveDirection.Down);
             Require(
                 EventSystem.current.currentSelectedGameObject == menuView.RestartButton.gameObject,
-                $"Game Over {context} controller Up did not return to Restart."
+                $"Game Over {context} controller Down did not wrap to Restart."
             );
 
             ValidateSprite("GameTitle", context);
@@ -269,6 +376,16 @@ public static class GameOverMenuRuntimeSmoke
             );
         }
 
+        static void SubmitStageSelect(GameOverMenuView menuView)
+        {
+            BaseEventData submitEventData = new BaseEventData(EventSystem.current);
+            ExecuteEvents.Execute(
+                menuView.StageSelectButton.gameObject,
+                submitEventData,
+                ExecuteEvents.submitHandler
+            );
+        }
+
         static void SubmitQuit(GameOverMenuView menuView)
         {
             BaseEventData submitEventData = new BaseEventData(EventSystem.current);
@@ -277,6 +394,15 @@ public static class GameOverMenuRuntimeSmoke
                 submitEventData,
                 ExecuteEvents.submitHandler
             );
+        }
+
+        static GameOverMenu GetMenuController(string context)
+        {
+            GameOverMenu menu = UnityEngine.Object.FindFirstObjectByType<GameOverMenu>(
+                FindObjectsInactive.Include
+            );
+            Require(menu != null, $"Game Over {context} has no menu controller.");
+            return menu;
         }
 
         static void StartResultGuardScenario()
