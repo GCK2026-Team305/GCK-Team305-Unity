@@ -806,6 +806,8 @@ public sealed class GameplayTuning : ScriptableObject
         float _middleTimeScale = 0.7f;
         [SerializeField, Range(0f, 1f), InspectorName("Time Scale"), Tooltip("ヒットストップの強度でTimeScaleを決定する。")]
         float _highTimeScale = 1.0f;
+        [SerializeField, Min(0f), InspectorName("カメラを揺らす強度"), Tooltip("ヒットストップ時のカメラの揺れの強さ。")]
+        float _cameraShakePow = 1f;
         public bool Enabled => _enabled;
         public float MaxDurationSeconds => _maxDurationSeconds;
         public float TriggerDistanceMeters => _triggerDistanceMeters;
@@ -815,6 +817,7 @@ public sealed class GameplayTuning : ScriptableObject
         public float LowTimeScale => _lowTimeScale;
         public float MiddleTimeScale => _middleTimeScale;
         public float HighTimeScale => _highTimeScale;
+        public float CameraShakePow => _cameraShakePow;
         internal void Normalize()
         {
             _maxDurationSeconds = Mathf.Max(0f, _maxDurationSeconds);
