@@ -184,7 +184,7 @@ MonoBehaviour:
     _breakthrough:
       _repeatContactDelay: 5
     _hitStop:
-      _enabled: 0
+      _enabled: 1
       _maxDurationSeconds: 0.03
       _triggerDistanceMeters: 3
       _lowSpeed: 0
@@ -193,6 +193,7 @@ MonoBehaviour:
       _lowTimeScale: 0.5
       _middleTimeScale: 0.7
       _highTimeScale: 1
+      _cameraShakePow: 0.1
     _knockback:
       _ragdollTotalMass: 35
       _ragdollBaseRadius: 0.055
