@@ -44,20 +44,18 @@ public static class GameplayTuningRuntimeSmoke
 
             try
             {
-                RuntimeState state = ValidateRuntimeState();
-                if (!state.IsHitStopEnabled)
-                {
-                    Debug.Log("GAMEPLAY_TUNING_RUNTIME_SMOKE: HitStop overlap checks skipped because Enemy/HitStop is disabled in gameplay tuning.");
-                    Debug.Log("GAMEPLAY_TUNING_RUNTIME_SMOKE: PASS");
-                    ExitEditor(0);
-                    yield break;
-                }
+                GameplaySlowMotion.ResetTimeScale();
+                ValidateEnemyGroupSlowMotionState();
 
-                state.HitStop.Play(0.05f);
-                Require(Mathf.Approximately(Time.timeScale, 0f), "HitStop did not set Time.timeScale to zero.");
-                Require(GameplaySlowMotion.IsHitStopActive, "GameplaySlowMotion did not enter HitStop state.");
+                AnimationCurve testCurve = AnimationCurve.Constant(0f, 1f, 1f);
+                GameplaySlowMotion.Play(0.5f, 0.5f, 0f, 0f);
+                Require(
+                    GameplaySlowMotion.TryPlayGoalClear(0.4f, 2f, testCurve),
+                    "Goal clear slow-motion request was rejected.");
+                Require(GameplaySlowMotion.IsGoalClearActive, "Goal clear slow motion did not become active.");
 
-                GameplaySlowMotion.Play(0.5f, 0.12f, 0f, 0f);
+                GameplaySlowMotion.Play(0.2f, 0.5f, 0f, 0f);
+                GameplaySlowMotion.PlayHitStop(0.1f, 0f);
             }
             catch (Exception exception)
             {
@@ -65,12 +63,29 @@ public static class GameplayTuningRuntimeSmoke
                 yield break;
             }
 
-            yield return new WaitForSecondsRealtime(0.08f);
+            yield return new WaitForSecondsRealtime(0.04f);
 
             try
             {
-                Require(!GameplaySlowMotion.IsHitStopActive, "HitStop did not finish after its realtime duration.");
-                Require(Mathf.Approximately(Time.timeScale, 0.5f), "Slow-motion requested during HitStop did not start afterwards.");
+                Require(GameplaySlowMotion.IsGoalClearActive, "Enemy slow motion or HitStop interrupted goal clear slow motion.");
+                Require(Mathf.Approximately(Time.timeScale, 0.4f), "Goal clear slow motion lost its configured Time.timeScale.");
+
+                GameplaySlowMotion.ResetTimeScale();
+                Require(!GameplaySlowMotion.IsGoalClearActive, "Goal clear slow motion stayed active after skip/reset.");
+                Require(Mathf.Approximately(Time.timeScale, 1f), "Goal clear skip/reset did not restore Time.timeScale.");
+                Require(Mathf.Approximately(Time.fixedDeltaTime, expectedFixedDeltaTime), "Goal clear skip/reset did not restore Time.fixedDeltaTime.");
+
+                Require(
+                    GameplaySlowMotion.TryPlayGoalClear(0.4f, 2f, AnimationCurve.Constant(0f, 1f, 1f)),
+                    "Goal clear slow-motion request was rejected before transition reset.");
+                PauseManager.ResetPauseState();
+                Require(!GameplaySlowMotion.IsGoalClearActive, "Scene transition reset left goal clear slow motion active.");
+                Require(Mathf.Approximately(Time.timeScale, 1f), "Scene transition reset did not restore Time.timeScale.");
+                Require(Mathf.Approximately(Time.fixedDeltaTime, expectedFixedDeltaTime), "Scene transition reset did not restore Time.fixedDeltaTime.");
+
+                Require(
+                    GameplaySlowMotion.TryPlayGoalClear(0.4f, 0.06f, AnimationCurve.Constant(0f, 1f, 1f)),
+                    "Goal clear slow-motion request was rejected before the completion check.");
             }
             catch (Exception exception)
             {
@@ -78,7 +93,67 @@ public static class GameplayTuningRuntimeSmoke
                 yield break;
             }
 
-            yield return new WaitForSecondsRealtime(0.15f);
+            yield return new WaitForSecondsRealtime(0.2f);
+            yield return null;
+
+            try
+            {
+                Require(!GameplaySlowMotion.IsGoalClearActive, "Goal clear slow motion did not finish after its realtime duration.");
+                Require(Mathf.Approximately(Time.timeScale, 1f), "Goal clear completion did not restore Time.timeScale.");
+                Require(Mathf.Approximately(Time.fixedDeltaTime, expectedFixedDeltaTime), "Goal clear completion did not restore Time.fixedDeltaTime.");
+                Debug.Log("ISSUE_148_214_RUNTIME_SMOKE: PASS");
+            }
+            catch (Exception exception)
+            {
+                Fail(exception);
+                yield break;
+            }
+
+            RuntimeState state;
+            try
+            {
+                state = ValidateRuntimeState();
+            }
+            catch (Exception exception)
+            {
+                Fail(exception);
+                yield break;
+            }
+
+            if (state.IsHitStopEnabled)
+            {
+                try
+                {
+                    state.HitStop.Play(0.05f);
+                    Require(Mathf.Approximately(Time.timeScale, 0f), "HitStop did not set Time.timeScale to zero.");
+                    Require(GameplaySlowMotion.IsHitStopActive, "GameplaySlowMotion did not enter HitStop state.");
+                    GameplaySlowMotion.Play(0.5f, 0.12f, 0f, 0f);
+                }
+                catch (Exception exception)
+                {
+                    Fail(exception);
+                    yield break;
+                }
+
+                yield return new WaitForSecondsRealtime(0.08f);
+
+                try
+                {
+                    Require(!GameplaySlowMotion.IsHitStopActive, "HitStop did not finish after its realtime duration.");
+                    Require(Mathf.Approximately(Time.timeScale, 0.5f), "Slow-motion requested during HitStop did not start afterwards.");
+                }
+                catch (Exception exception)
+                {
+                    Fail(exception);
+                    yield break;
+                }
+
+                yield return new WaitForSecondsRealtime(0.15f);
+            }
+            else
+            {
+                Debug.Log("GAMEPLAY_TUNING_RUNTIME_SMOKE: HitStop overlap checks skipped because Enemy/HitStop is disabled in gameplay tuning.");
+            }
 
             try
             {
@@ -103,6 +178,29 @@ public static class GameplayTuningRuntimeSmoke
 
             public HitStopController HitStop { get; }
             public bool IsHitStopEnabled { get; }
+        }
+
+        static void ValidateEnemyGroupSlowMotionState()
+        {
+            GameObject firstGroup = new GameObject("EnemyGroupSlowMotionStateSmoke1");
+            GameObject secondGroup = new GameObject("EnemyGroupSlowMotionStateSmoke2");
+
+            try
+            {
+                EnemyGroupSlowMotionState firstState =
+                    firstGroup.AddComponent<EnemyGroupSlowMotionState>();
+                EnemyGroupSlowMotionState secondState =
+                    secondGroup.AddComponent<EnemyGroupSlowMotionState>();
+
+                Require(firstState.TryBeginSlowMotion(), "The first enemy in a group could not start slow motion.");
+                Require(!firstState.TryBeginSlowMotion(), "A second enemy in the same group restarted slow motion.");
+                Require(secondState.TryBeginSlowMotion(), "A separate enemy group did not receive an independent slow-motion state.");
+            }
+            finally
+            {
+                UnityEngine.Object.Destroy(firstGroup);
+                UnityEngine.Object.Destroy(secondGroup);
+            }
         }
 
         static RuntimeState ValidateRuntimeState()
@@ -154,6 +252,13 @@ public static class GameplayTuningRuntimeSmoke
             Require(proximity != null, "Runtime HUD has no EnemyProximitySensor.");
             Require(hitStop != null, "GameManager has no HitStopController.");
             Require(preHit != null, "Enemy prefab has no PreHit component.");
+            Require(tuning.GoalSlowMotion != null, "Gameplay tuning has no Goal Slow Motion settings.");
+            Require(tuning.GoalSlowMotion.IsEnabled, "Goal clear slow motion is disabled in gameplay tuning.");
+            Require(tuning.GoalSlowMotion.DurationSeconds > 0f, "Goal clear slow-motion duration must be positive.");
+            Require(
+                tuning.GoalSlowMotion.IntensityCurve != null &&
+                tuning.GoalSlowMotion.IntensityCurve.length >= 2,
+                "Goal clear slow-motion intensity curve is missing.");
             Require(bike.GetComponent<BikeWheelDustController>() != null, "Rear-wheel dust bootstrap did not attach its controller.");
             Require(exhaust.EffectRootCount == 2, "Bike exhaust flame must bind exactly two effect roots.");
             Require(exhaust.ParticleSystemCount >= 2, "Bike exhaust flame effects contain fewer than two ParticleSystems.");

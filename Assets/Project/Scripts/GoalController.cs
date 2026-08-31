@@ -18,15 +18,28 @@ public class GoalController : MonoBehaviour
 
     // 二重でゴール処理が走らないようにするためのフラグ
     bool _hasReachedGoal = false;
+    bool _hasTransitionedToResult;
+    GameplayTuning.GoalSlowMotionSettings _goalSlowMotionSettings;
 
-    public bool HasReachedGoal=>_hasReachedGoal;
+    public bool HasReachedGoal => _hasReachedGoal;
+
+    private void Awake()
+    {
+        if (GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning))
+        {
+            _goalSlowMotionSettings = gameplayTuning.GoalSlowMotion;
+        }
+    }
 
     private void OnTriggerEnter(Collider other)
     {
-        if (_hasReachedGoal) return;
+        if (_hasReachedGoal)
+        {
+            return;
+        }
 
         // プレイヤーがゴール用のコライダーに接触したか判定
-        if(other.CompareTag(_playerTag))
+        if (other.CompareTag(_playerTag))
         {
             BikeController bike = other.GetComponent<BikeController>();
             if (bike != null && GameManager.Instance != null)
@@ -34,7 +47,7 @@ public class GoalController : MonoBehaviour
                 // 秒速(m/s)を時速(km/h)に変換してGameManagerに保存
                 float speedKmh = bike.CurrentSpeedMps * 3.6f;
                 GameManager.Instance.SetClearSpeed(speedKmh);
-                UnityEngine.Debug.Log($"ゴール時のスピード: {speedKmh:F1} km/h");
+                Debug.Log($"ゴール時のスピード: {speedKmh:F1} km/h");
             }
 
             GameManager gameManager = GameManager.Instance;
@@ -44,7 +57,7 @@ public class GoalController : MonoBehaviour
             }
 
             _hasReachedGoal = true;
-            UnityEngine.Debug.Log("ゴール到達！リザルトへ遷移します。");
+            Debug.Log("ゴール到達！クリア演出を開始します。");
 
             // 触れたオブジェクト(other)からBikeControllerを取得し、ゴール関数を呼ぶ
             other.GetComponent<BikeController>()?.OnGoalReached();
@@ -73,15 +86,72 @@ public class GoalController : MonoBehaviour
                 _resultCameraObj.SetActive(true);
             }
 
-            // GameManager経由でリザルト画面へ
-            if (gameManager != null)
-            {
-                gameManager.TransitionToResult();
-            }
-            else
-            {
-                UnityEngine.Debug.LogWarning("GameManagerが存在しません。");
-            }
+            BeginGoalSlowMotion(gameManager);
+        }
+    }
+
+    public void SkipGoalSlowMotion()
+    {
+        if (!_hasReachedGoal || _hasTransitionedToResult)
+        {
+            return;
+        }
+
+        GameplaySlowMotion.ResetTimeScale();
+        TransitionToResultOnce(GameManager.Instance);
+    }
+
+    void BeginGoalSlowMotion(GameManager gameManager)
+    {
+        bool hasStartedSlowMotion =
+            _goalSlowMotionSettings != null &&
+            _goalSlowMotionSettings.IsEnabled &&
+            GameplaySlowMotion.TryPlayGoalClear(
+                _goalSlowMotionSettings.TimeScale,
+                _goalSlowMotionSettings.DurationSeconds,
+                _goalSlowMotionSettings.IntensityCurve);
+
+        if (!hasStartedSlowMotion)
+        {
+            TransitionToResultOnce(gameManager);
+            return;
+        }
+
+        StartCoroutine(WaitForGoalSlowMotionRoutine(gameManager));
+    }
+
+    System.Collections.IEnumerator WaitForGoalSlowMotionRoutine(GameManager gameManager)
+    {
+        while (GameplaySlowMotion.IsGoalClearActive)
+        {
+            yield return null;
+        }
+
+        TransitionToResultOnce(gameManager);
+    }
+
+    void TransitionToResultOnce(GameManager gameManager)
+    {
+        if (_hasTransitionedToResult)
+        {
+            return;
+        }
+
+        if (gameManager == null)
+        {
+            Debug.LogWarning("GameManagerが存在しません。", this);
+            return;
+        }
+
+        _hasTransitionedToResult = true;
+        gameManager.TransitionToResult();
+    }
+
+    void OnDisable()
+    {
+        if (_hasReachedGoal && !_hasTransitionedToResult)
+        {
+            GameplaySlowMotion.ResetTimeScale();
         }
     }
 }

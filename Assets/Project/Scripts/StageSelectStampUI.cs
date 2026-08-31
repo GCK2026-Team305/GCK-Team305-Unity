@@ -25,12 +25,31 @@ public class StageSelectStampUI : MonoBehaviour
     [Header("スタンプの画像設定")]
     [SerializeField] private Sprite _earnedStampSprite;
     [SerializeField] private Sprite _unearnedStampSprite;
-
+    
+    [Header("スタンプの回転速度")]
+    [SerializeField] private float _rotationSpeed = -360.0f;
     private void Start()
     {
         UpdateAllStampUI();
     }
+    private void Update()
+    { 
+        // 回転処理をUpdate内に移動
+        foreach (var setting in _stageSettings)
+        {
+            if (setting.StampImages == null || setting.StampImages.Length == 0) continue;
 
+            int earnedStamps = StampDataManager.GetStamp(setting.TargetStageName);
+
+            for (int i = 0; i < setting.StampImages.Length; i++)
+            {
+                if (i < earnedStamps)
+                {
+                    setting.StampImages[i].rectTransform.Rotate(0, 0, _rotationSpeed * Time.deltaTime);
+                }
+            }
+        }
+    }
     /// <summary>
     /// 登録された全ステージのスタンプを読み込み、UIに反映する
     /// </summary>

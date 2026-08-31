@@ -1,15 +1,22 @@
 ﻿using System.Collections;
 using UnityEngine;
-using static HitStopController;
 
 public sealed class GameplaySlowMotion : MonoBehaviour
 {
+    enum SlowMotionRequestType
+    {
+        Enemy,
+        GoalClear
+    }
+
     struct SlowMotionRequest
     {
+        public SlowMotionRequestType RequestType;
         public float TargetTimeScale;
         public float Duration;
         public float FadeIn;
         public float FadeOut;
+        public AnimationCurve IntensityCurve;
     }
 
     static GameplaySlowMotion instance;
@@ -21,8 +28,10 @@ public sealed class GameplaySlowMotion : MonoBehaviour
     static bool isHitStopActive;
     static bool hasPendingSlowMotion;
     static SlowMotionRequest pendingSlowMotion;
+    static bool _isGoalClearActive;
 
     public static bool IsHitStopActive => isHitStopActive;
+    public static bool IsGoalClearActive => _isGoalClearActive;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics()
@@ -36,17 +45,19 @@ public sealed class GameplaySlowMotion : MonoBehaviour
         isHitStopActive = false;
         hasPendingSlowMotion = false;
         pendingSlowMotion = default;
+        _isGoalClearActive = false;
     }
 
     public static void Play(float targetTimeScale, float duration, float fadeIn, float fadeOut)
     {
-        if (PauseManager.IsPaused)
+        if (PauseManager.IsPaused || _isGoalClearActive)
         {
             return;
         }
 
         SlowMotionRequest request = new SlowMotionRequest
         {
+            RequestType = SlowMotionRequestType.Enemy,
             TargetTimeScale = Mathf.Clamp(targetTimeScale, 0.05f, 1f),
             Duration = Mathf.Max(0f, duration),
             FadeIn = Mathf.Max(0f, fadeIn),
@@ -67,9 +78,40 @@ public sealed class GameplaySlowMotion : MonoBehaviour
         }
     }
 
+    public static bool TryPlayGoalClear(
+        float targetTimeScale,
+        float durationSeconds,
+        AnimationCurve intensityCurve)
+    {
+        if (PauseManager.IsPaused || _isGoalClearActive || durationSeconds <= 0f)
+        {
+            return false;
+        }
+
+        GameplaySlowMotion runner = EnsureInstance();
+        if (runner == null)
+        {
+            return false;
+        }
+
+        CancelHitStop(runner);
+        hasPendingSlowMotion = false;
+        pendingSlowMotion = default;
+
+        SlowMotionRequest request = new SlowMotionRequest
+        {
+            RequestType = SlowMotionRequestType.GoalClear,
+            TargetTimeScale = Mathf.Clamp(targetTimeScale, 0.05f, 1f),
+            Duration = durationSeconds,
+            IntensityCurve = intensityCurve
+        };
+        StartSlowMotion(runner, request);
+        return true;
+    }
+
     public static void PlayHitStop(float durationSeconds, float timeScale)
     {
-        if (PauseManager.IsPaused || durationSeconds <= 0f)
+        if (PauseManager.IsPaused || _isGoalClearActive || durationSeconds <= 0f)
         {
             return;
         }
@@ -81,19 +123,15 @@ public sealed class GameplaySlowMotion : MonoBehaviour
         }
 
         CancelSlowMotion(runner);
-
-        hitStopToken++;
-        if (hitStopRoutine != null)
-        {
-            runner.StopCoroutine(hitStopRoutine);
-        }
+        CancelHitStop(runner);
 
         isHitStopActive = true;
         SetTimeScale(timeScale);
-        
+
         hitStopRoutine = runner.StartCoroutine(runner.PlayHitStopRoutine(
             hitStopToken,
-            Mathf.Max(0f, durationSeconds),timeScale));
+            Mathf.Max(0f, durationSeconds),
+            timeScale));
     }
 
     public static void ResetTimeScale()
@@ -119,6 +157,7 @@ public sealed class GameplaySlowMotion : MonoBehaviour
         isHitStopActive = false;
         hasPendingSlowMotion = false;
         pendingSlowMotion = default;
+        _isGoalClearActive = false;
         RestoreNormalTimeScale();
     }
 
@@ -138,6 +177,7 @@ public sealed class GameplaySlowMotion : MonoBehaviour
     {
         CancelSlowMotion(runner);
         slowMotionToken++;
+        _isGoalClearActive = request.RequestType == SlowMotionRequestType.GoalClear;
         slowMotionRoutine = runner.StartCoroutine(runner.PlaySlowMotionRoutine(slowMotionToken, request));
     }
 
@@ -149,6 +189,20 @@ public sealed class GameplaySlowMotion : MonoBehaviour
             runner.StopCoroutine(slowMotionRoutine);
             slowMotionRoutine = null;
         }
+
+        _isGoalClearActive = false;
+    }
+
+    static void CancelHitStop(GameplaySlowMotion runner)
+    {
+        hitStopToken++;
+        if (hitStopRoutine != null)
+        {
+            runner.StopCoroutine(hitStopRoutine);
+            hitStopRoutine = null;
+        }
+
+        isHitStopActive = false;
     }
 
     IEnumerator PlayHitStopRoutine(int token, float durationSeconds, float timeScale)
@@ -195,6 +249,20 @@ public sealed class GameplaySlowMotion : MonoBehaviour
 
     IEnumerator PlaySlowMotionRoutine(int token, SlowMotionRequest request)
     {
+        if (request.RequestType == SlowMotionRequestType.GoalClear)
+        {
+            yield return PlayGoalSlowMotionRoutine(token, request);
+            if (!CanContinueSlowMotion(token))
+            {
+                yield break;
+            }
+
+            slowMotionRoutine = null;
+            _isGoalClearActive = false;
+            RestoreNormalTimeScale();
+            yield break;
+        }
+
         float fadeIn = request.FadeIn;
         float fadeOut = request.FadeOut;
         float totalFade = fadeIn + fadeOut;
@@ -206,7 +274,7 @@ public sealed class GameplaySlowMotion : MonoBehaviour
         }
 
         float startScale = Mathf.Approximately(Time.timeScale, 0f) ? 1f : Time.timeScale;
-        yield return LerpScale(token, startScale, request.TargetTimeScale, fadeIn);
+        yield return LerpScaleRoutine(token, startScale, request.TargetTimeScale, fadeIn);
         if (!CanContinueSlowMotion(token))
         {
             yield break;
@@ -226,7 +294,7 @@ public sealed class GameplaySlowMotion : MonoBehaviour
             yield break;
         }
 
-        yield return LerpScale(token, request.TargetTimeScale, 1f, fadeOut);
+        yield return LerpScaleRoutine(token, request.TargetTimeScale, 1f, fadeOut);
         if (!CanContinueSlowMotion(token))
         {
             yield break;
@@ -236,7 +304,22 @@ public sealed class GameplaySlowMotion : MonoBehaviour
         RestoreNormalTimeScale();
     }
 
-    IEnumerator LerpScale(int token, float from, float to, float duration)
+    IEnumerator PlayGoalSlowMotionRoutine(int token, SlowMotionRequest request)
+    {
+        float elapsed = 0f;
+        while (CanContinueSlowMotion(token) && elapsed < request.Duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float progress = Mathf.Clamp01(elapsed / request.Duration);
+            float intensity = request.IntensityCurve != null
+                ? Mathf.Clamp01(request.IntensityCurve.Evaluate(progress))
+                : 1f;
+            SetTimeScale(Mathf.Lerp(1f, request.TargetTimeScale, intensity));
+            yield return null;
+        }
+    }
+
+    IEnumerator LerpScaleRoutine(int token, float from, float to, float duration)
     {
         if (duration <= 0f)
         {
@@ -274,6 +357,7 @@ public sealed class GameplaySlowMotion : MonoBehaviour
         isHitStopActive = false;
         hasPendingSlowMotion = false;
         pendingSlowMotion = default;
+        _isGoalClearActive = false;
         Time.timeScale = 0f;
         Time.fixedDeltaTime = defaultFixedDeltaTime;
     }
@@ -307,6 +391,7 @@ public sealed class GameplaySlowMotion : MonoBehaviour
         isHitStopActive = false;
         hasPendingSlowMotion = false;
         pendingSlowMotion = default;
+        _isGoalClearActive = false;
 
         if (!PauseManager.IsPaused)
         {
