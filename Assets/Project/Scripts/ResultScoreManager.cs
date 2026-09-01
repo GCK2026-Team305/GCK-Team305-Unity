@@ -18,6 +18,10 @@ public class ResultScoreManager : MonoBehaviour
     [SerializeField, Tooltip("獲得できなかった時のスタンプ（グレー）")]
     private Sprite _unearnedStampSprite;
 
+    [Header("スタンプの回転速度")]
+    [SerializeField, Tooltip("スタンプの回転速度（度/秒）")]
+    private float _rotationSpeed = -360.0f;
+
     /// <summary>
     /// 撃破数と全敵数を受け取り、スタンプの数を計算してUIに反映する
     /// </summary>
@@ -130,5 +134,18 @@ private int CalculateStampCount(float rate)
         StampDataManager.SaveStamp(currentStageName, earnedStamps);
 
         UnityEngine.Debug.Log($"{currentStageName}のスタンプ記録を更新しました！: {earnedStamps}個");
+    }
+    public void UpdateStamp(int defeatedCount, int totalEnemyCount)
+    {
+        int earnedStamps = 0;
+        if (totalEnemyCount > 0)
+        {
+            float killRate = (float)defeatedCount / totalEnemyCount;
+            earnedStamps = CalculateStampCount(killRate);
+        }
+        for (int i = 0; i < earnedStamps; i++)
+        {
+            _stampImages[i].rectTransform.Rotate(0, 0, _rotationSpeed * Time.deltaTime);            
+        }
     }
 }

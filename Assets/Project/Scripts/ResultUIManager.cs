@@ -135,7 +135,12 @@ public class ResultUIManager : BaseUIManager
             StartCoroutine(SlideInElementsRoutine());
         }
     }
-
+    private void Update()
+    {
+        int defeated = GameManager.Instance.DefeatedEnemyCount;
+        int total = GameManager.Instance.TotalEnemyCount;
+        _resultScoreManager.UpdateStamp(defeated, total);
+    }
     /// <summary>
     /// シーン遷移に入る際にリザルトUIを非表示にする
     /// </summary>

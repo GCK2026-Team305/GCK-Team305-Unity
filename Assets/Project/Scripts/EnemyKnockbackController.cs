@@ -36,10 +36,16 @@ public class EnemyKnockbackController : MonoBehaviour
     EnemyAttackBullet attackBullet;
     EnemyAttackMeteo attackMeteo;
     EnemyShockwaveBreakthrough shockwaveBreakthrough;
+    EnemyGroupSlowMotionState _groupSlowMotionState;
     bool isKnocked;
 
     public bool IsKnocked => isKnocked;
     public bool CanBeTargeted => !isKnocked;
+
+    public void SetGroupSlowMotionState(EnemyGroupSlowMotionState groupSlowMotionState)
+    {
+        _groupSlowMotionState = groupSlowMotionState;
+    }
 
     void Awake()
     {
@@ -299,6 +305,11 @@ public class EnemyKnockbackController : MonoBehaviour
     void BeginSlowMotion()
     {
         if (!enableSlowMotion || slowMotionDuration <= 0f)
+        {
+            return;
+        }
+
+        if (_groupSlowMotionState != null && !_groupSlowMotionState.TryBeginSlowMotion())
         {
             return;
         }

@@ -109,12 +109,14 @@ public static class GameOverMenuPrefabBuilder
         ConfigureRect(overTitleImage.rectTransform, new Vector2(270f, 260f), new Vector2(520f, 228f));
         overTitleImage.preserveAspect = true;
 
-        Button restartButton = BuildButton(root.transform, "RestartButton", "RESTART", new Vector2(0f, 20f));
-        Button quitButton = BuildButton(root.transform, "QuitButton", "QUIT", new Vector2(0f, -160f));
-        ConfigureNavigation(restartButton, quitButton);
+        Button restartButton = BuildButton(root.transform, "RestartButton", "RESTART", new Vector2(0f, 40f));
+        Button stageSelectButton = BuildButton(root.transform, "StageSelectButton", "STAGE SELECT", new Vector2(0f, -120f));
+        Button quitButton = BuildButton(root.transform, "QuitButton", "QUIT", new Vector2(0f, -280f));
+        ConfigureNavigation(restartButton, stageSelectButton, quitButton);
 
         GameOverMenuView view = root.GetComponent<GameOverMenuView>();
         SetObjectReference(view, "_restartButton", restartButton);
+        SetObjectReference(view, "_stageSelectButton", stageSelectButton);
         SetObjectReference(view, "_quitButton", quitButton);
     }
 
@@ -191,17 +193,26 @@ public static class GameOverMenuPrefabBuilder
         return labelText;
     }
 
-    static void ConfigureNavigation(Button restartButton, Button quitButton)
+    static void ConfigureNavigation(
+        Button restartButton,
+        Button stageSelectButton,
+        Button quitButton)
     {
         Navigation restartNavigation = restartButton.navigation;
         restartNavigation.mode = Navigation.Mode.Explicit;
         restartNavigation.selectOnUp = quitButton;
-        restartNavigation.selectOnDown = quitButton;
+        restartNavigation.selectOnDown = stageSelectButton;
         restartButton.navigation = restartNavigation;
+
+        Navigation stageSelectNavigation = stageSelectButton.navigation;
+        stageSelectNavigation.mode = Navigation.Mode.Explicit;
+        stageSelectNavigation.selectOnUp = restartButton;
+        stageSelectNavigation.selectOnDown = quitButton;
+        stageSelectButton.navigation = stageSelectNavigation;
 
         Navigation quitNavigation = quitButton.navigation;
         quitNavigation.mode = Navigation.Mode.Explicit;
-        quitNavigation.selectOnUp = restartButton;
+        quitNavigation.selectOnUp = stageSelectButton;
         quitNavigation.selectOnDown = restartButton;
         quitButton.navigation = quitNavigation;
     }
@@ -333,12 +344,17 @@ public static class GameOverMenuPrefabBuilder
 
         ValidateSprite(prefab.transform.Find("GameTitle"), "game_over_game.png", "Game title");
         ValidateSprite(prefab.transform.Find("OverTitle"), "game_over_over.png", "Over title");
-        ValidateButton(view.RestartButton, view.QuitButton, "RESTART");
-        ValidateButton(view.QuitButton, view.RestartButton, "QUIT");
+        ValidateButton(view.RestartButton, view.QuitButton, view.StageSelectButton, "RESTART");
+        ValidateButton(view.StageSelectButton, view.RestartButton, view.QuitButton, "STAGE SELECT");
+        ValidateButton(view.QuitButton, view.StageSelectButton, view.RestartButton, "QUIT");
         ValidateMissingScripts(prefab);
     }
 
-    static void ValidateButton(Button button, Button otherButton, string expectedLabel)
+    static void ValidateButton(
+        Button button,
+        Button upButton,
+        Button downButton,
+        string expectedLabel)
     {
         if (button == null || button.transition != Selectable.Transition.None)
         {
@@ -357,8 +373,8 @@ public static class GameOverMenuPrefabBuilder
 
         Navigation navigation = button.navigation;
         if (navigation.mode != Navigation.Mode.Explicit ||
-            navigation.selectOnUp != otherButton ||
-            navigation.selectOnDown != otherButton)
+            navigation.selectOnUp != upButton ||
+            navigation.selectOnDown != downButton)
         {
             throw new InvalidOperationException($"Game Over {expectedLabel} navigation is invalid.");
         }
