@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Net.Http.Headers;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -78,7 +79,20 @@ public class EnemyKnockbackController : MonoBehaviour
             return false;
         }
 
-        isKnocked = true;
+        EnemyKnockBackCounter counter = EnemyKnockBackCounter.Instance;
+        if (counter == null)
+        {
+            Debug.LogError("EnemyKnockBackController could not find EnemyKnockBackCounter.Instance and was disabled.", this);
+            return false;
+        }
+
+        if (!counter.CanKnockBack())
+        {
+            return false;
+        }
+
+        isKnocked = true; 
+        counter.CountKnockBack();
         Vector3 sourcePosition = source.position;
         Vector3 sourceVelocity = ResolveSourceVelocity(source, sourceSpeedMps);
         float sourceMass = sourcerb.mass;
@@ -100,6 +114,7 @@ public class EnemyKnockbackController : MonoBehaviour
         }
         GetComponent<EnemyMeshChanger>().SwitchMesh();
         Destroy(gameObject, cleanupDelay);
+        counter.DecreaseKnockBackCount();
         return true;
     }
 
