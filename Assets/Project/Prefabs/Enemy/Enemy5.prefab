@@ -90,6 +90,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _bullet: {fileID: 5131511559952221954, guid: 44d4598f31a16b54cbcc944fdd28222e, type: 3}
   offset: {x: 0, y: 0.51, z: 0}
+  _data:
+  - _bullet: {fileID: 5131511559952221954, guid: 286caec429660fc45b93801b0bc4c647, type: 3}
+    _weight: 1
 --- !u!114 &1866259260636620025
 MonoBehaviour:
   m_ObjectHideFlags: 0
