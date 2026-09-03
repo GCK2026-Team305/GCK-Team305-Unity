@@ -74,7 +74,13 @@ public class ResultUIManager : BaseUIManager
         // 最終ステージならNEXT STAGEボタンを非表示にする
         string currentSceneName = PlayerPrefs.GetString("SelectedStageScene", "");
         StageProgressStorage.MarkCleared(currentSceneName);
-        if (currentSceneName == _finalStageName)
+        string nextStageName = GetNextStageName(currentSceneName);
+        if (!string.IsNullOrEmpty(nextStageName))
+        {
+            StageProgressStorage.MarkUnlocked(nextStageName);
+        }
+
+        if (string.IsNullOrEmpty(nextStageName) || IsSameStage(currentSceneName, _finalStageName))
         {
             if (_nextStageButton != null) _nextStageButton.gameObject.SetActive(false);
         }
@@ -137,6 +143,11 @@ public class ResultUIManager : BaseUIManager
     }
     private void Update()
     {
+        if (GameManager.Instance == null || _resultScoreManager == null)
+        {
+            return;
+        }
+
         int defeated = GameManager.Instance.DefeatedEnemyCount;
         int total = GameManager.Instance.TotalEnemyCount;
         _resultScoreManager.UpdateStamp(defeated, total);
@@ -283,6 +294,11 @@ public class ResultUIManager : BaseUIManager
 
         // 現在のステージ名から、次に読み込むステージ名を取得
         string nextStage = GetNextStageName(currentSceneName);
+        if (string.IsNullOrEmpty(nextStage) || !StageProgressStorage.IsUnlocked(nextStage))
+        {
+            Debug.LogWarning($"Next stage is locked or empty: {nextStage}");
+            yield break;
+        }
 
         // 次のシーンの情報を保存して遷移
         PlayerPrefs.SetString("SelectedStageScene", nextStage);
@@ -295,7 +311,7 @@ public class ResultUIManager : BaseUIManager
     /// </summary>
     private string GetNextStageName(string currentStageName)
     {
-        switch (currentStageName)
+        switch (StageProgressStorage.NormalizeStageId(currentStageName))
         {
             //case "Stage_Proto":
             //    // Stage_Proto をクリアしたら Stage_Proto_Savanna に進む
@@ -306,19 +322,24 @@ public class ResultUIManager : BaseUIManager
             //    // 例: return "Stage_3";
             //    return _finalStageName;
 
-            case "Stage_1":
+            case "Stage_01":
                 return "Stage_2";
 
-            case "Stage_2":
+            case "Stage_02":
                 return "Stage_3"; // Stage_2 をクリアしたら Stage_3 へ
 
-            case "Stage_3":
-                return _finalStageName; // 最終ステージクリア後の遷移先
+            case "Stage_03":
+                return string.Empty; // 最終ステージ
 
             default:
-                // 該当しないステージの場合は、インスペクターで設定されているデフォルト値を返す
-                return _nextStageName;
+                return string.Empty;
         }
+    }
+
+    private bool IsSameStage(string stageNameA, string stageNameB)
+    {
+        return StageProgressStorage.NormalizeStageId(stageNameA) ==
+            StageProgressStorage.NormalizeStageId(stageNameB);
     }
 
 
