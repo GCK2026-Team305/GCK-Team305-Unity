@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Net.Http.Headers;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -78,7 +79,20 @@ public class EnemyKnockbackController : MonoBehaviour
             return false;
         }
 
-        isKnocked = true;
+        EnemyKnockBackCounter counter = EnemyKnockBackCounter.Instance;
+        if (counter == null)
+        {
+            Debug.LogError("EnemyKnockBackController could not find EnemyKnockBackCounter.Instance and was disabled.", this);
+            return false;
+        }
+
+        if (!counter.CanKnockBack())
+        {
+            return false;
+        }
+
+        isKnocked = true; 
+        counter.CountKnockBack();
         Vector3 sourcePosition = source.position;
         Vector3 sourceVelocity = ResolveSourceVelocity(source, sourceSpeedMps);
         float sourceMass = sourcerb.mass;
@@ -100,6 +114,7 @@ public class EnemyKnockbackController : MonoBehaviour
         }
         GetComponent<EnemyMeshChanger>().SwitchMesh();
         Destroy(gameObject, cleanupDelay);
+        counter.DecreaseKnockBackCount();
         return true;
     }
 
@@ -314,7 +329,37 @@ public class EnemyKnockbackController : MonoBehaviour
             return;
         }
 
-        GameplaySlowMotion.Play(slowMotionTimeScale, slowMotionDuration, slowMotionFadeIn, slowMotionFadeOut);
+        float timeScale = slowMotionTimeScale;
+        float duration = slowMotionDuration;
+        // もし最後の群れだったら、スローモーションを派手にする
+        // 最後の群れの場合はスローモーションの演出を派手にし、カメラを切り替える
+        if (_groupSlowMotionState != null && _groupSlowMotionState.IsLastGroup)
+        {
+            timeScale = 0.05f; // スピード
+            duration = 3.0f;   // 継続時間（現実の秒数）
+            // カメラが設定されていればONにし、戻すためのタイマー（コルーチン）をスタートする
+            if (_groupSlowMotionState.ActionCamera != null)
+            {
+                Debug.Log("最後の群れにヒット！カメラをONにします！");
+                _groupSlowMotionState.ActionCamera.SetActive(true);
+                // コルーチンにもカメラを渡す
+                StartCoroutine(DeactivateCameraAfterDelay(duration, _groupSlowMotionState.ActionCamera));
+            }
+            else
+            {
+                Debug.LogWarning("カメラの変数が空っぽです！"); // ← 【追加】もしカメラが渡ってきていない場合のログ
+            }
+        }
+        GameplaySlowMotion.Play(timeScale, duration, slowMotionFadeIn, slowMotionFadeOut);
+    }
+
+    private System.Collections.IEnumerator DeactivateCameraAfterDelay(float delaySeconds, GameObject cameraObj)
+    {
+        yield return new WaitForSecondsRealtime(delaySeconds);
+        if (cameraObj != null)
+        {
+            cameraObj.SetActive(false);
+        }
     }
 
     static Vector3 ResolveSourceVelocity(Transform source, float sourceSpeedMps)
