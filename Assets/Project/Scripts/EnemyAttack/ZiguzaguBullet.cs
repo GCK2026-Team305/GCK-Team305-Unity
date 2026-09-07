@@ -7,13 +7,16 @@ public class ZiguzaguBullet : Bullet
 
     float _time;
     Vector3 _direction;
+    Vector3 _forward;
+    Vector3 _angle;
 
     void Start()
     {
         Destroy(gameObject, _bulletTime);
         rb = GetComponent<Rigidbody>();
-        
-        _direction = transform.forward;
+
+        _direction = new Vector3(0, 0, -1);
+        // = new Vector3(0.0f, 1.0f, 0.0f);
 
         if (Mathf.Abs(transform.position.x) > 10f)
         {
@@ -32,15 +35,16 @@ public class ZiguzaguBullet : Bullet
         if (_time >= _ziguzaguTime)
         {
             _rotate *= -1.0f;
+            transform.rotation = Quaternion.Euler(-90.0f, _rotate, 0.0f);
             UpdateForward();
             _time = 0.0f;
         }
 
-        rb.linearVelocity = transform.forward * _bulletSpped;
+        rb.linearVelocity = _forward * _bulletSpped;
     }
 
     void UpdateForward()
     {
-        transform.forward = Quaternion.Euler(0f, _rotate, 0f) * _direction;
+        _forward = Quaternion.Euler(0f, _rotate, 0f) * _direction;
     }
 }
