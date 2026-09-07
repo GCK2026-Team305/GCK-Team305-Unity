@@ -45,6 +45,12 @@ public sealed class HitStopController : MonoBehaviour
 
     public void Play(float seconds, float timeScale = 0.0f)
     {
+        CameraShakeController cameraShake = CameraShakeController.Instance;
+        if (cameraShake == null)
+        {
+            Debug.LogError("HitStopController could not find CameraShakeController.Instance and was disabled.", this);
+            return;
+        }
         if (!enabled || _tuning == null || !_tuning.Enabled)
         {
             return;
@@ -62,6 +68,8 @@ public sealed class HitStopController : MonoBehaviour
             Mathf.Lerp(0.65f, 1f, strength),
             Mathf.Lerp(0.9f, 1.15f, strength)
         );
+        cameraShake.Play(duration, _tuning.CameraShakePow);
+
         GameplaySlowMotion.PlayHitStop(duration, timeScale);
     }
 }

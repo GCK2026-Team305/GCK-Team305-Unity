@@ -273,7 +273,7 @@ public static class GameplayTuningRuntimeSmoke
             Require(Mathf.Approximately(tuning.Bike.Exhaust.StartSpeedMps, 1.5f), "Bike exhaust start speed was not migrated to gameplay tuning.");
             Require(Mathf.Approximately(tuning.Bike.Exhaust.FullIntensitySpeedMps, 35f), "Bike exhaust full-intensity speed was not migrated to gameplay tuning.");
             Require(Mathf.Approximately(tuning.Bike.Exhaust.InvincibleEmissionMultiplier, 2f), "Bike exhaust invincible emission multiplier was not migrated to gameplay tuning.");
-            Require(Mathf.Approximately(tuning.Bike.Exhaust.InvincibleThicknessMultiplier, 1.2f), "Bike exhaust invincible thickness multiplier was not migrated to gameplay tuning.");
+            Require(Mathf.Approximately(tuning.Bike.Exhaust.InvincibleThicknessMultiplier, 1.5f), "Bike exhaust invincible thickness multiplier was not migrated to gameplay tuning.");
             Require(Mathf.Approximately(tuning.Bike.Exhaust.InvincibleLengthMultiplier, 1.4f), "Bike exhaust invincible length multiplier was not migrated to gameplay tuning.");
             Require(Mathf.Approximately(shockwave.RequiredSpeedKmh, tuning.Player.Shockwave.RequiredSpeedKmh), "Shockwave threshold does not come from gameplay tuning.");
             Require(Mathf.Approximately(proximity.CautionDistance, tuning.Enemy.Proximity.CautionDistance), "Enemy caution distance does not come from gameplay tuning.");

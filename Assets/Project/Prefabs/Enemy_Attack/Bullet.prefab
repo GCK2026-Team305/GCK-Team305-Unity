@@ -12,10 +12,10 @@ GameObject:
   - component: {fileID: 930824180323871520}
   - component: {fileID: 5103337130556286220}
   - component: {fileID: 4067512860271184928}
-  - component: {fileID: 62300936147281229}
   - component: {fileID: 1147967482272211831}
   - component: {fileID: 3515977262958475957}
   - component: {fileID: -3788854585508143935}
+  - component: {fileID: 1629691329319703113}
   m_Layer: 11
   m_Name: Bullet
   m_TagString: Untagged
@@ -112,19 +112,6 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &62300936147281229
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1495023940236055423}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4c3c5adcaac5bbc41a3e9389724ac4dc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _hitEffect: {fileID: 5942996845154224259, guid: 943b54a7cc52f4746ae3b8afe6323fa7, type: 3}
 --- !u!54 &1147967482272211831
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -283,3 +270,18 @@ MonoBehaviour:
   _Length: 300
   _PreviewTime: 1
   _LinePreviewPrefab: {fileID: 2458734709391478448, guid: 3e24b4dded3371f4c92040b32a72cecd, type: 3}
+--- !u!114 &1629691329319703113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1495023940236055423}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d903cfeccf32404ebf797f6e2e45e89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _hitEffect: {fileID: 0}
+  _ziguzaguTime: 1
+  _rotate: 45

@@ -73,6 +73,7 @@ public class ResultUIManager : BaseUIManager
 
         // 最終ステージならNEXT STAGEボタンを非表示にする
         string currentSceneName = PlayerPrefs.GetString("SelectedStageScene", "");
+        StageProgressStorage.MarkCleared(currentSceneName);
         if (currentSceneName == _finalStageName)
         {
             if (_nextStageButton != null) _nextStageButton.gameObject.SetActive(false);

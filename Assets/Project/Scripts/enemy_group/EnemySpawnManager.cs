@@ -18,6 +18,9 @@ public class EnemySpawnManager : MonoBehaviour
 
     GoalController _goal;
 
+    // シーン上の演出カメラを登録するための変数
+    [SerializeField] private GameObject _actionCamera;
+
     private void Start()
     {
         _goal = GameObject.FindAnyObjectByType<GoalController>();
@@ -59,6 +62,18 @@ public class EnemySpawnManager : MonoBehaviour
             GameObject enemy = Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
             AttachSlowMotionState(enemy);
             _spawnedEnemies.Add(enemy);
+
+            // i が最後のインデックスなら、最後の群れとしてフラグを立てる
+            if (i == _enemyPrefabs.Count - 1)
+            {
+                EnemyGroupSlowMotionState slowMotionState = enemy.GetComponent<EnemyGroupSlowMotionState>();
+                if (slowMotionState != null)
+                {
+                    slowMotionState.IsLastGroup = true;
+                    // マネージャーが持っているカメラを渡す
+                    slowMotionState.ActionCamera = _actionCamera;
+                }
+            }
 
             if (GameManager.Instance != null)
             {

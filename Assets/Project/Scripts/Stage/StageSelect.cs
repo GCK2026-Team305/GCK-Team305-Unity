@@ -49,6 +49,12 @@ public class StageSelect : MonoBehaviour
             return;
         }
 
+        if (!StageProgressStorage.IsUnlocked(stageSceneName))
+        {
+            Debug.Log($"Stage is locked and cannot be selected: {stageSceneName}");
+            return;
+        }
+
         PlayerPrefs.SetString(SelectedStageKey, stageSceneName);
         PlayerPrefs.Save();
         SceneManager.LoadScene(gameSceneName);
