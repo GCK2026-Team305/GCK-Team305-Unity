@@ -1496,6 +1496,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Enemy4
       objectReference: {fileID: 0}
+    - target: {fileID: 5389058674924344981, guid: bf4b3068c24a9fe4c8dec7a3548b6d1f, type: 3}
+      propertyPath: _bullet
+      value: 
+      objectReference: {fileID: 5131511559952221954, guid: e670f6cdf1a165b4f8333488d557c2a2, type: 3}
     - target: {fileID: 6166050978200771324, guid: bf4b3068c24a9fe4c8dec7a3548b6d1f, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

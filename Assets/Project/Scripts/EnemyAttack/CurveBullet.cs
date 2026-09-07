@@ -3,8 +3,8 @@ using UnityEngine.UIElements;
 
 public class CurveBullet : Bullet
 {
-    [SerializeField] float _curveTime;
-    [SerializeField] float _rotate = 1.0f;
+    [SerializeField] float _curveTime = 0.0f;
+    [SerializeField] float _rotate = 0.1f;
 
     BikeController _bike;
     Vector3 _baseDirection;
@@ -26,7 +26,7 @@ public class CurveBullet : Bullet
             enabled = false;
         }
 
-        _baseDirection = transform.forward;
+        _baseDirection = new Vector3(0.0f,0.0f,-1.0f);
     }
 
     protected override void FixedUpdate()
@@ -44,14 +44,15 @@ public class CurveBullet : Bullet
         if (distance == 0.0f)
             distance = Mathf.Epsilon;
 
-        float closingSpeed = Mathf.Max(0.01f, bikeSpeed + _bulletSpped);
-        float bulletReachTime = distance / closingSpeed;
+        float Speed = Mathf.Max(0.01f, bikeSpeed + _bulletSpped);
+        float bulletReachTime = distance / Speed;
 
         if(_curveTime < bulletReachTime)
         {
             _angle += _rotate;
-            transform.forward = Quaternion.Euler(0f, _angle, 0f) * _baseDirection;
-            rb.linearVelocity = transform.forward * _bulletSpped;
+            Vector3 forward = Quaternion.Euler(0f, _angle, 0f) * _baseDirection;
+            transform.rotation = Quaternion.Euler(-90.0f, _angle, 0.0f);
+            rb.linearVelocity = forward * _bulletSpped;
         }
         else
         {
