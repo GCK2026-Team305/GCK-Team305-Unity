@@ -3,20 +3,22 @@
 public class Barricade : MonoBehaviour
 {
     [SerializeField] private float shatterDuration = 1.0f;
-    [SerializeField] private float impactRadius = 3.0f;
+    [SerializeField] private float impactRadius = 15.0f; // 親全体を巻き込めるよう少し大きめを推奨
 
-    private Material targetMaterial;
+    private Material[] targetMaterials;
     private bool isShattering = false;
     private float currentProgress = 0f;
 
     private void Start()
     {
-        // 描画インスタンス用にMaterialを取得
-        Renderer renderer = GetComponent<Renderer>();
-        if (renderer != null)
+        // 親（自分）配下にある「全子パーツ」のRendererからマテリアルを一括取得
+        Renderer[] renderers = GetComponentsInChildren<Renderer>();
+        targetMaterials = new Material[renderers.Length];
+
+        for (int i = 0; i < renderers.Length; i++)
         {
-            targetMaterial = renderer.material;
-            targetMaterial.SetFloat("_Radius", impactRadius);
+            targetMaterials[i] = renderers[i].material;
+            targetMaterials[i].SetFloat("_Radius", impactRadius);
         }
     }
 
@@ -24,9 +26,10 @@ public class Barricade : MonoBehaviour
     {
         if (isShattering) return;
 
-        // Playerタグを持ったオブジェクトとの接触判定
+        // 親の Box Collider に Player が触れた時
         if (other.CompareTag("Player"))
         {
+            // 接触位置（またはプレイヤーの位置）を取得
             Vector3 contactPoint = other.ClosestPoint(transform.position);
             StartShatter(contactPoint);
         }
@@ -35,12 +38,17 @@ public class Barricade : MonoBehaviour
     public void StartShatter(Vector3 impactPoint)
     {
         isShattering = true;
-        if (targetMaterial != null)
+
+        if (targetMaterials != null)
         {
-            targetMaterial.SetVector("_ImpactCenter", impactPoint);
+            // すべてのパーツのマテリアルに衝撃位置を渡す
+            foreach (var mat in targetMaterials)
+            {
+                if (mat != null) mat.SetVector("_ImpactCenter", impactPoint);
+            }
         }
 
-        // コライダーを無効化してプレイヤーが通過できるようにする
+        // 親の Box Collider を消して通過できるようにする
         Collider col = GetComponent<Collider>();
         if (col != null) col.enabled = false;
     }
@@ -50,12 +58,17 @@ public class Barricade : MonoBehaviour
         if (!isShattering) return;
 
         currentProgress += Time.deltaTime / shatterDuration;
-        if (targetMaterial != null)
+
+        if (targetMaterials != null)
         {
-            targetMaterial.SetFloat("_ExplosionProgress", Mathf.Clamp01(currentProgress));
+            // すべてのパーツのマテリアルに進行度を伝える
+            foreach (var mat in targetMaterials)
+            {
+                if (mat != null) mat.SetFloat("_ExplosionProgress", Mathf.Clamp01(currentProgress));
+            }
         }
 
-        // 粉砕完了後にオブジェクトを非表示/削除
+        // 時間が来たら親ごと（全体）削除
         if (currentProgress >= 1.0f)
         {
             Destroy(gameObject, 0.5f);
