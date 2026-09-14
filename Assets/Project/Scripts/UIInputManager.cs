@@ -19,16 +19,19 @@ public class UIInputManager : MonoBehaviour
     // ボタン入力の検知（押した瞬間）
     if (UIControlManager.Instance.IsConfirmTriggered())
     {
+      Debug.Log("UIIM: Trigger Command \"Confirm\"");
       _onConfirmEvent?.Invoke();
     }
 
     if (UIControlManager.Instance.IsCancelTriggered())
     {
+      Debug.Log("UIIM: Trigger Command \"Cancel\"");
       _onCancelEvent?.Invoke();
     }
 
     if (UIControlManager.Instance.IsMenuTriggered())
     {
+      Debug.Log("UIIM: Trigger Command \"Menu\"");
       _onMenuEvent?.Invoke();
     }
 
@@ -44,6 +47,7 @@ public class UIInputManager : MonoBehaviour
     bool isHorizontal = Mathf.Abs(selectVec.x) > 0.5f;
     if (isHorizontal && !_wasHorizontalActive)
     {
+      Debug.Log("UIIM: Trigger Command \"Navigation X\" (" + selectVec.x + ")");
       _onHorizontalSelectEvent?.Invoke();
     }
     _wasHorizontalActive = isHorizontal;
@@ -52,6 +56,7 @@ public class UIInputManager : MonoBehaviour
     bool isVertical = Mathf.Abs(selectVec.y) > 0.5f;
     if (isVertical && !_wasVerticalActive)
     {
+      Debug.Log("UIIM: Trigger Command \"Navigation Y\" (" + selectVec.y + ")");
       _onVerticalSelectEvent?.Invoke();
     }
     _wasVerticalActive = isVertical;
