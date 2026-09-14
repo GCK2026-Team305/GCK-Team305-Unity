@@ -6339,8 +6339,7 @@ MonoBehaviour:
   _riderRoot: {fileID: 740932861}
   _riderAnimator: {fileID: 740932862}
   _explosionEffectPrefab: {fileID: 1864017516657732696, guid: 8bd0d38e61c0312429e415a26068fa8f, type: 3}
-  _gameOverGameSprite: {fileID: 21300000, guid: f8a37b5176da4b508c857a291d541e01, type: 3}
-  _gameOverOverSprite: {fileID: 21300000, guid: a3e93644a5ab4c8c91f5908d5a93c728, type: 3}
+  _crashSprite: {fileID: 21300000, guid: 32dcdd92430549a3b1b8bb86dfef20f0, type: 3}
 --- !u!114 &4696088714375243779
 MonoBehaviour:
   m_ObjectHideFlags: 0
