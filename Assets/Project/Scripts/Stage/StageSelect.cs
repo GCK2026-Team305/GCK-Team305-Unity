@@ -255,6 +255,7 @@ public class StageSelectButtonFrame : MonoBehaviour, ISelectHandler, IDeselectHa
     public void OnDeselect(BaseEventData eventData)
     {
         isSelected = false;
+        isPointerInside = false;
         UpdateFrameVisibility();
     }
 
