@@ -17,8 +17,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
     [SerializeField] GameObject _explosionEffectPrefab;
 
     [Header("UI")]
-    [SerializeField] Sprite _gameOverGameSprite;
-    [SerializeField] Sprite _gameOverOverSprite;
+    [SerializeField] Sprite _crashSprite;
 
     GameplayTuning.PlayerDeathTuning _tuning;
     float _sequenceDuration => _tuning.SequenceDuration;
@@ -55,7 +54,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
     BikeBreakApartPresentation _bikeBreakApartPresentation;
     bool _isPlaying;
 
-    public bool HasGameOverSprites => _gameOverGameSprite != null && _gameOverOverSprite != null;
+    public bool HasCrashSprite => _crashSprite != null;
 
     void Awake()
     {
@@ -129,12 +128,11 @@ public class PlayerDeathPresentationController : MonoBehaviour
         Canvas canvas = CreatePresentationCanvas();
         Image flashImage = CreateScreenImage(canvas.transform, "DeathFlash", Color.white);
         Image fadeImage = CreateScreenImage(canvas.transform, "DeathFade", Color.clear);
-        Image gameWordImage = CreateGameOverWordImage(canvas.transform, "GameOverGame", _gameOverGameSprite, -190f);
-        Image overWordImage = CreateGameOverWordImage(canvas.transform, "GameOverOver", _gameOverOverSprite, 190f);
-        Text fallbackText = HasGameOverSprites ? null : CreateFallbackGameOverText(canvas.transform);
-        if (!HasGameOverSprites)
+        Image crashImage = CreateCrashImage(canvas.transform, _crashSprite);
+        Text fallbackText = HasCrashSprite ? null : CreateFallbackCrashText(canvas.transform);
+        if (!HasCrashSprite)
         {
-            Debug.LogError("Death presentation requires both Game Over word sprites; using the text fallback.", this);
+            Debug.LogError("Death presentation requires a CRASH sprite; using the text fallback.", this);
         }
 
         Camera targetCamera = FindPresentationCamera();
@@ -156,7 +154,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             float progress = Mathf.Clamp01(elapsed / duration);
-            UpdatePresentationUi(flashImage, fadeImage, gameWordImage, overWordImage, fallbackText, progress);
+            UpdatePresentationUi(flashImage, fadeImage, crashImage, fallbackText, progress);
             yield return null;
         }
 
@@ -684,16 +682,16 @@ public class PlayerDeathPresentationController : MonoBehaviour
         return image;
     }
 
-    static Image CreateGameOverWordImage(Transform parent, string objectName, Sprite sprite, float positionX)
+    static Image CreateCrashImage(Transform parent, Sprite sprite)
     {
-        GameObject imageObject = new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        GameObject imageObject = new GameObject("CrashTitle", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         imageObject.transform.SetParent(parent, false);
 
         RectTransform rectTransform = imageObject.GetComponent<RectTransform>();
         rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
         rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-        rectTransform.sizeDelta = new Vector2(370f, 162f);
-        rectTransform.anchoredPosition = new Vector2(positionX, 0f);
+        rectTransform.sizeDelta = new Vector2(740f, 280f);
+        rectTransform.anchoredPosition = Vector2.zero;
 
         Image image = imageObject.GetComponent<Image>();
         image.sprite = sprite;
@@ -704,9 +702,9 @@ public class PlayerDeathPresentationController : MonoBehaviour
         return image;
     }
 
-    static Text CreateFallbackGameOverText(Transform parent)
+    static Text CreateFallbackCrashText(Transform parent)
     {
-        GameObject textObject = new GameObject("GameOverFallbackText", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text), typeof(Outline));
+        GameObject textObject = new GameObject("CrashFallbackText", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text), typeof(Outline));
         textObject.transform.SetParent(parent, false);
 
         RectTransform rectTransform = textObject.GetComponent<RectTransform>();
@@ -716,7 +714,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
         rectTransform.anchoredPosition = Vector2.zero;
 
         Text text = textObject.GetComponent<Text>();
-        text.text = "GAME OVER";
+        text.text = "CRASH";
         text.font = Font.CreateDynamicFontFromOSFont(new[] { "Yu Gothic UI", "Yu Gothic", "Meiryo", "Arial" }, 64);
         text.fontSize = 64;
         text.fontStyle = FontStyle.Bold;
@@ -739,8 +737,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
     static void UpdatePresentationUi(
         Image flashImage,
         Image fadeImage,
-        Image gameWordImage,
-        Image overWordImage,
+        Image crashImage,
         Text fallbackText,
         float progress)
     {
@@ -756,14 +753,9 @@ public class PlayerDeathPresentationController : MonoBehaviour
         }
 
         float titleAlpha = Mathf.Clamp01((progress - 0.12f) / 0.12f);
-        if (gameWordImage != null)
+        if (crashImage != null)
         {
-            gameWordImage.color = new Color(1f, 1f, 1f, titleAlpha);
-        }
-
-        if (overWordImage != null)
-        {
-            overWordImage.color = new Color(1f, 1f, 1f, titleAlpha);
+            crashImage.color = new Color(1f, 1f, 1f, titleAlpha);
         }
 
         if (fallbackText != null)

@@ -248,7 +248,7 @@ public static class GameplayTuningRuntimeSmoke
             Require(death != null, "Game scene has no PlayerDeathPresentationController.");
             Require(bikeBreakApart != null, "Game scene has no BikeBreakApartPresentation.");
             Require(bikeBreakApart.SourcePieceCount >= 2, "Bike breakup source has fewer than two active mesh parts.");
-            Require(death.HasGameOverSprites, "Death presentation is missing one or both Game Over sprites.");
+            Require(death.HasCrashSprite, "Death presentation is missing the CRASH sprite.");
             Require(proximity != null, "Runtime HUD has no EnemyProximitySensor.");
             Require(hitStop != null, "GameManager has no HitStopController.");
             Require(preHit != null, "Enemy prefab has no PreHit component.");
@@ -307,14 +307,10 @@ public static class GameplayTuningRuntimeSmoke
                 death.TryPlay(DeathCauseType.ZeroSpeed, "GameOver", bike.transform.position),
                 "Death presentation refused to start its Game Over sequence.");
 
-            GameObject gameWordObject = GameObject.Find("GameOverGame");
-            GameObject overWordObject = GameObject.Find("GameOverOver");
-            Image gameWord = gameWordObject != null ? gameWordObject.GetComponent<Image>() : null;
-            Image overWord = overWordObject != null ? overWordObject.GetComponent<Image>() : null;
-
-            Require(gameWord != null && gameWord.sprite != null, "Death presentation did not create the Game word sprite.");
-            Require(overWord != null && overWord.sprite != null, "Death presentation did not create the Over word sprite.");
-            Require(GameObject.Find("GameOverFallbackText") == null, "Death presentation unexpectedly used its text fallback.");
+            GameObject crashObject = GameObject.Find("CrashTitle");
+            Image crashImage = crashObject != null ? crashObject.GetComponent<Image>() : null;
+            Require(crashImage != null && crashImage.sprite != null, "Death presentation did not create the CRASH sprite.");
+            Require(GameObject.Find("CrashFallbackText") == null, "Death presentation unexpectedly used its text fallback.");
             Require(GameObject.Find("DeathReasonText") == null, "Legacy death-reason text is still present.");
         }
 

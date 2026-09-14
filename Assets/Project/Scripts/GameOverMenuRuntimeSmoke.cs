@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using UnityEditor;
@@ -18,7 +18,6 @@ public static class GameOverMenuRuntimeSmoke
     const string GAME_OVER_SCENE_NAME = "GameOver";
     const string GAME_SCENE_NAME = "Game";
     const string RESULT_SCENE_NAME = "ResultScene";
-    const string STAGE_SELECT_SCENE_NAME = "StageSelectScene";
     const string TITLE_SCENE_NAME = "TitleScene";
     const float SCENE_LOAD_TIMEOUT = 20f;
 
@@ -78,7 +77,7 @@ public static class GameOverMenuRuntimeSmoke
                 BeginSceneLoadTracking();
                 SubmitRestart(menuView);
                 menu.Restart();
-                menu.OpenStageSelect();
+                menu.OpenTitle();
                 menu.Quit();
             }
             catch (Exception exception)
@@ -157,8 +156,8 @@ public static class GameOverMenuRuntimeSmoke
                 GameOverMenuView reopenedMenuView = ValidateMenuState("reopened scene");
                 GameOverMenu reopenedMenu = GetMenuController("reopened scene");
                 BeginSceneLoadTracking();
-                SubmitStageSelect(reopenedMenuView);
-                reopenedMenu.OpenStageSelect();
+                SubmitTitle(reopenedMenuView);
+                reopenedMenu.OpenTitle();
                 reopenedMenu.Quit();
                 reopenedMenu.Restart();
             }
@@ -168,10 +167,10 @@ public static class GameOverMenuRuntimeSmoke
                 yield break;
             }
 
-            yield return WaitForScene(STAGE_SELECT_SCENE_NAME);
+            yield return WaitForScene(TITLE_SCENE_NAME);
             try
             {
-                ValidateTrackedSceneLoad(STAGE_SELECT_SCENE_NAME, "Stage Select");
+                ValidateTrackedSceneLoad(TITLE_SCENE_NAME, "Title");
                 SceneManager.LoadScene(GAME_OVER_SCENE_NAME);
             }
             catch (Exception exception)
@@ -192,7 +191,7 @@ public static class GameOverMenuRuntimeSmoke
                 SubmitQuit(finalMenuView);
                 finalMenu.Quit();
                 finalMenu.Restart();
-                finalMenu.OpenStageSelect();
+                finalMenu.OpenTitle();
             }
             catch (Exception exception)
             {
@@ -200,10 +199,12 @@ public static class GameOverMenuRuntimeSmoke
                 yield break;
             }
 
-            yield return WaitForScene(TITLE_SCENE_NAME);
+            yield return null;
             try
             {
-                ValidateTrackedSceneLoad(TITLE_SCENE_NAME, "Quit");
+                Require(IsExpectedSceneActive(GAME_OVER_SCENE_NAME), "Quit must not load a menu scene.");
+                Require(_trackedSingleSceneLoadCount == 0, "Quit must block subsequent navigation.");
+                Require(Mathf.Approximately(Time.timeScale, 1f), "Quit must reset pause state.");
                 Debug.Log("GAME_OVER_MENU_RUNTIME_SMOKE: PASS");
                 ExitEditor(0);
             }
@@ -303,43 +304,43 @@ public static class GameOverMenuRuntimeSmoke
                 $"Game Over {context} did not select Restart initially."
             );
             Require(menuView.RestartButton.interactable, $"Game Over {context} Restart is not interactable.");
-            Require(menuView.StageSelectButton.interactable, $"Game Over {context} Stage Select is not interactable.");
+            Require(menuView.TitleButton.interactable, $"Game Over {context} Title is not interactable.");
             Require(menuView.QuitButton.interactable, $"Game Over {context} Quit is not interactable.");
             Require(
                 menuView.RestartButton.GetComponent<CommonButtonStateController>() != null &&
-                menuView.StageSelectButton.GetComponent<CommonButtonStateController>() != null &&
+                menuView.TitleButton.GetComponent<CommonButtonStateController>() != null &&
                 menuView.QuitButton.GetComponent<CommonButtonStateController>() != null,
                 $"Game Over {context} is missing common button-state controllers."
             );
 
             Navigation restartNavigation = menuView.RestartButton.navigation;
-            Navigation stageSelectNavigation = menuView.StageSelectButton.navigation;
+            Navigation titleNavigation = menuView.TitleButton.navigation;
             Navigation quitNavigation = menuView.QuitButton.navigation;
             Require(
                 restartNavigation.mode == Navigation.Mode.Explicit &&
                 restartNavigation.selectOnUp == menuView.QuitButton &&
-                restartNavigation.selectOnDown == menuView.StageSelectButton,
+                restartNavigation.selectOnDown == menuView.TitleButton,
                 $"Game Over {context} Restart navigation is invalid."
             );
             Require(
-                stageSelectNavigation.mode == Navigation.Mode.Explicit &&
-                stageSelectNavigation.selectOnUp == menuView.RestartButton &&
-                stageSelectNavigation.selectOnDown == menuView.QuitButton,
-                $"Game Over {context} Stage Select navigation is invalid."
+                titleNavigation.mode == Navigation.Mode.Explicit &&
+                titleNavigation.selectOnUp == menuView.RestartButton &&
+                titleNavigation.selectOnDown == menuView.QuitButton,
+                $"Game Over {context} Title navigation is invalid."
             );
             Require(
                 quitNavigation.mode == Navigation.Mode.Explicit &&
-                quitNavigation.selectOnUp == menuView.StageSelectButton &&
+                quitNavigation.selectOnUp == menuView.TitleButton &&
                 quitNavigation.selectOnDown == menuView.RestartButton,
                 $"Game Over {context} Quit navigation is invalid."
             );
 
             MoveSelection(menuView.RestartButton.gameObject, MoveDirection.Down);
             Require(
-                EventSystem.current.currentSelectedGameObject == menuView.StageSelectButton.gameObject,
-                $"Game Over {context} controller Down did not select Stage Select."
+                EventSystem.current.currentSelectedGameObject == menuView.TitleButton.gameObject,
+                $"Game Over {context} controller Down did not select Title."
             );
-            MoveSelection(menuView.StageSelectButton.gameObject, MoveDirection.Down);
+            MoveSelection(menuView.TitleButton.gameObject, MoveDirection.Down);
             Require(
                 EventSystem.current.currentSelectedGameObject == menuView.QuitButton.gameObject,
                 $"Game Over {context} second controller Down did not select Quit."
@@ -350,8 +351,7 @@ public static class GameOverMenuRuntimeSmoke
                 $"Game Over {context} controller Down did not wrap to Restart."
             );
 
-            ValidateSprite("GameTitle", context);
-            ValidateSprite("OverTitle", context);
+            ValidateSprite("GameOverTitle", context);
             Require(Mathf.Approximately(Time.timeScale, 1f), $"Game Over {context} left Time.timeScale paused.");
             Require(!AudioListener.pause, $"Game Over {context} left AudioListener paused.");
             return menuView;
@@ -376,11 +376,11 @@ public static class GameOverMenuRuntimeSmoke
             );
         }
 
-        static void SubmitStageSelect(GameOverMenuView menuView)
+        static void SubmitTitle(GameOverMenuView menuView)
         {
             BaseEventData submitEventData = new BaseEventData(EventSystem.current);
             ExecuteEvents.Execute(
-                menuView.StageSelectButton.gameObject,
+                menuView.TitleButton.gameObject,
                 submitEventData,
                 ExecuteEvents.submitHandler
             );
@@ -497,8 +497,8 @@ public static class GameOverMenuRuntimeSmoke
             );
             Require(bikeController != null, "Game scene has no BikeController.");
             Require(
-                deathPresentationController.HasGameOverSprites,
-                "Death presentation lost one or both Game Over sprite bindings."
+                deathPresentationController.HasCrashSprite,
+                "Death presentation lost its CRASH sprite binding."
             );
             Require(
                 deathPresentationController.TryPlay(

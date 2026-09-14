@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -13,9 +13,11 @@ public static class GameOverMenuPrefabBuilder
 
     static readonly string[] _textureNames =
     {
-        "game_over_game.png",
-        "game_over_over.png",
-        "ui_frame.png"
+        "game_over_title.png",
+        "result_text_title_UI.png",
+        "pause_text_quit_UI_.png",
+        "pause_retry.png",
+        "pause_button.png"
     };
 
     [MenuItem("Tools/Team305/Rebuild Game Over Menu")]
@@ -91,32 +93,18 @@ public static class GameOverMenuPrefabBuilder
         backgroundImage.color = new Color(0.02f, 0.02f, 0.025f, 1f);
         Stretch(backgroundImage.rectTransform);
 
-        Image gameTitleImage = CreateImage(
-            root.transform,
-            "GameTitle",
-            LoadSprite("game_over_game.png"),
-            false
-        );
-        ConfigureRect(gameTitleImage.rectTransform, new Vector2(-270f, 260f), new Vector2(520f, 228f));
-        gameTitleImage.preserveAspect = true;
+        Image titleImage = CreateImage(root.transform, "GameOverTitle", LoadSprite("game_over_title.png"), false);
+        ConfigureRect(titleImage.rectTransform, new Vector2(0f, 260f), new Vector2(1200f, 700f));
+        titleImage.preserveAspect = true;
 
-        Image overTitleImage = CreateImage(
-            root.transform,
-            "OverTitle",
-            LoadSprite("game_over_over.png"),
-            false
-        );
-        ConfigureRect(overTitleImage.rectTransform, new Vector2(270f, 260f), new Vector2(520f, 228f));
-        overTitleImage.preserveAspect = true;
-
-        Button restartButton = BuildButton(root.transform, "RestartButton", "RESTART", new Vector2(0f, 40f));
-        Button stageSelectButton = BuildButton(root.transform, "StageSelectButton", "STAGE SELECT", new Vector2(0f, -120f));
-        Button quitButton = BuildButton(root.transform, "QuitButton", "QUIT", new Vector2(0f, -280f));
-        ConfigureNavigation(restartButton, stageSelectButton, quitButton);
+        Button restartButton = BuildButton(root.transform, "RestartButton", "RETRY", new Vector2(0f, 40f), "pause_retry.png");
+        Button titleButton = BuildButton(root.transform, "TitleButton", "TITLE", new Vector2(0f, -120f), "result_text_title_UI.png");
+        Button quitButton = BuildButton(root.transform, "QuitButton", "QUIT", new Vector2(0f, -280f), "pause_text_quit_UI_.png");
+        ConfigureNavigation(restartButton, titleButton, quitButton);
 
         GameOverMenuView view = root.GetComponent<GameOverMenuView>();
         SetObjectReference(view, "_restartButton", restartButton);
-        SetObjectReference(view, "_stageSelectButton", stageSelectButton);
+        SetObjectReference(view, "_titleButton", titleButton);
         SetObjectReference(view, "_quitButton", quitButton);
     }
 
@@ -124,7 +112,8 @@ public static class GameOverMenuPrefabBuilder
         Transform parent,
         string objectName,
         string buttonLabel,
-        Vector2 anchoredPosition
+        Vector2 anchoredPosition,
+        string labelTextureName = null
     )
     {
         GameObject buttonObject = new GameObject(
@@ -139,10 +128,10 @@ public static class GameOverMenuPrefabBuilder
         buttonObject.transform.SetParent(parent, false);
 
         RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-        ConfigureRect(buttonRect, anchoredPosition, new Vector2(680f, 140f));
+        ConfigureRect(buttonRect, anchoredPosition, new Vector2(420f, 160f));
 
         Image frameImage = buttonObject.GetComponent<Image>();
-        frameImage.sprite = LoadSprite("ui_frame.png");
+        frameImage.sprite = LoadSprite("pause_button.png");
         frameImage.color = Color.white;
         frameImage.preserveAspect = true;
         frameImage.raycastTarget = true;
@@ -152,11 +141,23 @@ public static class GameOverMenuPrefabBuilder
         button.targetGraphic = frameImage;
         button.transition = Selectable.Transition.None;
 
-        TextMeshProUGUI labelText = CreateLabel(buttonObject.transform, buttonLabel);
+        Graphic label;
+        if (labelTextureName == null)
+        {
+            label = CreateLabel(buttonObject.transform, buttonLabel);
+        }
+        else
+        {
+            Image labelImage = CreateImage(buttonObject.transform, "Label", LoadSprite(labelTextureName), false);
+            float labelWidth = Mathf.Min(280f, 66f * labelImage.sprite.rect.width / labelImage.sprite.rect.height);
+            ConfigureRect(labelImage.rectTransform, new Vector2(-140f + labelWidth * 0.5f, 0f), new Vector2(labelWidth, 66f));
+            labelImage.preserveAspect = true;
+            label = labelImage;
+        }
         ConfigureStateController(
             buttonObject.GetComponent<CommonButtonStateController>(),
             buttonRect,
-            new Graphic[] { frameImage, labelText }
+            new Graphic[] { frameImage, label }
         );
         return button;
     }
@@ -179,40 +180,42 @@ public static class GameOverMenuPrefabBuilder
         labelObject.transform.SetParent(parent, false);
 
         RectTransform labelRect = labelObject.GetComponent<RectTransform>();
-        Stretch(labelRect);
+        ConfigureRect(labelRect, Vector2.zero, new Vector2(280f, 66f));
 
         TextMeshProUGUI labelText = labelObject.GetComponent<TextMeshProUGUI>();
         labelText.text = text;
         labelText.font = font;
         labelText.fontSharedMaterial = font.material;
-        labelText.fontSize = 48f;
+        labelText.fontSize = 32f;
         labelText.fontStyle = FontStyles.Bold;
         labelText.alignment = TextAlignmentOptions.Center;
         labelText.color = Color.white;
+        labelText.enableVertexGradient = true;
+        labelText.colorGradient = new VertexGradient(new Color32(239, 79, 15, 255));
         labelText.raycastTarget = false;
         return labelText;
     }
 
     static void ConfigureNavigation(
         Button restartButton,
-        Button stageSelectButton,
+        Button titleButton,
         Button quitButton)
     {
         Navigation restartNavigation = restartButton.navigation;
         restartNavigation.mode = Navigation.Mode.Explicit;
         restartNavigation.selectOnUp = quitButton;
-        restartNavigation.selectOnDown = stageSelectButton;
+        restartNavigation.selectOnDown = titleButton;
         restartButton.navigation = restartNavigation;
 
-        Navigation stageSelectNavigation = stageSelectButton.navigation;
-        stageSelectNavigation.mode = Navigation.Mode.Explicit;
-        stageSelectNavigation.selectOnUp = restartButton;
-        stageSelectNavigation.selectOnDown = quitButton;
-        stageSelectButton.navigation = stageSelectNavigation;
+        Navigation titleNavigation = titleButton.navigation;
+        titleNavigation.mode = Navigation.Mode.Explicit;
+        titleNavigation.selectOnUp = restartButton;
+        titleNavigation.selectOnDown = quitButton;
+        titleButton.navigation = titleNavigation;
 
         Navigation quitNavigation = quitButton.navigation;
         quitNavigation.mode = Navigation.Mode.Explicit;
-        quitNavigation.selectOnUp = stageSelectButton;
+        quitNavigation.selectOnUp = titleButton;
         quitNavigation.selectOnDown = restartButton;
         quitButton.navigation = quitNavigation;
     }
@@ -237,7 +240,7 @@ public static class GameOverMenuPrefabBuilder
         serializedObject.FindProperty("_pressedColor").colorValue = new Color(0.8f, 0.8f, 0.8f, 1f);
         serializedObject.FindProperty("_disabledColor").colorValue = new Color(0.4f, 0.4f, 0.4f, 1f);
         serializedObject.FindProperty("_normalScaleMulti").floatValue = 1f;
-        serializedObject.FindProperty("_selectedScaleMulti").floatValue = 1.08f;
+        serializedObject.FindProperty("_selectedScaleMulti").floatValue = 1.04f;
         serializedObject.FindProperty("_pressedScaleMulti").floatValue = 0.95f;
         serializedObject.FindProperty("_scaleSpeed").floatValue = 15f;
         serializedObject.ApplyModifiedPropertiesWithoutUndo();
@@ -342,11 +345,10 @@ public static class GameOverMenuPrefabBuilder
             throw new InvalidOperationException("Game Over menu CanvasScaler settings are invalid.");
         }
 
-        ValidateSprite(prefab.transform.Find("GameTitle"), "game_over_game.png", "Game title");
-        ValidateSprite(prefab.transform.Find("OverTitle"), "game_over_over.png", "Over title");
-        ValidateButton(view.RestartButton, view.QuitButton, view.StageSelectButton, "RESTART");
-        ValidateButton(view.StageSelectButton, view.RestartButton, view.QuitButton, "STAGE SELECT");
-        ValidateButton(view.QuitButton, view.StageSelectButton, view.RestartButton, "QUIT");
+        ValidateSprite(prefab.transform.Find("GameOverTitle"), "game_over_title.png", "Game Over title");
+        ValidateButton(view.RestartButton, view.QuitButton, view.TitleButton, "RETRY", "pause_retry.png");
+        ValidateButton(view.TitleButton, view.RestartButton, view.QuitButton, "TITLE", "result_text_title_UI.png");
+        ValidateButton(view.QuitButton, view.TitleButton, view.RestartButton, "QUIT", "pause_text_quit_UI_.png");
         ValidateMissingScripts(prefab);
     }
 
@@ -354,7 +356,8 @@ public static class GameOverMenuPrefabBuilder
         Button button,
         Button upButton,
         Button downButton,
-        string expectedLabel)
+        string expectedLabel,
+        string expectedLabelTexture = null)
     {
         if (button == null || button.transition != Selectable.Transition.None)
         {
@@ -364,11 +367,24 @@ public static class GameOverMenuPrefabBuilder
         Image frameImage = button.GetComponent<Image>();
         CommonButtonStateController stateController = button.GetComponent<CommonButtonStateController>();
         TextMeshProUGUI labelText = button.GetComponentInChildren<TextMeshProUGUI>(true);
-        if (frameImage == null || frameImage.sprite != LoadSprite("ui_frame.png") ||
-            stateController == null || labelText == null || labelText.text != expectedLabel ||
-            labelText.font == null || labelText.fontSharedMaterial == null)
+        if (frameImage == null || frameImage.sprite != LoadSprite("pause_button.png") ||
+            stateController == null)
         {
             throw new InvalidOperationException($"Game Over {expectedLabel} button visuals are invalid.");
+        }
+
+        if (expectedLabelTexture == null)
+        {
+            if (labelText == null || labelText.text != expectedLabel ||
+                labelText.font == null || labelText.fontSharedMaterial == null)
+                throw new InvalidOperationException($"Game Over {expectedLabel} text is invalid.");
+        }
+        else
+        {
+            ValidateSprite(button.transform.Find("Label"), expectedLabelTexture, expectedLabel);
+            Image labelImage = button.transform.Find("Label").GetComponent<Image>();
+            if (!labelImage.preserveAspect || labelImage.raycastTarget || labelText != null)
+                throw new InvalidOperationException($"Game Over {expectedLabel} sprite label settings are invalid.");
         }
 
         Navigation navigation = button.navigation;
