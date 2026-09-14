@@ -73,7 +73,6 @@ public class ResultUIManager : BaseUIManager
 
         // 最終ステージならNEXT STAGEボタンを非表示にする
         string currentSceneName = PlayerPrefs.GetString("SelectedStageScene", "");
-        StageProgressStorage.MarkCleared(currentSceneName);
         if (currentSceneName == _finalStageName)
         {
             if (_nextStageButton != null) _nextStageButton.gameObject.SetActive(false);
@@ -84,6 +83,11 @@ public class ResultUIManager : BaseUIManager
         {
             int defeated = GameManager.Instance.DefeatedEnemyCount;
             int total = GameManager.Instance.TotalEnemyCount;
+
+            // クリア時のみ記録・次ステージ解放
+            StageProgressStorage.MarkCleared(currentSceneName);
+            string nextStage = GetNextStageName(currentSceneName);
+            StageProgressStorage.MarkUnlocked(nextStage);
 
             //if (_scoreText != null) _scoreText.text = $"SCORE:{defeated} / {total}";
 
