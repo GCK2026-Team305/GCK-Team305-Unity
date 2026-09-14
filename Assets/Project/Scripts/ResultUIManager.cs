@@ -283,6 +283,7 @@ public class ResultUIManager : BaseUIManager
 
         // 現在のステージ名から、次に読み込むステージ名を取得
         string nextStage = GetNextStageName(currentSceneName);
+        StageProgressStorage.MarkUnlocked(nextStage);
 
         // 次のシーンの情報を保存して遷移
         PlayerPrefs.SetString("SelectedStageScene", nextStage);
