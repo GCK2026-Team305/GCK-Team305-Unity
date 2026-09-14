@@ -69,6 +69,7 @@ public class StageSelect : MonoBehaviour
 
         if (!StageProgressStorage.IsUnlocked(stageSceneName))
         {
+            SoundManager.Instance?.PlaySe(SoundCueType.UiMiss);
             Debug.Log($"Stage is locked and cannot be selected: {stageSceneName}");
             return;
         }
@@ -76,6 +77,20 @@ public class StageSelect : MonoBehaviour
         PlayerPrefs.SetString(SelectedStageKey, stageSceneName);
         PlayerPrefs.Save();
         StartCoroutine(LoadStageRoutine());
+    }
+
+    void Update()
+    {
+        if (isTransitioning) return;
+        if (UIControlManager.Instance.IsConfirmTriggered())
+        {
+            var selected = EventSystem.current?.currentSelectedGameObject;
+            var button = selected?.GetComponent<Button>();
+            if (button != null)
+            {
+                button.onClick.Invoke();
+            }
+        }
     }
 
     IEnumerator LoadStageRoutine()
