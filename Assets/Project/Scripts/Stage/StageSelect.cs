@@ -12,7 +12,7 @@ public class StageSelect : MonoBehaviour
     //koko iro
     [SerializeField] Color selectedFrameColor = new Color(1f, 0.82f, 0.2f, 1f);
     [SerializeField] float selectedFramePadding = 4f;
-    [SerializeField] Color lockedStageColor = new Color(0.35f, 0.35f, 0.35f, 1f);
+    [SerializeField] Material lockedStageMaterial;
     [SerializeField, Min(0f)] float stageLoadFadeDuration = 0.6f;
 
     bool isTransitioning;
@@ -44,7 +44,7 @@ public class StageSelect : MonoBehaviour
                 lockedVisual = button.gameObject.AddComponent<StageLockedVisual>();
             }
 
-            lockedVisual.Initialize(ResolveStageId(buttonObject.name), lockedStageColor);
+            lockedVisual.Initialize(ResolveStageId(buttonObject.name), lockedStageMaterial);
             firstStageButton ??= button;
         }
 
@@ -117,18 +117,18 @@ public class StageLockedVisual : MonoBehaviour
 {
     Image targetImage;
     string stageId;
-    Color unlockedColor;
-    Color lockedColor;
+    Material defaultMaterial;
+    Material lockedMaterial;
 
-    public void Initialize(string stageId, Color lockedColor)
+    public void Initialize(string stageId, Material lockedMaterial)
     {
         this.stageId = stageId;
-        this.lockedColor = lockedColor;
+        this.lockedMaterial = lockedMaterial;
 
         targetImage = GetComponent<Image>();
         if (targetImage != null)
         {
-            unlockedColor = targetImage.color;
+            defaultMaterial = targetImage.material;
         }
 
         Refresh();
@@ -149,9 +149,9 @@ public class StageLockedVisual : MonoBehaviour
             return;
         }
 
-        targetImage.color = StageProgressStorage.IsUnlocked(stageId)
-            ? unlockedColor
-            : lockedColor;
+        targetImage.material = StageProgressStorage.IsUnlocked(stageId)
+            ? defaultMaterial
+            : lockedMaterial;
     }
 }
 
