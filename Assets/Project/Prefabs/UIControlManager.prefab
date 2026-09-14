@@ -1,0 +1,238 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6348296817597142570
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5426204514431916821}
+  - component: {fileID: 2606344293624259962}
+  m_Layer: 0
+  m_Name: UIControlManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5426204514431916821
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6348296817597142570}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 823.2223, y: 541.29626, z: -453.59622}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2606344293624259962
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6348296817597142570}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d903d2e4a2e5501449b997101770936c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _iaConfirm:
+    m_UseReference: 0
+    m_Action:
+      m_Name: Ia Confirm
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: ad84f45d-11d0-48db-8738-ee32e70a06b7
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings:
+      - m_Name: 
+        m_Id: 42d2867d-3b47-4ff4-965b-0744f27b91c9
+        m_Path: <Keyboard>/space
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Confirm
+        m_Flags: 0
+      - m_Name: 
+        m_Id: 944b326f-dd55-4715-90f5-1f776b8b589b
+        m_Path: <Gamepad>/buttonEast
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Confirm
+        m_Flags: 0
+      m_Flags: 0
+    m_Reference: {fileID: 0}
+  _iaCancel:
+    m_UseReference: 0
+    m_Action:
+      m_Name: Ia Cancel
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 6ce6d082-14a3-47f4-9843-c07d5b3618b9
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings:
+      - m_Name: 
+        m_Id: 4fa85a99-b433-41fe-ad50-c8307733390b
+        m_Path: <Keyboard>/escape
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Cancel
+        m_Flags: 0
+      - m_Name: 
+        m_Id: eca0266d-c8ae-4caa-923b-cc206eb9c089
+        m_Path: <Gamepad>/buttonSouth
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Cancel
+        m_Flags: 0
+      m_Flags: 0
+    m_Reference: {fileID: 0}
+  _iaMenu:
+    m_UseReference: 0
+    m_Action:
+      m_Name: Ia Menu
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 6a5ff199-e2d2-47a2-a136-180047f00d34
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings:
+      - m_Name: 
+        m_Id: 53dedfb4-e069-4147-b6e3-cecf99d98ec7
+        m_Path: <Keyboard>/p
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Menu
+        m_Flags: 0
+      - m_Name: 
+        m_Id: 2989bc63-d53b-422a-b7bb-c045f5326ac4
+        m_Path: <Gamepad>/start
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Menu
+        m_Flags: 0
+      m_Flags: 0
+    m_Reference: {fileID: 0}
+  _iaSelect:
+    m_UseReference: 0
+    m_Action:
+      m_Name: Ia Select
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: b0859de3-8790-4177-be64-3c8948697bc8
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings:
+      - m_Name: ArrowKey
+        m_Id: 41862c83-f610-4aca-aaaa-8869d34e486a
+        m_Path: 2DVector
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Select
+        m_Flags: 4
+      - m_Name: up
+        m_Id: d42fee85-4298-428c-ad32-0919a314df3d
+        m_Path: <Keyboard>/upArrow
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Select
+        m_Flags: 8
+      - m_Name: down
+        m_Id: a84a8f3a-22d7-4806-ae18-5aa7be189ea1
+        m_Path: <Keyboard>/downArrow
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Select
+        m_Flags: 8
+      - m_Name: left
+        m_Id: 85fc6d4d-a935-42f0-a395-c9ee3663f1bc
+        m_Path: <Keyboard>/leftArrow
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Select
+        m_Flags: 8
+      - m_Name: right
+        m_Id: e087023a-8222-4f31-963c-1ec3b5f508fb
+        m_Path: <Keyboard>/rightArrow
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Select
+        m_Flags: 8
+      - m_Name: WASD
+        m_Id: f5f1ee2a-77ba-40a1-8ed8-779558ef0fb9
+        m_Path: 2DVector
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Select
+        m_Flags: 4
+      - m_Name: up
+        m_Id: ffa47d68-f2b0-4f41-8f36-25ed8a366fcb
+        m_Path: <Keyboard>/w
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Select
+        m_Flags: 8
+      - m_Name: down
+        m_Id: b95cd1c0-c572-4c6b-92b3-06c0547da5f0
+        m_Path: <Keyboard>/s
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Select
+        m_Flags: 8
+      - m_Name: left
+        m_Id: ab6fc488-18ee-486f-999c-ecc8b3f463ac
+        m_Path: <Keyboard>/a
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Select
+        m_Flags: 8
+      - m_Name: right
+        m_Id: eaafc540-27a5-4c9d-ac35-21f1159dbc07
+        m_Path: <Keyboard>/d
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Select
+        m_Flags: 8
+      - m_Name: 
+        m_Id: 82879e1e-d3dd-4aa5-ab05-d7407e22b517
+        m_Path: <Gamepad>/leftStick
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Select
+        m_Flags: 0
+      - m_Name: 
+        m_Id: 60bdf415-aab0-4687-8df7-fd21c9e3c108
+        m_Path: <Gamepad>/dpad
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Ia Select
+        m_Flags: 0
+      m_Flags: 0
+    m_Reference: {fileID: 0}
