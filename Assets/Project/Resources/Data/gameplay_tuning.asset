@@ -338,7 +338,7 @@ MonoBehaviour:
       _isLoop: 1
       _spatialBlend: 0
       _volume: 1
-      _loudnessOffsetDecibels: 20.8
+      _loudnessOffsetDecibels: -5.2
       _pitch: 1
       _maximumDistance: 80
     - _cue: 2
@@ -348,7 +348,7 @@ MonoBehaviour:
       _isLoop: 1
       _spatialBlend: 0
       _volume: 1
-      _loudnessOffsetDecibels: 20.2
+      _loudnessOffsetDecibels: -5.4
       _pitch: 1
       _maximumDistance: 80
     - _cue: 3
@@ -358,7 +358,7 @@ MonoBehaviour:
       _isLoop: 1
       _spatialBlend: 0
       _volume: 1
-      _loudnessOffsetDecibels: 12.3
+      _loudnessOffsetDecibels: -5.4
       _pitch: 1
       _maximumDistance: 80
     - _cue: 4
@@ -368,7 +368,7 @@ MonoBehaviour:
       _isLoop: 1
       _spatialBlend: 0
       _volume: 0.8
-      _loudnessOffsetDecibels: -25.9
+      _loudnessOffsetDecibels: -10.1
       _pitch: 1
       _maximumDistance: 80
     - _cue: 5

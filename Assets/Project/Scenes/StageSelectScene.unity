@@ -6111,8 +6111,8 @@ MonoBehaviour:
   m_ActionsAsset: {fileID: -944628639613478452, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
   m_PointAction: {fileID: 1054132383583890850, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
   m_MoveAction: {fileID: 3710738434707379630, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_SubmitAction: {fileID: 2064916234097673511, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_CancelAction: {fileID: -1967631576421560919, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_SubmitAction: {fileID: 0}
+  m_CancelAction: {fileID: 0}
   m_LeftClickAction: {fileID: 8056856818456041789, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
   m_MiddleClickAction: {fileID: 3279352641294131588, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
   m_RightClickAction: {fileID: 3837173908680883260, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
@@ -6305,7 +6305,6 @@ GameObject:
   m_Component:
   - component: {fileID: 682092644}
   - component: {fileID: 682092643}
-  - component: {fileID: 682092642}
   - component: {fileID: 682092645}
   m_Layer: 0
   m_Name: Main Camera
@@ -6314,14 +6313,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &682092642
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 682092641}
-  m_Enabled: 1
 --- !u!20 &682092643
 Camera:
   m_ObjectHideFlags: 0
@@ -7481,6 +7472,7 @@ GameObject:
   m_Component:
   - component: {fileID: 771027736}
   - component: {fileID: 771027735}
+  - component: {fileID: 771027737}
   m_Layer: 0
   m_Name: SceneController
   m_TagString: Untagged
@@ -7503,6 +7495,8 @@ MonoBehaviour:
   gameSceneName: Game
   selectedFrameColor: {r: 0.84757376, g: 1, b: 0.023584902, a: 1}
   selectedFramePadding: 2
+  lockedStageMaterial: {fileID: 2100000, guid: 407df930bd95b5f478e950e5c71bd57e, type: 2}
+  stageLoadFadeDuration: 0.6
 --- !u!4 &771027736
 Transform:
   m_ObjectHideFlags: 0
@@ -7518,6 +7512,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &771027737
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 771027734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67f45eeb428ac674ca40151d3e6d2085, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _loadFadeDuration: 0.6
 --- !u!1001 &772747458
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9596,6 +9603,8 @@ MonoBehaviour:
     _visualWheel: {fileID: 793799238}
     _isMotor: 1
     _isFrontWheel: 0
+  _handle: {fileID: 0}
+  _handleLean: 2
   _goalCenterX: 0
   _rb: {fileID: 0}
   _isInitialBoostComplete: 0
@@ -12647,6 +12656,77 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 65124c277a4c4a842be417ce386528c7, type: 3}
+--- !u!1 &1219900711
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1219900713}
+  - component: {fileID: 1219900712}
+  m_Layer: 0
+  m_Name: StageSelectControllerInput
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1219900712
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1219900711}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d896ae021e97b84b9e1ff9c90dffcce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _onConfirmEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  _onCancelEvent:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 771027737}
+        m_TargetAssemblyTypeName: SceneTransitionController, Assembly-CSharp
+        m_MethodName: LoadTargetScene
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: TitleScene
+          m_BoolArgument: 0
+        m_CallState: 2
+  _onMenuEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  _onHorizontalSelectEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  _onVerticalSelectEvent:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!4 &1219900713
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1219900711}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 763.5554, y: 566.7362, z: -445.11633}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1220264109
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14084,6 +14164,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1918139918818192098, guid: 416a09cb9d964854da50daefacd1bbbe, type: 3}
   m_PrefabInstance: {fileID: 1101567156}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1299293485
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 5426204514431916821, guid: fdc71d560237c844ea6a3cb30e093db6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 823.2223
+      objectReference: {fileID: 0}
+    - target: {fileID: 5426204514431916821, guid: fdc71d560237c844ea6a3cb30e093db6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 541.29626
+      objectReference: {fileID: 0}
+    - target: {fileID: 5426204514431916821, guid: fdc71d560237c844ea6a3cb30e093db6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -453.59622
+      objectReference: {fileID: 0}
+    - target: {fileID: 5426204514431916821, guid: fdc71d560237c844ea6a3cb30e093db6, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5426204514431916821, guid: fdc71d560237c844ea6a3cb30e093db6, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5426204514431916821, guid: fdc71d560237c844ea6a3cb30e093db6, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5426204514431916821, guid: fdc71d560237c844ea6a3cb30e093db6, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5426204514431916821, guid: fdc71d560237c844ea6a3cb30e093db6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5426204514431916821, guid: fdc71d560237c844ea6a3cb30e093db6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5426204514431916821, guid: fdc71d560237c844ea6a3cb30e093db6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6348296817597142570, guid: fdc71d560237c844ea6a3cb30e093db6, type: 3}
+      propertyPath: m_Name
+      value: UIControlManager
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fdc71d560237c844ea6a3cb30e093db6, type: 3}
 --- !u!1 &1302577985
 GameObject:
   m_ObjectHideFlags: 0
@@ -19714,6 +19851,7 @@ MonoBehaviour:
     - {fileID: 1293136364}
   _earnedStampSprite: {fileID: 21300000, guid: dbfd4e61e82acd849b23e693c1696d64, type: 3}
   _unearnedStampSprite: {fileID: 21300000, guid: 77f8813710c07104690f9a370e1e49a3, type: 3}
+  _rotationSpeed: -360
 --- !u!1001 &1896938063
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -22089,3 +22227,5 @@ SceneRoots:
   - {fileID: 732559857}
   - {fileID: 259169437}
   - {fileID: 916072685}
+  - {fileID: 1219900713}
+  - {fileID: 1299293485}
