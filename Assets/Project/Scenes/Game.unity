@@ -4181,6 +4181,7 @@ GameObject:
   - component: {fileID: 1542281339}
   - component: {fileID: 1542281340}
   - component: {fileID: 1542281341}
+  - component: {fileID: 1542281342}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -4270,6 +4271,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _maxKBEnemy: 10
+--- !u!114 &1542281342
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1542281335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aed9f3dd43d5d1e4484f0c5416b0c05a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _mudMaterial: {fileID: 2100000, guid: 8e3a70368b8d5d244a74d1caceec0fff, type: 2}
+  _displayDuration: 1.5
+  _fadeSpeed: 0.8
+  _maxOpacity: 0.6
 --- !u!1 &1599269839
 GameObject:
   m_ObjectHideFlags: 0
