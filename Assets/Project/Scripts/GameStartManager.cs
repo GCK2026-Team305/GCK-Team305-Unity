@@ -126,4 +126,10 @@ public class GameStartManager : MonoBehaviour
 
         Debug.Log("ゲーム開始");
     }
+    void OnDestroy()
+    {
+        IsGameStarted = false;
+        IsStartSequenceActive = false;
+        isStarting = false;
+    }
 }
