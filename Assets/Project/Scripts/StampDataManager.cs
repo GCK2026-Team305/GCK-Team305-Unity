@@ -1,31 +1,27 @@
-using System.Collections.Generic;
+using UnityEngine;
 
 /// <summary>
-/// ゲーム起動中のみスタンプのデータを保持するクラス
-/// （ゲームを閉じると自動的にリセットされます）
+/// スタンプのデータを保持・保存するクラス
+/// （PlayerPrefs を使用してゲームを閉じてもデータを保持する）
 /// </summary>
 public static class StampDataManager
 {
-    // ステージ名をキーにしてスタンプ数を一時保存する辞書（Dictionary）
-    private static Dictionary<string, int> _stampData = new Dictionary<string, int>();
-
     /// <summary>
-    /// スタンプ数を保存する（記録更新時のみ上書き）
+    /// スタンプ数の保存（記録更新時のみ上書き）
     /// </summary>
     public static void SaveStamp(string stageName, int count)
     {
-        // 既に保存されている場合は比較して上書き
-        if (_stampData.ContainsKey(stageName))
+        // 過去に保存されているスタンプ数を取得（記録がなければ0）
+        int savedCount = PlayerPrefs.GetInt(stageName, 0);
+
+        // 今回のスタンプ数が、過去の記録よりも多ければ更新する
+        if (count > savedCount)
         {
-            if (count > _stampData[stageName])
-            {
-                _stampData[stageName] = count;
-            }
-        }
-        else
-        {
-            // 初めてのステージならそのまま保存
-            _stampData.Add(stageName, count);
+            // ステージ名をキーにしてスタンプ数を保存
+            PlayerPrefs.SetInt(stageName, count);
+
+            // 端末のディスクに確実にデータを書き込む
+            PlayerPrefs.Save();
         }
     }
 
@@ -34,10 +30,7 @@ public static class StampDataManager
     /// </summary>
     public static int GetStamp(string stageName)
     {
-        if (_stampData.ContainsKey(stageName))
-        {
-            return _stampData[stageName];
-        }
-        return 0; // まだ遊んでいない場合は0を返す
+        // ステージ名をキーにしてスタンプ数を読み込む（記録がなければ0を返す）
+        return PlayerPrefs.GetInt(stageName, 0);
     }
 }
