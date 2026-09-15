@@ -28,7 +28,7 @@ public class AcceleBullet : Bullet
         if (_acceleBulletSpeed < _maxSpeed)
             _acceleBulletSpeed = _maxSpeed;
 
-        rb.AddForce(0.0f, 0.0f, -_acceleBulletSpeed);
+        rb.linearVelocity = new Vector3(0.0f, 0.0f, -_acceleBulletSpeed);
 
         if (Mathf.Abs(transform.position.x) > 10f || _goalController.IsGoal)
         {
