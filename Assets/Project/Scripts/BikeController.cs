@@ -121,6 +121,10 @@ public class BikeController : MonoBehaviour
     public bool IsAirborne => HasConfiguredWheel() && !HasGroundedWheel();
     public bool IsGoalReached => _isGoalReached;
 
+    // プレイ中の最高速度を記録する変数と公開用プロパティ
+    private float _maxAchievedSpeedKmh = 0f;
+    public float MaxAchievedSpeedKmh => _maxAchievedSpeedKmh;
+
     // ゴール到達後はプレイヤー入力を無視し、同じ横移動制御で中央へ寄せる。
     public void OnGoalReached()
     {
@@ -231,6 +235,13 @@ public class BikeController : MonoBehaviour
         ApplyLateralHandling(lateralSpeed, fixedDeltaTime);
         ApplyHeadingStability();
         ApplyAirbornePitchStability();
+
+        // 現在の速度(時速)を計算し、最高速度を上回っていたら更新する
+        float currentSpeedKmh = CurrentSpeedMps * 3.6f;
+        if (currentSpeedKmh > _maxAchievedSpeedKmh)
+        {
+            _maxAchievedSpeedKmh = currentSpeedKmh;
+        }
 
         LogDebug($"speed={forwardSpeed * 3.6f:0.0} km/h, lateral={lateralSpeed:0.00} m/s, lateralAccel={_currentLateralAcceleration:0.00} m/s\u00b2");
     }
