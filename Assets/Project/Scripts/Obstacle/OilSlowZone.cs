@@ -135,9 +135,22 @@ public class OilSlowZone : MonoBehaviour
     }
 
     private bool TryGetPlayerRigidbody(
-        Collider other,
-        out Rigidbody playerRigidbody)
+    Collider other,
+    out Rigidbody playerRigidbody)
     {
+        playerRigidbody = null;
+
+        // Collider自身と親を確認し、PlayerAura配下なら除外
+        for (Transform current = other.transform;
+             current != null;
+             current = current.parent)
+        {
+            if (current.CompareTag("PlayerAura"))
+            {
+                return false;
+            }
+        }
+
         playerRigidbody =
             other.GetComponentInParent<Rigidbody>();
 
