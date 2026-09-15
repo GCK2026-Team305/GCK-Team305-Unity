@@ -8,6 +8,7 @@ public class Bullet : MonoBehaviour
     protected float _bulletTime => tuning.Lifetime;
 
     protected Rigidbody rb;
+    GoalController _goalController;
 
     protected virtual void Awake()
     {
@@ -25,12 +26,15 @@ public class Bullet : MonoBehaviour
     {
         Destroy(gameObject, _bulletTime);
         rb = GetComponent<Rigidbody>();
+
+        GameObject game = GameObject.FindWithTag("Goal");
+        _goalController = game.GetComponent<GoalController>();
     }
 
     protected virtual void FixedUpdate()
     {
         rb.AddForce(0.0f, 0.0f, -_bulletSpped);
-        if (Mathf.Abs(transform.position.x) > 10f)
+        if (Mathf.Abs(transform.position.x) > 10f || _goalController.IsGoal)
         {
             Destroy(gameObject);
         }

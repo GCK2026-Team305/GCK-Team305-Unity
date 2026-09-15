@@ -10,6 +10,8 @@ public class ZiguzaguBullet : Bullet
     Vector3 _forward;
     Vector3 _angle;
 
+    GoalController _goalController;
+
     void Start()
     {
         Destroy(gameObject, _bulletTime);
@@ -17,6 +19,9 @@ public class ZiguzaguBullet : Bullet
 
         _direction = new Vector3(0, 0, -1);
         // = new Vector3(0.0f, 1.0f, 0.0f);
+
+        GameObject game = GameObject.FindWithTag("Goal");
+        _goalController = game.GetComponent<GoalController>();
 
         if (Mathf.Abs(transform.position.x) > 10f)
         {
@@ -41,6 +46,11 @@ public class ZiguzaguBullet : Bullet
         }
 
         rb.linearVelocity = _forward * _bulletSpped;
+
+        if (Mathf.Abs(transform.position.x) > 10f || _goalController.IsGoal)
+        {
+            Destroy(gameObject);
+        }
     }
 
     void UpdateForward()

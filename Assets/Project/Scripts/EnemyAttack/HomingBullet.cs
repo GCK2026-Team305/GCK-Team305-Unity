@@ -5,6 +5,8 @@ public class HomingBullet : Bullet
     BikeController _bike;
     GameplayTuning.HomingTuning _homingTuning;
 
+    GoalController _goalController;
+
     protected override void Awake()
     {
         base.Awake();
@@ -33,6 +35,9 @@ public class HomingBullet : Bullet
             Debug.LogError("HomingBullet requires an active BikeController and TrailRenderer.", this);
             enabled = false;
         }
+
+        GameObject game = GameObject.FindWithTag("Goal");
+        _goalController = game.GetComponent<GoalController>();
     }
 
     protected override void FixedUpdate()
@@ -63,6 +68,11 @@ public class HomingBullet : Bullet
         else
         {
             rb.linearVelocity = new Vector3(rb.linearVelocity.x, rb.linearVelocity.y, -_bulletSpped);
+        }
+
+        if (Mathf.Abs(transform.position.x) > 10f || _goalController.IsGoal)
+        {
+            Destroy(gameObject);
         }
     }
 }

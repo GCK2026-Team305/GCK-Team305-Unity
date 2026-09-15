@@ -10,6 +10,8 @@ public class CurveBullet : Bullet
     Vector3 _baseDirection;
     float _angle = 0.0f;
 
+    GoalController _goalController;
+
     void Start()
     {
         Destroy(gameObject, _bulletTime);
@@ -18,6 +20,9 @@ public class CurveBullet : Bullet
         {
             Destroy(gameObject);
         }
+
+        GameObject game = GameObject.FindWithTag("Goal");
+        _goalController = game.GetComponent<GoalController>();
 
         _bike = GameObject.FindAnyObjectByType<BikeController>();
         if (_bike == null)
@@ -57,6 +62,11 @@ public class CurveBullet : Bullet
         else
         {
            rb.linearVelocity = new Vector3(rb.linearVelocity.x, rb.linearVelocity.y, -_bulletSpped);
+        }
+
+        if (Mathf.Abs(transform.position.x) > 10f || _goalController.IsGoal)
+        {
+            Destroy(gameObject);
         }
     }
 }
