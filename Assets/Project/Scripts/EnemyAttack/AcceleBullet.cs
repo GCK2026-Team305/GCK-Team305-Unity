@@ -6,12 +6,15 @@ public class AcceleBullet : Bullet
     [SerializeField] float _accele = 0.0f;
 
     private float _acceleBulletSpeed;
+    GoalController _goalController;
 
     void Start()
     {
         Destroy(gameObject, _bulletTime);
         rb = GetComponent<Rigidbody>();
         _acceleBulletSpeed = _bulletSpped;
+        GameObject game = GameObject.FindWithTag("Goal");
+        _goalController = game.GetComponent<GoalController>();
     }
 
     protected override void FixedUpdate()
@@ -27,7 +30,7 @@ public class AcceleBullet : Bullet
 
         rb.AddForce(0.0f, 0.0f, -_acceleBulletSpeed);
 
-        if (Mathf.Abs(transform.position.x) > 10f)
+        if (Mathf.Abs(transform.position.x) > 10f || _goalController.IsGoal)
         {
             Destroy(gameObject);
         }

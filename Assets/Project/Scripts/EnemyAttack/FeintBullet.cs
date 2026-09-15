@@ -11,6 +11,8 @@ public class FeintBullet : Bullet
     bool _canStop = false;
     float speedX = 0.0f;
 
+    GoalController _goalController;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -20,6 +22,9 @@ public class FeintBullet : Bullet
         {
             Destroy(gameObject);
         }
+
+        GameObject game = GameObject.FindWithTag("Goal");
+        _goalController = game.GetComponent<GoalController>();
 
         _bike = GameObject.FindAnyObjectByType<BikeController>();
         if (_bike == null)
@@ -67,6 +72,11 @@ public class FeintBullet : Bullet
         else
         {
             rb.linearVelocity = new Vector3(rb.linearVelocity.x, rb.linearVelocity.y, -_bulletSpped);
+        }
+
+        if (Mathf.Abs(transform.position.x) > 10f || _goalController.IsGoal)
+        {
+            Destroy(gameObject);
         }
     }
 }

@@ -11,6 +11,7 @@ TagManager:
   - StagePart
   - Road
   - StageButton
+  - Goal
   layers:
   - Default
   - TransparentFX

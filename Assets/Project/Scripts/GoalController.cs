@@ -21,7 +21,10 @@ public class GoalController : MonoBehaviour
     bool _hasTransitionedToResult;
     GameplayTuning.GoalSlowMotionSettings _goalSlowMotionSettings;
 
+    bool _isGoal = false;
+
     public bool HasReachedGoal => _hasReachedGoal;
+    public bool IsGoal => _isGoal;
 
     private void Awake()
     {
@@ -47,6 +50,7 @@ public class GoalController : MonoBehaviour
                 // 秒速(m/s)を時速(km/h)に変換してGameManagerに保存
                 float speedKmh = bike.CurrentSpeedMps * 3.6f;
                 GameManager.Instance.SetClearSpeed(speedKmh);
+                _isGoal = true;
                 Debug.Log($"ゴール時のスピード: {speedKmh:F1} km/h");
             }
 
