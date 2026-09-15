@@ -1499,7 +1499,7 @@ PrefabInstance:
     - target: {fileID: 5389058674924344981, guid: bf4b3068c24a9fe4c8dec7a3548b6d1f, type: 3}
       propertyPath: _bullet
       value: 
-      objectReference: {fileID: 5131511559952221954, guid: 7666e6a5305596c48a6562f34f9aff21, type: 3}
+      objectReference: {fileID: 5131511559952221954, guid: b580d93bde8db5c458a381e42e5e2a94, type: 3}
     - target: {fileID: 6166050978200771324, guid: bf4b3068c24a9fe4c8dec7a3548b6d1f, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0
@@ -5073,6 +5073,8 @@ MonoBehaviour:
     _visualWheel: {fileID: 1150701781}
     _isMotor: 1
     _isFrontWheel: 0
+  _handle: {fileID: 0}
+  _handleLean: 2
   _goalCenterX: 0
   _rb: {fileID: 0}
   _isInitialBoostComplete: 0
