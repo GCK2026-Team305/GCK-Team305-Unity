@@ -47,11 +47,10 @@ public class GoalController : MonoBehaviour
             BikeController bike = other.GetComponent<BikeController>();
             if (bike != null && GameManager.Instance != null)
             {
-                // 秒速(m/s)を時速(km/h)に変換してGameManagerに保存
-                float speedKmh = bike.CurrentSpeedMps * 3.6f;
-                GameManager.Instance.SetClearSpeed(speedKmh);
-                _isGoal = true;
-                Debug.Log($"ゴール時のスピード: {speedKmh:F1} km/h");
+                // bike.MaxAchievedSpeedKmh を取得して渡す
+                float maxSpeedKmh = bike.MaxAchievedSpeedKmh;
+                GameManager.Instance.SetClearSpeed(maxSpeedKmh);
+                Debug.Log($"プレイ中の最高スピード: {maxSpeedKmh:F1} km/h");
             }
 
             GameManager gameManager = GameManager.Instance;
