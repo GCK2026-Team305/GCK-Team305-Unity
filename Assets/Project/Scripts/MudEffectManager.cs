@@ -16,6 +16,8 @@ public class MudEffectManager : MonoBehaviour
     private int _fadeAmountPropertyId = Shader.PropertyToID("_FadeAmount");
     private int _startTimePropertyId = Shader.PropertyToID("_StartTime");
 
+    private bool _isEffectPlaying = false;
+
     private void Start()
     {
         // ゲーム開始時は泥を非表示(0)にしておく
@@ -28,6 +30,12 @@ public class MudEffectManager : MonoBehaviour
     // 泥（オイル）に当たった時に外部から呼ばれる関数
     public void ShowMudEffect()
     {
+        // すでにエフェクトが再生中の場合は、新しく再生せずに処理を終了する
+        if (_isEffectPlaying)
+        {
+            return;
+        }
+
         if (_mudMaterial != null)
         {
             // 泥が出る瞬間の時間をシェーダーに教える（ここからスクロール開始！）
@@ -41,6 +49,9 @@ public class MudEffectManager : MonoBehaviour
     // 徐々にフェードアウトさせる処理の本体
     private IEnumerator MudEffectRoutine()
     {
+        // エフェクトの再生開始時にフラグをtrueにする
+        _isEffectPlaying = true;
+
         // まず泥をパッと出す（透明度 1）
         if (_mudMaterial != null)
         {
@@ -73,5 +84,8 @@ public class MudEffectManager : MonoBehaviour
         {
             _mudMaterial.SetFloat(_fadeAmountPropertyId, 0f);
         }
+
+        // 完全にエフェクトが消え終わったらフラグをfalseを戻す
+        _isEffectPlaying = false;
     }
 }
