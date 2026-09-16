@@ -189,7 +189,7 @@ MonoBehaviour:
       _triggerDistanceMeters: 3
       _lowSpeed: 0
       _middleSpeed: 200
-      _highSpeed: 300
+      _highSpeed: 680
       _lowTimeScale: 0.5
       _middleTimeScale: 0.7
       _highTimeScale: 1
