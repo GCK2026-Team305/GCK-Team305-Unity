@@ -25,7 +25,7 @@ RenderSettings:
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 0
-  m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
+  m_SubtractiveShadowColor: {r: 0.53466535, g: 0.6404565, b: 0.8396226, a: 1}
   m_SkyboxMaterial: {fileID: 2100000, guid: 8f27e5800a1a6704d8f2aced60481a89, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
@@ -14929,13 +14929,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1181551890}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.94154704, y: -0.057781253, z: 0.25228673, w: 0.21564299}
+  m_LocalRotation: {x: 0.9411692, y: -0.058221612, z: 0.2521855, w: 0.21728605}
   m_LocalPosition: {x: -1.0955135, y: 7.7211285, z: 33.89749}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 154.2, y: -30, z: 0}
+  m_LocalEulerAnglesHint: {x: 154, y: -30, z: 0}
 --- !u!114 &1181551893
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16840,6 +16840,139 @@ RectTransform:
   m_AnchoredPosition: {x: -340, y: -310}
   m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1267560294
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1267560296}
+  - component: {fileID: 1267560295}
+  m_Layer: 0
+  m_Name: SkyManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1267560295
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1267560294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ff7a14332cd90f4097ac31a3336d2a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _stageEnvironments:
+  - _stageSceneName: Stage_1
+    _skyboxMaterial: {fileID: 2100000, guid: 8f27e5800a1a6704d8f2aced60481a89, type: 2}
+    _useSunSource: 1
+    _sunObjectName: Directional Light
+    _sunRotation: {x: 32.1, y: -30, z: 0}
+    _realtimeShadowColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientSource: 0
+    _ambientIntensity: 0
+    _ambientSkyColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientEquatorColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientGroundColor: {r: 0, g: 0, b: 0, a: 0}
+    _reflectionSource: 0
+    _customReflection: {fileID: 0}
+    _reflectionResolution: 0
+    _reflectionIntensity: 0
+    _reflectionBounces: 1
+    _fogEnabled: 0
+    _fogColor: {r: 0, g: 0, b: 0, a: 0}
+    _fogMode: 0
+    _fogDensity: 0
+    _fogStartDistance: 0
+    _fogEndDistance: 0
+  - _stageSceneName: Stage_2
+    _skyboxMaterial: {fileID: 2100000, guid: 6704539b604b84445ba579947bf35a57, type: 2}
+    _useSunSource: 1
+    _sunObjectName: Directional Light
+    _sunRotation: {x: 185.3, y: -30, z: 0}
+    _realtimeShadowColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientSource: 0
+    _ambientIntensity: 0
+    _ambientSkyColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientEquatorColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientGroundColor: {r: 0, g: 0, b: 0, a: 0}
+    _reflectionSource: 0
+    _customReflection: {fileID: 8900000, guid: 98dc9a4650c0a9540b4a9484bf395cb4, type: 3}
+    _reflectionResolution: 0
+    _reflectionIntensity: 0
+    _reflectionBounces: 0
+    _fogEnabled: 0
+    _fogColor: {r: 0.8117647, g: 0.654902, b: 0.4862745, a: 1}
+    _fogMode: 0
+    _fogDensity: 0
+    _fogStartDistance: 0
+    _fogEndDistance: 0
+  - _stageSceneName: Stage_3
+    _skyboxMaterial: {fileID: 2100000, guid: a34e004a5c5847e4090732e4abe0a8f2, type: 2}
+    _useSunSource: 1
+    _sunObjectName: Directional Light
+    _sunRotation: {x: 32.1, y: -30, z: 0}
+    _realtimeShadowColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientSource: 0
+    _ambientIntensity: 0
+    _ambientSkyColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientEquatorColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientGroundColor: {r: 0, g: 0, b: 0, a: 0}
+    _reflectionSource: 0
+    _customReflection: {fileID: 0}
+    _reflectionResolution: 0
+    _reflectionIntensity: 0
+    _reflectionBounces: 0
+    _fogEnabled: 0
+    _fogColor: {r: 0, g: 0, b: 0, a: 0}
+    _fogMode: 0
+    _fogDensity: 0
+    _fogStartDistance: 0
+    _fogEndDistance: 0
+  - _stageSceneName: StageSelectScene
+    _skyboxMaterial: {fileID: 2100000, guid: 8f27e5800a1a6704d8f2aced60481a89, type: 2}
+    _useSunSource: 1
+    _sunObjectName: Directional Light
+    _sunRotation: {x: 154, y: -30, z: 0}
+    _realtimeShadowColor: {r: 0.53333336, g: 0.6392157, b: 0.83921576, a: 0}
+    _ambientSource: 0
+    _ambientIntensity: 1
+    _ambientSkyColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientEquatorColor: {r: 0, g: 0, b: 0, a: 0}
+    _ambientGroundColor: {r: 0, g: 0, b: 0, a: 0}
+    _reflectionSource: 0
+    _customReflection: {fileID: 0}
+    _reflectionResolution: 0
+    _reflectionIntensity: 1
+    _reflectionBounces: 0
+    _fogEnabled: 0
+    _fogColor: {r: 0, g: 0, b: 0, a: 0}
+    _fogMode: 0
+    _fogDensity: 0
+    _fogStartDistance: 0
+    _fogEndDistance: 0
+--- !u!4 &1267560296
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1267560294}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -12.948343, y: -1.0371796, z: -26.729506}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1267676457 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1918139918818192098, guid: 65124c277a4c4a842be417ce386528c7, type: 3}
@@ -27133,3 +27266,4 @@ SceneRoots:
   - {fileID: 916072685}
   - {fileID: 1219900713}
   - {fileID: 1299293485}
+  - {fileID: 1267560296}
