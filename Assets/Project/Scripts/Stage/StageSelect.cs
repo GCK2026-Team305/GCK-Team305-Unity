@@ -76,6 +76,7 @@ public class StageSelect : MonoBehaviour
 
         PlayerPrefs.SetString(SelectedStageKey, stageSceneName);
         PlayerPrefs.Save();
+        SoundManager.Instance?.PlaySe(SoundCueType.UiDecision);
         StartCoroutine(LoadStageRoutine());
     }
 
