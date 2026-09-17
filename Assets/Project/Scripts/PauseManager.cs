@@ -17,8 +17,6 @@ public class PauseManager : MonoBehaviour
     static PauseManager _instance;
     static bool _hasLoggedMissingPauseMenuPrefab;
 
-    [FormerlySerializedAs("pauseKey")]
-    [SerializeField] KeyCode _pauseKey = KeyCode.Escape;
     [FormerlySerializedAs("retrySceneName")]
     [SerializeField, SceneDropdown] string _retrySceneName = "Game";
     [FormerlySerializedAs("titleSceneName")]
@@ -105,21 +103,23 @@ public class PauseManager : MonoBehaviour
 
     void Update()
     {
-        if (!Input.GetKeyDown(_pauseKey))
+        if (UIControlManager.Instance.IsMenuTriggered())
         {
-            return;
+            if (SceneManager.GetActiveScene().name == "StageSelectScene")
+                return;
+
+            if (IsPaused)
+            {
+                Resume();
+                return;
+            }
+            if (GameStartManager.IsGameStarted)
+            {
+                Pause();
+            }
         }
 
-        if (IsPaused)
-        {
-            Resume();
-            return;
-        }
 
-        if (GameStartManager.IsGameStarted)
-        {
-            Pause();
-        }
     }
 
     public void Pause()
