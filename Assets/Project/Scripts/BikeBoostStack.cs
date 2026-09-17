@@ -1,5 +1,6 @@
 ﻿using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody))]
@@ -70,7 +71,7 @@ public class BikeBoostStack : MonoBehaviour
             return;
         }
 
-        if (UIControlManager.Instance.IsConfirmTriggered())
+        if (UIControlManager.Instance.IsConfirmTriggered() && EventSystem.current.currentSelectedGameObject == null)
         {
             TryBoost();
         }

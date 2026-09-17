@@ -85,7 +85,7 @@ public class PauseManager : MonoBehaviour
         }
 
         _instance = this;
-        EnsureEventSystem();
+        // EnsureEventSystem();
         CreateMenuFromPrefab();
         HideMenuImmediately();
     }
@@ -118,7 +118,12 @@ public class PauseManager : MonoBehaviour
                 Pause();
             }
         }
-
+        if (UIControlManager.Instance.IsConfirmTriggered())
+        {
+            var sel = EventSystem.current?.currentSelectedGameObject;
+            var btn = sel?.GetComponent<Button>();
+            if (btn != null) btn.onClick.Invoke();
+        }
 
     }
 
