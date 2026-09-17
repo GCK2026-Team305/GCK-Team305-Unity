@@ -28,10 +28,17 @@ public static class StageProgressStorage
         string key = GetStateKey(normalizedStageId);
         if (!PlayerPrefs.HasKey(key))
         {
+            SetState(stageId, defaultState);    // keyなし => デフォルト値
             return defaultState;
         }
 
+
         int storedValue = PlayerPrefs.GetInt(key, (int)defaultState);
+        if ((StageProgressState)storedValue < defaultState)
+        {
+            SetState(stageId, defaultState);  // 意図しないデフォルト解放ステージのロック対策
+            storedValue = (int)defaultState;
+        }
         return IsValidStateValue(storedValue)
             ? (StageProgressState)storedValue
             : defaultState;
