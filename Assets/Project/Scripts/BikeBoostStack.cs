@@ -6,8 +6,6 @@ using UnityEngine.InputSystem;
 public class BikeBoostStack : MonoBehaviour
 {
     public KeyCode BoostKey = KeyCode.LeftShift; // キー入力割り当て
-    [SerializeField] InputAction _iaBoost;
-
     GameplayTuning.BikeBoostTuning _tuning;
 
     public int MaxBoostStack => _tuning != null ? _tuning.MaxStack : 0;
@@ -48,13 +46,12 @@ public class BikeBoostStack : MonoBehaviour
         OnInvincibleChanged?.Invoke(IsInvincible);
         if (!_isInputLocked)
         {
-            _iaBoost.Enable();
+
         }
     }
 
     void OnDestroy()
     {
-        _iaBoost.Disable();
     }
 
     void Update()
@@ -73,7 +70,7 @@ public class BikeBoostStack : MonoBehaviour
             return;
         }
 
-        if (Input.GetKeyDown(BoostKey) || _iaBoost.WasPressedThisFrame())
+        if (UIControlManager.Instance.IsConfirmTriggered())
         {
             TryBoost();
         }
@@ -87,7 +84,6 @@ public class BikeBoostStack : MonoBehaviour
         }
 
         _isInputLocked = true;
-        _iaBoost.Disable();
     }
 
     void FixedUpdate()

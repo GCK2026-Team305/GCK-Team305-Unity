@@ -2,6 +2,8 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
+using UnityEngine.UI;
+
 #if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
 using UnityEngine.InputSystem.UI;
 #endif
@@ -17,13 +19,24 @@ public class GameOverMenu : MonoBehaviour
 
     void Awake()
     {
-        EnsureEventSystem();
+        // EnsureEventSystem();
         CreateMenuFromPrefab();
     }
 
     void Start()
     {
         SelectInitialButton();
+    }
+
+    void Update()
+    {
+        if (UIControlManager.Instance.IsConfirmTriggered())
+        {
+            var selObj = EventSystem.current?.currentSelectedGameObject;
+            var btn = selObj?.GetComponent<Button>();
+            if (btn != null)
+                btn.onClick.Invoke();
+        }
     }
 
     void OnDestroy()
