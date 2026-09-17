@@ -1,36 +1,38 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 /// <summary>
-/// ƒXƒ^ƒ“ƒv‚Ìƒf[ƒ^‚ğ•ÛE•Û‘¶‚·‚éƒNƒ‰ƒX
-/// iPlayerPrefs ‚ğg—p‚µ‚ÄƒQ[ƒ€‚ğ•Â‚¶‚Ä‚àƒf[ƒ^‚ğ•Û‚·‚éj
+/// ã‚¹ã‚¿ãƒ³ãƒ—ã®ãƒ‡ãƒ¼ã‚¿ã‚’ä¿æŒãƒ»ä¿å­˜ã™ã‚‹ã‚¯ãƒ©ã‚¹
+/// ï¼ˆPlayerPrefs ã‚’ä½¿ç”¨ã—ã¦ã‚²ãƒ¼ãƒ ã‚’é–‰ã˜ã¦ã‚‚ãƒ‡ãƒ¼ã‚¿ã‚’ä¿æŒã™ã‚‹ï¼‰
 /// </summary>
 public static class StampDataManager
 {
     /// <summary>
-    /// ƒXƒ^ƒ“ƒv”‚Ì•Û‘¶i‹L˜^XV‚Ì‚İã‘‚«j
+    /// ã‚¹ã‚¿ãƒ³ãƒ—æ•°ã®ä¿å­˜ï¼ˆè¨˜éŒ²æ›´æ–°æ™‚ã®ã¿ä¸Šæ›¸ãï¼‰
     /// </summary>
     public static void SaveStamp(string stageName, int count)
     {
-        // ‰ß‹‚É•Û‘¶‚³‚ê‚Ä‚¢‚éƒXƒ^ƒ“ƒv”‚ğæ“¾i‹L˜^‚ª‚È‚¯‚ê‚Î0j
-        int savedCount = PlayerPrefs.GetInt(stageName, 0);
+        // éå»ã«ä¿å­˜ã•ã‚Œã¦ã„ã‚‹ã‚¹ã‚¿ãƒ³ãƒ—æ•°ã‚’å–å¾—ï¼ˆè¨˜éŒ²ãŒãªã‘ã‚Œã°0ï¼‰
+        int savedCount = PlayerPrefs.GetInt("StageProgress.Stamp." + stageName, 0);
 
-        // ¡‰ñ‚ÌƒXƒ^ƒ“ƒv”‚ªA‰ß‹‚Ì‹L˜^‚æ‚è‚à‘½‚¯‚ê‚ÎXV‚·‚é
+        // ä»Šå›ã®ã‚¹ã‚¿ãƒ³ãƒ—æ•°ãŒã€éå»ã®è¨˜éŒ²ã‚ˆã‚Šã‚‚å¤šã‘ã‚Œã°æ›´æ–°ã™ã‚‹
         if (count > savedCount)
         {
-            // ƒXƒe[ƒW–¼‚ğƒL[‚É‚µ‚ÄƒXƒ^ƒ“ƒv”‚ğ•Û‘¶
-            PlayerPrefs.SetInt(stageName, count);
+            // ã‚¹ãƒ†ãƒ¼ã‚¸åã‚’ã‚­ãƒ¼ã«ã—ã¦ã‚¹ã‚¿ãƒ³ãƒ—æ•°ã‚’ä¿å­˜
+            PlayerPrefs.SetInt("StageProgress.Stamp." + stageName, count);
 
-            // ’[––‚ÌƒfƒBƒXƒN‚ÉŠmÀ‚Éƒf[ƒ^‚ğ‘‚«‚Ş
+            // ç«¯æœ«ã®ãƒ‡ã‚£ã‚¹ã‚¯ã«ç¢ºå®Ÿã«ãƒ‡ãƒ¼ã‚¿ã‚’æ›¸ãè¾¼ã‚€
             PlayerPrefs.Save();
         }
     }
 
     /// <summary>
-    /// w’è‚µ‚½ƒXƒe[ƒW‚ÌƒXƒ^ƒ“ƒv”‚ğæ“¾‚·‚é
+    /// æŒ‡å®šã—ãŸã‚¹ãƒ†ãƒ¼ã‚¸ã®ã‚¹ã‚¿ãƒ³ãƒ—æ•°ã‚’å–å¾—ã™ã‚‹
     /// </summary>
     public static int GetStamp(string stageName)
     {
-        // ƒXƒe[ƒW–¼‚ğƒL[‚É‚µ‚ÄƒXƒ^ƒ“ƒv”‚ğ“Ç‚İ‚Şi‹L˜^‚ª‚È‚¯‚ê‚Î0‚ğ•Ô‚·j
-        return PlayerPrefs.GetInt(stageName, 0);
+        int stageStamp = PlayerPrefs.GetInt("StageProgress.Stamp." + stageName, 0);
+        if (stageStamp == 0) PlayerPrefs.SetInt("StageProgress.Stamp." + stageName, 0);
+        // ã‚¹ãƒ†ãƒ¼ã‚¸åã‚’ã‚­ãƒ¼ã«ã—ã¦ã‚¹ã‚¿ãƒ³ãƒ—æ•°ã‚’èª­ã¿è¾¼ã‚€ï¼ˆè¨˜éŒ²ãŒãªã‘ã‚Œã°0ã‚’è¿”ã™ï¼‰
+        return stageStamp;
     }
 }
