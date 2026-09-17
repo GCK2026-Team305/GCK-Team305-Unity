@@ -219,6 +219,12 @@ public class BikeController : MonoBehaviour
         {
             ResetAfterFall();
         }
+        if (transform.position.z > 99999f)
+        {
+            Vector3 pos = transform.position;
+            pos.z = -99999f;
+            transform.position = pos;
+        }
 
         float fixedDeltaTime = Mathf.Max(Time.fixedDeltaTime, 0.0001f);
         float forwardSpeed = GetForwardSpeedMps();
