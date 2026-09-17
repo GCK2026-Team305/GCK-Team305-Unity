@@ -423,7 +423,7 @@ MonoBehaviour:
       _maximumDistance: 80
     - _cue: 10
       _clip: {fileID: 8300000, guid: 37b784871452d3f4a844405cc4c948d2, type: 3}
-      _bus: 0
+      _bus: 1
       _isRequired: 1
       _isLoop: 1
       _spatialBlend: 0
