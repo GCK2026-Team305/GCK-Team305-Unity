@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -144,6 +145,13 @@ public class ResultUIManager : BaseUIManager
         int defeated = GameManager.Instance.DefeatedEnemyCount;
         int total = GameManager.Instance.TotalEnemyCount;
         _resultScoreManager.UpdateStamp(defeated, total);
+        if (UIControlManager.Instance.IsConfirmTriggered())
+        {
+            var selObj = EventSystem.current?.currentSelectedGameObject;
+            var btn = selObj?.GetComponent<Button>();
+            if (btn != null)
+                btn.onClick.Invoke();
+        }
     }
     /// <summary>
     /// シーン遷移に入る際にリザルトUIを非表示にする

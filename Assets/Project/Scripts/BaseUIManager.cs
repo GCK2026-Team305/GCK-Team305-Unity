@@ -1,24 +1,24 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
-/// <summary>
-/// �SUI�}�l�[�W���[�̐e�ƂȂ���N���X
-/// ���ʂ̃{�^������i�t�H�[�J�X�A�A�Ŗh�~�j��S������
+/// <summary> 
+/// 全UIマネージャーの親となるクラス
+/// 共通のボタン操作（フォーカス、A連打防止）を担当する 
 /// </summary>
 public abstract class BaseUIManager : MonoBehaviour
 {
-    [Header("����: ���j���[�{�^���ꗗ�i�t�H�[�J�X�E�A�Ŗh�~�p�j")]
-    [SerializeField] protected Button[] _menuButtons; // �q�N���X�����G���悤�� protected �ɂ���
+    [Header("共通: メニューボタン一覧（フォーカス・A連打防止用）")]
+    [SerializeField] protected Button[] _menuButtons; /// 子クラスからも使えるように protected にする
 
-    // �t�F�[�h�A�E�g���o�p�̕ϐ�
-    [Header("����: �t�F�[�h�A�E�g�ݒ�")]
+   // フェードアウト演出用の変数
+    [Header("共通: フェードアウト設定")]
     [SerializeField] protected Image _fadeImage;
     [SerializeField] protected float _fadeDuration = 1f;
 
     /// <summary>
-    /// �z���̑S�{�^���𑀍�s�ɂ���
+    /// 画面の全ボタンを操作不能にする
     /// </summary>
     protected void DisableAllButtons()
     {
@@ -30,7 +30,7 @@ public abstract class BaseUIManager : MonoBehaviour
     }
 
     /// <summary>
-    /// �z���̑S�{�^���𑀍�\�ɂ���
+    /// 画面の全ボタンを操作可能にする
     /// </summary>
     protected void EnableAllButtons()
     {
@@ -45,7 +45,7 @@ public abstract class BaseUIManager : MonoBehaviour
     }
 
     /// <summary>
-    /// �ŏ��Ɍ��������L���ȃ{�^����I���Ԃɂ���
+    /// 最初に見つかった有効なボタンを選択状態にする
     /// </summary>
     protected void SetInitialFocus()
     {
@@ -62,7 +62,7 @@ public abstract class BaseUIManager : MonoBehaviour
     }
 
     /// <summary>
-    /// ��ʂ�����t�F�[�h�A�E�g������ėp�R���[�`��
+    /// 画面を暗くするフェードアウト処理を行うコルーチン
     /// </summary>
     protected IEnumerator FadeOutRoutine()
     {
@@ -82,7 +82,7 @@ public abstract class BaseUIManager : MonoBehaviour
     }
 
     /// <summary>
-    /// UI�v�f��w��ʒu����ڕW�ʒu�֊��炩�ɃX���C�h������ėp�R���[�`��
+    /// UI要素を指定位置から目標位置へ滑らかにスライドさせるコルーチン
     /// </summary>
     protected IEnumerator SlideElementRoutine(RectTransform rect, Vector2 startPos, Vector2 targetPos, float duration)
     {
