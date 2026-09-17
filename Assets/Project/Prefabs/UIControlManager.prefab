@@ -112,7 +112,7 @@ MonoBehaviour:
       m_SingletonActionBindings:
       - m_Name: 
         m_Id: 53dedfb4-e069-4147-b6e3-cecf99d98ec7
-        m_Path: <Keyboard>/p
+        m_Path: <Keyboard>/escape
         m_Interactions: 
         m_Processors: 
         m_Groups: 
