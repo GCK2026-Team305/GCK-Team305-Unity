@@ -115,16 +115,14 @@ MonoBehaviour:
       _riderTotalMass: 65
       _ragdollBaseRadius: 0.08
       _ragdollColliderLengthScale: 0.65
-      _explosionScale: 100
-      _explosionPlaybackSpeed: 0.5
+      _explosionScale: 3
+      _explosionPlaybackSpeed: 0.8
       _explosionLocalOffset: {x: 0, y: 0.35, z: 0}
       _impactPositionWeight: 0.3
-      _explosionCoreFillEnabled: 1
-      _explosionCoreFillScale: 1.1
-      _explosionCoreFillDuration: 1.35
       _cameraFocusOnBikeEnabled: 1
-      _cameraFollowOffset: {x: 0, y: 2.1, z: -5.5}
+      _cameraFollowOffset: {x: 0, y: 2.8, z: -8}
       _cameraFollowSmooth: 12
+      _cameraExplosionFocusDuration: 1.6
       _cameraShakeDuration: 0.45
       _cameraShakeStrength: 0.4
   _goalSlowMotion:

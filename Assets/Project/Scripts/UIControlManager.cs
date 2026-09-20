@@ -4,6 +4,8 @@ using UnityEngine.InputSystem;
 public class UIControlManager : MonoBehaviour
 {
     public static UIControlManager Instance { get; private set; }
+    public InputAction ConfirmAction => _iaConfirm.action;
+    public InputAction CancelAction => _iaCancel.action;
     [SerializeField] private InputActionProperty _iaConfirm;
     [SerializeField] private InputActionProperty _iaCancel;
     [SerializeField] private InputActionProperty _iaMenu;

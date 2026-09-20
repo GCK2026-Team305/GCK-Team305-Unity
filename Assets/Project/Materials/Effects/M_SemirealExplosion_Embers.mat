@@ -29,14 +29,18 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _AlphaPower: 0.92
-    - _Brightness: 1.25
+    - _AlphaPower: 1
+    - _Brightness: 4
+    - _CameraFadeDistance: 0.35
     - _Cull: 0
     - _DstBlend: 1
+    - _FlipbookBlending: 0
+    - _LightingInfluence: 0
+    - _SoftDistance: 0.04
     - _SrcBlend: 5
     - _ZTest: 4
     - _ZWrite: 0
     m_Colors:
-    - _BaseColor: {r: 0.9098039, g: 0.5647059, b: 0.24705882, a: 0.84}
+    - _BaseColor: {r: 1, g: 0.52, b: 0.16, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

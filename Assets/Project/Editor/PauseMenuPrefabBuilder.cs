@@ -155,7 +155,7 @@ public static class PauseMenuPrefabBuilder
             "OptionButton",
             new Vector2(0f, -125f),
             "pause_option.png",
-            false
+            true
         );
         Button returnToTitleButton = BuildButton(
             panelImage.transform,
@@ -271,16 +271,18 @@ public static class PauseMenuPrefabBuilder
         Navigation retryNavigation = retryButton.navigation;
         retryNavigation.mode = Navigation.Mode.Explicit;
         retryNavigation.selectOnUp = resumeButton;
-        retryNavigation.selectOnDown = returnToTitleButton;
+        retryNavigation.selectOnDown = optionButton;
         retryButton.navigation = retryNavigation;
 
         Navigation optionNavigation = optionButton.navigation;
-        optionNavigation.mode = Navigation.Mode.None;
+        optionNavigation.mode = Navigation.Mode.Explicit;
+        optionNavigation.selectOnUp = retryButton;
+        optionNavigation.selectOnDown = returnToTitleButton;
         optionButton.navigation = optionNavigation;
 
         Navigation returnNavigation = returnToTitleButton.navigation;
         returnNavigation.mode = Navigation.Mode.Explicit;
-        returnNavigation.selectOnUp = retryButton;
+        returnNavigation.selectOnUp = optionButton;
         returnNavigation.selectOnDown = resumeButton;
         returnToTitleButton.navigation = returnNavigation;
     }
@@ -413,13 +415,13 @@ public static class PauseMenuPrefabBuilder
         ValidateInteractiveButton(
             view.RetryButton,
             view.ResumeButton,
-            view.ReturnToTitleButton,
+            view.OptionButton,
             "pause_retry.png"
         );
-        ValidateDisabledOptionButton(view.OptionButton);
+        ValidateInteractiveButton(view.OptionButton, view.RetryButton, view.ReturnToTitleButton, "pause_option.png");
         ValidateInteractiveButton(
             view.ReturnToTitleButton,
-            view.RetryButton,
+            view.OptionButton,
             view.ResumeButton,
             "pause_quit.png"
         );
@@ -473,35 +475,6 @@ public static class PauseMenuPrefabBuilder
         }
 
         ValidateButtonVisuals(button, expectedLabelTextureName);
-    }
-
-    static void ValidateDisabledOptionButton(Button optionButton)
-    {
-        if (optionButton == null ||
-            optionButton.interactable ||
-            optionButton.transition != Selectable.Transition.None ||
-            optionButton.GetComponent<CommonButtonStateController>() == null)
-        {
-            throw new InvalidOperationException(
-                "The pause menu Option button must use the shared controller and remain disabled."
-            );
-        }
-
-        if (optionButton.navigation.mode != Navigation.Mode.None)
-        {
-            throw new InvalidOperationException(
-                "The disabled pause menu Option button must not receive navigation focus."
-            );
-        }
-
-        if (optionButton.onClick.GetPersistentEventCount() != 0)
-        {
-            throw new InvalidOperationException(
-                "The disabled pause menu Option button must not have a click listener."
-            );
-        }
-
-        ValidateButtonVisuals(optionButton, "pause_option.png");
     }
 
     static void ValidateButtonVisuals(Button button, string expectedLabelTextureName)

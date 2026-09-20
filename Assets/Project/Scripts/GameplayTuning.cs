@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -631,26 +631,22 @@ public sealed class GameplayTuning : ScriptableObject
         float _ragdollColliderLengthScale = 0.65f;
         [Header("爆発とカメラ")]
         [SerializeField, Min(0.1f), InspectorName("爆発スケール"), Tooltip("爆発エフェクト全体の倍率。")]
-        float _explosionScale = 4f;
+        float _explosionScale = 3f;
         [SerializeField, Range(0.1f, 2f), InspectorName("爆発再生速度"), Tooltip("爆発ParticleSystemの再生速度。")]
-        float _explosionPlaybackSpeed = 0.6f;
+        float _explosionPlaybackSpeed = 0.8f;
         [SerializeField, InspectorName("爆発ローカルオフセット"), Tooltip("バイク基準の爆発位置。")]
         Vector3 _explosionLocalOffset = new Vector3(0f, 0.35f, 0f);
         [SerializeField, Range(0f, 1f), InspectorName("衝突位置ウェイト"), Tooltip("爆発位置を衝突元へ寄せる割合。")]
         float _impactPositionWeight = 0.35f;
-        [SerializeField, InspectorName("爆発コア補完"), Tooltip("爆発中心を補う追加Particleを生成する。")]
-        bool _explosionCoreFillEnabled = true;
-        [SerializeField, Min(0.1f), InspectorName("爆発コアスケール"), Tooltip("追加コアのサイズ倍率。")]
-        float _explosionCoreFillScale = 1.1f;
-        [SerializeField, Min(0.1f), InspectorName("爆発コア時間 (秒)"), Tooltip("追加コアの寿命。")]
-        float _explosionCoreFillDuration = 1.35f;
         [FormerlySerializedAs("_cameraFocusOnRiderEnabled")]
         [SerializeField, InspectorName("バイクをカメラ追跡"), Tooltip("死亡中にカメラを分解したバイクへ向ける。")]
         bool _cameraFocusOnBikeEnabled = true;
         [SerializeField, InspectorName("カメラオフセット"), Tooltip("バイク基準のカメラ位置。")]
-        Vector3 _cameraFollowOffset = new Vector3(0f, 2.1f, -5.5f);
+        Vector3 _cameraFollowOffset = new Vector3(0f, 2.8f, -8f);
         [SerializeField, Min(0f), InspectorName("カメラ追従速度"), Tooltip("死亡カメラの追従速度。")]
         float _cameraFollowSmooth = 12f;
+        [SerializeField, Min(0f), InspectorName("爆発から車体への注視移行 (秒)")]
+        float _cameraExplosionFocusDuration = 1.6f;
         [SerializeField, Min(0f), InspectorName("カメラ振動時間 (秒)"), Tooltip("死亡時の振動時間。")]
         float _cameraShakeDuration = 0.45f;
         [SerializeField, Min(0f), InspectorName("カメラ振動強度"), Tooltip("死亡時の振動量。")]
@@ -675,12 +671,10 @@ public sealed class GameplayTuning : ScriptableObject
         public float ExplosionPlaybackSpeed => _explosionPlaybackSpeed;
         public Vector3 ExplosionLocalOffset => _explosionLocalOffset;
         public float ImpactPositionWeight => _impactPositionWeight;
-        public bool ExplosionCoreFillEnabled => _explosionCoreFillEnabled;
-        public float ExplosionCoreFillScale => _explosionCoreFillScale;
-        public float ExplosionCoreFillDuration => _explosionCoreFillDuration;
         public bool CameraFocusOnBikeEnabled => _cameraFocusOnBikeEnabled;
         public Vector3 CameraFollowOffset => _cameraFollowOffset;
         public float CameraFollowSmooth => _cameraFollowSmooth;
+        public float CameraExplosionFocusDuration => _cameraExplosionFocusDuration;
         public float CameraShakeDuration => _cameraShakeDuration;
         public float CameraShakeStrength => _cameraShakeStrength;
 

@@ -304,11 +304,11 @@ MonoBehaviour:
   m_Settings:
     AOMethod: 0
     Downsample: 0
-    AfterOpaque: 1
+    AfterOpaque: 0
     Source: 1
     NormalSamples: 1
-    Intensity: 0.4
-    DirectLightingStrength: 0.7
+    Intensity: 0.65
+    DirectLightingStrength: 0.25
     Radius: 0.3
     Samples: 0
     BlurQuality: 0
