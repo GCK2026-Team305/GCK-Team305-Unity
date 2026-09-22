@@ -9,6 +9,12 @@ public class EnemyKnockBackCounter : MonoBehaviour
     {
         Instance = this;
     }
+
+    private void Update()
+    {
+        Debug.Log(_kBEnemyCount);
+    }
+
     void OnDestroy()
     {
         if (Instance == this)
