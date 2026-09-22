@@ -199,7 +199,7 @@ MonoBehaviour:
       _ragdollBaseRadius: 0.055
       _ragdollColliderLengthScale: 0.55
       _inheritedVelocityScale: 0.45
-      _horizontalImpulsePerMps: 0.32
+      _horizontalImpulsePerMps: 0.7
       _upwardImpulse: 10
       _sideImpulse: 2
       _torqueImpulse: 6
