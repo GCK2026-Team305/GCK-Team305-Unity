@@ -115,7 +115,7 @@ public class EnemyKnockbackController : MonoBehaviour
         {
             BuildAndApplyRagdoll(sourcePosition, sourceVelocity, sourceSpeedMps, sourceMass);
         }
-        GetComponent<EnemyMeshChanger>().SwitchMesh();
+
         Destroy(gameObject, cleanupDelay);
 
         return true;
@@ -208,13 +208,35 @@ public class EnemyKnockbackController : MonoBehaviour
 
     void BuildAndApplyRagdoll(Vector3 sourcePosition, Vector3 sourceVelocity, float sourceSpeedMps, float sourceMass)
     {
-        RuntimeHumanoidRagdoll.BuildResult ragdoll = RuntimeHumanoidRagdoll.Build(
+        EnemyMeshChanger meshChanger = GetComponent<EnemyMeshChanger>();
+        if (meshChanger != null)
+        {
+            meshChanger.SwitchMesh();
+        }
+
+        Physics.SyncTransforms();
+
+        RuntimeHumanoidRagdoll.BuildResult ragdoll = RuntimeHumanoidRagdoll.BuildFixed(
             transform,
             ragdollTotalMass,
             ragdollBaseRadius,
             ragdollColliderLengthScale,
             knockedColliderExcludeLayers,
             Mathf.Max(20f, torqueImpulse * 4f));
+
+        RagdollFollower limiter =
+        GetComponent<RagdollFollower>();
+
+        if (limiter == null)
+        {
+            limiter = gameObject.AddComponent<RagdollFollower>();
+        }
+
+        // bodies[0] は _boneSettings の先頭である Hips
+        limiter.Configure(
+            ragdoll.Bodies[0],
+            ragdoll.Bodies,
+            extraDistance: 0.1f);
 
         if (ragdoll.Bodies == null || ragdoll.Bodies.Length == 0)
         {
@@ -255,20 +277,29 @@ public class EnemyKnockbackController : MonoBehaviour
             angularBias = Random.onUnitSphere;
         }
 
-        for (int i = 0; i < bodies.Length; i++)
-        {
-            Rigidbody body = bodies[i];
-            if (body == null)
-            {
-                continue;
-            }
+        //// 全ボーンには同じ初速だけを渡す
+        //for (int i = 0; i < bodies.Length; i++)
+        //{
+        //    if (bodies[i] != null)
+        //    {
+        //        bodies[i].linearVelocity = inheritedVelocity;
+        //        bodies[i].angularVelocity = Vector3.zero;
+        //    }
+        //}
 
-            float forceVariance = Random.Range(0.85f, 1.15f);
-            Vector3 angularDirection = (angularBias + Random.onUnitSphere * 0.5f).normalized;
-            body.linearVelocity = inheritedVelocity;
-            body.AddForce(velocityChange * forceVariance, ForceMode.Impulse);
-            body.angularVelocity = angularDirection * torqueImpulse * Random.Range(0.6f, 1.15f);
-        }
+        // 衝撃・回転は Hips の Rigidbody だけに与える
+        Rigidbody hipsBody = bodies[0];
+
+        float forceVariance = Random.Range(0.85f, 1.15f);
+        Vector3 angularDirection =
+            (angularBias + Random.onUnitSphere * 0.5f).normalized;
+
+        hipsBody.AddForce(
+            velocityChange * forceVariance,
+            ForceMode.Impulse);
+
+        hipsBody.angularVelocity =
+            angularDirection * torqueImpulse * Random.Range(0.6f, 1.15f);
     }
 
     void ApplyRootFallback(Vector3 sourcePosition, Vector3 sourceVelocity, float sourceSpeedMps)
