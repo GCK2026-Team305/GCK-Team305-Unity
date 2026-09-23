@@ -1,7 +1,5 @@
 ﻿using System.Collections;
-using System.Net.Http.Headers;
 using UnityEngine;
-using static UnityEditor.Experimental.AssetDatabaseExperimental.AssetDatabaseCounters;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Rigidbody))]
@@ -93,7 +91,7 @@ public class EnemyKnockbackController : MonoBehaviour
             return false;
         }
 
-        isKnocked = true; 
+        isKnocked = true;
         counter.CountKnockBack();
         countedAsKnockback = true;
         Vector3 sourcePosition = source.position;
