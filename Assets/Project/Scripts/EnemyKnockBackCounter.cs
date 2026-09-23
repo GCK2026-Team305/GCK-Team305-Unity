@@ -9,6 +9,9 @@ public class EnemyKnockBackCounter : MonoBehaviour
     {
         Instance = this;
     }
+
+
+
     void OnDestroy()
     {
         if (Instance == this)

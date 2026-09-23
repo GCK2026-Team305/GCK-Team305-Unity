@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Net.Http.Headers;
 using UnityEngine;
+using static UnityEditor.Experimental.AssetDatabaseExperimental.AssetDatabaseCounters;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Rigidbody))]
@@ -39,6 +40,7 @@ public class EnemyKnockbackController : MonoBehaviour
     EnemyShockwaveBreakthrough shockwaveBreakthrough;
     EnemyGroupSlowMotionState _groupSlowMotionState;
     bool isKnocked;
+    bool countedAsKnockback;
 
     public bool IsKnocked => isKnocked;
     public bool CanBeTargeted => !isKnocked;
@@ -93,6 +95,7 @@ public class EnemyKnockbackController : MonoBehaviour
 
         isKnocked = true; 
         counter.CountKnockBack();
+        countedAsKnockback = true;
         Vector3 sourcePosition = source.position;
         Vector3 sourceVelocity = ResolveSourceVelocity(source, sourceSpeedMps);
         float sourceMass = sourcerb.mass;
@@ -114,7 +117,7 @@ public class EnemyKnockbackController : MonoBehaviour
         }
 
         Destroy(gameObject, cleanupDelay);
-        counter.DecreaseKnockBackCount();
+
         return true;
     }
 
@@ -452,5 +455,23 @@ public class EnemyKnockbackController : MonoBehaviour
         {
             SetTagRecursively(root.GetChild(i), tagName);
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (!countedAsKnockback)
+        {
+
+            return;
+        }
+
+        EnemyKnockBackCounter counter = EnemyKnockBackCounter.Instance;
+
+        if (counter != null)
+        {
+            counter.DecreaseKnockBackCount();
+        }
+
+        countedAsKnockback = false;
     }
 }
