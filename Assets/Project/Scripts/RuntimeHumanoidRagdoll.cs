@@ -328,6 +328,101 @@ public static class RuntimeHumanoidRagdoll
         };
     }
 
+    public static BuildResult BuildFixed(
+    Transform root,
+    float totalMass,
+    float baseRadius,
+    float colliderLengthScale,
+    LayerMask colliderExcludeLayers,
+    float maxAngularVelocity = 20f)
+    {
+        // 元からある生成処理はそのまま使う
+        BuildResult result = Build(
+            root,
+            totalMass,
+            baseRadius,
+            colliderLengthScale,
+            colliderExcludeLayers,
+            maxAngularVelocity);
+
+        if (result.Bodies == null || result.Bodies.Length == 0)
+        {
+            return result;
+        }
+
+        FixBoneLengths(root);
+        return result;
+    }
+
+
+    // 生成済みラグドールの CharacterJoint を、位置固定 Joint に置き換える
+    static void FixBoneLengths(Transform root)
+    {
+        Dictionary<string, Transform> bones = new();
+        CacheBones(root, bones);
+
+        for (int i = 0; i < _boneSettings.Length; i++)
+        {
+            RagdollBoneSettings settings = _boneSettings[i];
+
+            // Hips は親がないので接続不要
+            if (settings.ParentBone == HumanBodyBones.LastBone &&
+                string.IsNullOrEmpty(settings.ParentName))
+            {
+                continue;
+            }
+
+            Transform bone = GetBone(bones, settings.Name);
+            Transform parent = GetBone(bones, settings.ParentName);
+
+            if (bone == null || parent == null)
+            {
+                continue;
+            }
+
+            Rigidbody parentBody = parent.GetComponent<Rigidbody>();
+            if (parentBody == null)
+            {
+                continue;
+            }
+
+            // 元の Build が作った CharacterJoint を削除
+            CharacterJoint characterJoint = bone.GetComponent<CharacterJoint>();
+            if (characterJoint != null)
+            {
+                Object.Destroy(characterJoint);
+            }
+
+            ConfigurableJoint joint = bone.GetComponent<ConfigurableJoint>();
+            if (joint == null)
+            {
+                joint = bone.gameObject.AddComponent<ConfigurableJoint>();
+            }
+
+            joint.connectedBody = parentBody;
+
+            // 関節位置を親子で一致させる
+            joint.autoConfigureConnectedAnchor = false;
+            joint.anchor = Vector3.zero;
+            joint.connectedAnchor = parent.InverseTransformPoint(bone.position);
+
+            // 距離は完全固定：腕・脚が伸びない
+            joint.xMotion = ConfigurableJointMotion.Locked;
+            joint.yMotion = ConfigurableJointMotion.Locked;
+            joint.zMotion = ConfigurableJointMotion.Locked;
+
+            // 回転は許可
+            joint.angularXMotion = ConfigurableJointMotion.Free;
+            joint.angularYMotion = ConfigurableJointMotion.Free;
+            joint.angularZMotion = ConfigurableJointMotion.Free;
+
+            joint.projectionMode = JointProjectionMode.PositionAndRotation;
+            joint.projectionDistance = 0.001f;
+            joint.projectionAngle = 1f;
+            joint.enableCollision = false;
+            joint.enablePreprocessing = false;
+        }
+    }
     static float GetMaxAbsScale(Transform target)
     {
         Vector3 scale = target.lossyScale;
