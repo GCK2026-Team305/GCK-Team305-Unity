@@ -825,6 +825,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2c0cf4c68267fbe4eb80d0d5c978491f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  mixer: {fileID: 24100000, guid: 5825df0d7d0c46146a28a6d14586a3a0, type: 2}
 --- !u!4 &1391026704
 Transform:
   m_ObjectHideFlags: 0
