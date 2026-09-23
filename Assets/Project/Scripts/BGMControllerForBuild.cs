@@ -4,11 +4,13 @@ using UnityEngine.Audio;
 public class BGMControllerForBuild : MonoBehaviour
 {
     [SerializeField] private AudioMixer mixer;
-    private void Awake()
+    private void Update()
     {
 #if _BLD_BGM_MUTE
-if(mixer != null) mixer.SetFloat("BGM", -80f);
-#endif
+        Debug.Log("BGM Muted");
+        if (mixer != null) mixer.SetFloat("BgmVolume", -80f);
+#else
         Destroy(gameObject);
+#endif
     }
 }
