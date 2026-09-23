@@ -4302,7 +4302,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cec36f56671a5b14aaeda0b706d281ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _maxKBEnemy: 10
+  _maxKBEnemy: 100
 --- !u!114 &1542281342
 MonoBehaviour:
   m_ObjectHideFlags: 0

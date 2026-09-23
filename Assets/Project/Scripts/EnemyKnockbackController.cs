@@ -459,15 +459,19 @@ public class EnemyKnockbackController : MonoBehaviour
 
     private void OnDestroy()
     {
-        EnemyKnockBackCounter counter = EnemyKnockBackCounter.Instance;
-        if (counter == null)
+        if (!countedAsKnockback)
         {
-            Debug.LogError("EnemyKnockBackController could not find EnemyKnockBackCounter.Instance and was disabled.", this);
+
             return;
         }
-        if (!countedAsKnockback)
-            return;
 
-        counter.DecreaseKnockBackCount();
+        EnemyKnockBackCounter counter = EnemyKnockBackCounter.Instance;
+
+        if (counter != null)
+        {
+            counter.DecreaseKnockBackCount();
+        }
+
+        countedAsKnockback = false;
     }
 }
