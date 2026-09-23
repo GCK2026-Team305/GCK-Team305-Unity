@@ -1,5 +1,4 @@
-using Unity.VisualScripting;
-using UnityEngine;
+ï»¿using UnityEngine;
 
 public class HandleArmFollower : MonoBehaviour
 {
@@ -52,7 +51,7 @@ public class HandleArmFollower : MonoBehaviour
             return;
         }
 
-        // ˜r‚Ì’·‚³‚ğ’´‚¦‚éˆÊ’u‚É‚Í“Í‚©‚¹‚¸Aèñ‚Ìˆø‚«L‚Î‚µ‚ğ–h‚®B
+        // è…•ã®é•·ã•ã‚’è¶…ãˆã‚‹ä½ç½®ã«ã¯å±Šã‹ãªã„ãŸã‚ã€åˆ°é”å¯èƒ½ãªç¯„å›²ã«åˆ¶é™ã™ã‚‹ã€‚
         float minReach = Mathf.Abs(_upperArmLength - _forearmLength) + 0.001f;
         float maxReach = _upperArmLength + _forearmLength - 0.001f;
         targetDistance = Mathf.Clamp(targetDistance, minReach, maxReach);
@@ -86,7 +85,7 @@ public class HandleArmFollower : MonoBehaviour
             _elbow.position - _shoulder.position,
             desiredElbowPosition - _shoulder.position);
 
-        // Œ¨‚ğ‰ñ‚µ‚½Œã‚Ì•IEè‚ÌˆÊ’u‚ÅA‘O˜r‚ğƒOƒŠƒbƒv‚Ö‡‚í‚¹‚éB
+        // è‚˜ã‚’æ›²ã’ãŸå¾Œã®æ‰‹é¦–ã®ä½ç½®ã§ã€æ‰‹ã‚’ã‚°ãƒªãƒƒãƒ—ã«åˆã‚ã›ã‚‹ã€‚
         RotateBoneToTarget(
             _elbow,
             _hand.position - _elbow.position,

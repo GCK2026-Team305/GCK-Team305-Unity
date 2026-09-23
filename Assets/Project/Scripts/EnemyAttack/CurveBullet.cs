@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public class CurveBullet : Bullet
 {
@@ -31,7 +30,7 @@ public class CurveBullet : Bullet
             enabled = false;
         }
 
-        _baseDirection = new Vector3(0.0f,0.0f,-1.0f);
+        _baseDirection = new Vector3(0.0f, 0.0f, -1.0f);
     }
 
     protected override void FixedUpdate()
@@ -52,7 +51,7 @@ public class CurveBullet : Bullet
         float Speed = Mathf.Max(0.01f, bikeSpeed + _bulletSpped);
         float bulletReachTime = distance / Speed;
 
-        if(_curveTime < bulletReachTime)
+        if (_curveTime < bulletReachTime)
         {
             _angle += _rotate;
             Vector3 forward = Quaternion.Euler(0f, _angle, 0f) * _baseDirection;
@@ -61,7 +60,7 @@ public class CurveBullet : Bullet
         }
         else
         {
-           rb.linearVelocity = new Vector3(rb.linearVelocity.x, rb.linearVelocity.y, -_bulletSpped);
+            rb.linearVelocity = new Vector3(rb.linearVelocity.x, rb.linearVelocity.y, -_bulletSpped);
         }
 
         if (Mathf.Abs(transform.position.x) > 10f || _goalController.IsGoal)
