@@ -37,6 +37,7 @@ public class GameStartManager : MonoBehaviour
 
     void Start()
     {
+        EnemyKnockBackCounter.Instance?.ResetKnockBackCount();
         PauseManager.ResetPauseState();
         IsGameStarted = false;
         IsStartSequenceActive = false;
@@ -124,5 +125,11 @@ public class GameStartManager : MonoBehaviour
         GameStarted?.Invoke();
 
         Debug.Log("ゲーム開始");
+    }
+    void OnDestroy()
+    {
+        IsGameStarted = false;
+        IsStartSequenceActive = false;
+        isStarting = false;
     }
 }

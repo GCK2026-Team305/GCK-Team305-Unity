@@ -1,43 +1,38 @@
-using System.Collections.Generic;
+ï»¿using UnityEngine;
 
 /// <summary>
-/// ƒQ[ƒ€‹N“®’†‚Ì‚İƒXƒ^ƒ“ƒv‚Ìƒf[ƒ^‚ğ•Û‚·‚éƒNƒ‰ƒX
-/// iƒQ[ƒ€‚ğ•Â‚¶‚é‚Æ©“®“I‚ÉƒŠƒZƒbƒg‚³‚ê‚Ü‚·j
+/// ã‚¹ã‚¿ãƒ³ãƒ—ã®ãƒ‡ãƒ¼ã‚¿ã‚’ä¿æŒãƒ»ä¿å­˜ã™ã‚‹ã‚¯ãƒ©ã‚¹
+/// ï¼ˆPlayerPrefs ã‚’ä½¿ç”¨ã—ã¦ã‚²ãƒ¼ãƒ ã‚’é–‰ã˜ã¦ã‚‚ãƒ‡ãƒ¼ã‚¿ã‚’ä¿æŒã™ã‚‹ï¼‰
 /// </summary>
 public static class StampDataManager
 {
-    // ƒXƒe[ƒW–¼‚ğƒL[‚É‚µ‚ÄƒXƒ^ƒ“ƒv”‚ğˆê•Û‘¶‚·‚é«‘iDictionaryj
-    private static Dictionary<string, int> _stampData = new Dictionary<string, int>();
-
     /// <summary>
-    /// ƒXƒ^ƒ“ƒv”‚ğ•Û‘¶‚·‚éi‹L˜^XV‚Ì‚İã‘‚«j
+    /// ã‚¹ã‚¿ãƒ³ãƒ—æ•°ã®ä¿å­˜ï¼ˆè¨˜éŒ²æ›´æ–°æ™‚ã®ã¿ä¸Šæ›¸ãï¼‰
     /// </summary>
     public static void SaveStamp(string stageName, int count)
     {
-        // Šù‚É•Û‘¶‚³‚ê‚Ä‚¢‚éê‡‚Í”äŠr‚µ‚Äã‘‚«
-        if (_stampData.ContainsKey(stageName))
+        // éå»ã«ä¿å­˜ã•ã‚Œã¦ã„ã‚‹ã‚¹ã‚¿ãƒ³ãƒ—æ•°ã‚’å–å¾—ï¼ˆè¨˜éŒ²ãŒãªã‘ã‚Œã°0ï¼‰
+        int savedCount = PlayerPrefs.GetInt("StageProgress.Stamp." + stageName, 0);
+
+        // ä»Šå›ã®ã‚¹ã‚¿ãƒ³ãƒ—æ•°ãŒã€éå»ã®è¨˜éŒ²ã‚ˆã‚Šã‚‚å¤šã‘ã‚Œã°æ›´æ–°ã™ã‚‹
+        if (count > savedCount)
         {
-            if (count > _stampData[stageName])
-            {
-                _stampData[stageName] = count;
-            }
-        }
-        else
-        {
-            // ‰‚ß‚Ä‚ÌƒXƒe[ƒW‚È‚ç‚»‚Ì‚Ü‚Ü•Û‘¶
-            _stampData.Add(stageName, count);
+            // ã‚¹ãƒ†ãƒ¼ã‚¸åã‚’ã‚­ãƒ¼ã«ã—ã¦ã‚¹ã‚¿ãƒ³ãƒ—æ•°ã‚’ä¿å­˜
+            PlayerPrefs.SetInt("StageProgress.Stamp." + stageName, count);
+
+            // ç«¯æœ«ã®ãƒ‡ã‚£ã‚¹ã‚¯ã«ç¢ºå®Ÿã«ãƒ‡ãƒ¼ã‚¿ã‚’æ›¸ãè¾¼ã‚€
+            PlayerPrefs.Save();
         }
     }
 
     /// <summary>
-    /// w’è‚µ‚½ƒXƒe[ƒW‚ÌƒXƒ^ƒ“ƒv”‚ğæ“¾‚·‚é
+    /// æŒ‡å®šã—ãŸã‚¹ãƒ†ãƒ¼ã‚¸ã®ã‚¹ã‚¿ãƒ³ãƒ—æ•°ã‚’å–å¾—ã™ã‚‹
     /// </summary>
     public static int GetStamp(string stageName)
     {
-        if (_stampData.ContainsKey(stageName))
-        {
-            return _stampData[stageName];
-        }
-        return 0; // ‚Ü‚¾—V‚ñ‚Å‚¢‚È‚¢ê‡‚Í0‚ğ•Ô‚·
+        int stageStamp = PlayerPrefs.GetInt("StageProgress.Stamp." + stageName, 0);
+        if (stageStamp == 0) PlayerPrefs.SetInt("StageProgress.Stamp." + stageName, 0);
+        // ã‚¹ãƒ†ãƒ¼ã‚¸åã‚’ã‚­ãƒ¼ã«ã—ã¦ã‚¹ã‚¿ãƒ³ãƒ—æ•°ã‚’èª­ã¿è¾¼ã‚€ï¼ˆè¨˜éŒ²ãŒãªã‘ã‚Œã°0ã‚’è¿”ã™ï¼‰
+        return stageStamp;
     }
 }

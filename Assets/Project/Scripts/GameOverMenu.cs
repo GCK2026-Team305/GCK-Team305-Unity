@@ -2,6 +2,8 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
+using UnityEngine.UI;
+
 #if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
 using UnityEngine.InputSystem.UI;
 #endif
@@ -11,20 +13,30 @@ public class GameOverMenu : MonoBehaviour
 {
     [FormerlySerializedAs("restartSceneName")]
     [SerializeField, SceneDropdown] string _restartSceneName = "Game";
-    [SerializeField, SceneDropdown] string _stageSelectSceneName = "StageSelectScene";
     [SerializeField, SceneDropdown] string _titleSceneName = "TitleScene";
     GameOverMenuView _menuView;
     bool _isTransitioning;
 
     void Awake()
     {
-        EnsureEventSystem();
+        // EnsureEventSystem();
         CreateMenuFromPrefab();
     }
 
     void Start()
     {
         SelectInitialButton();
+    }
+
+    void Update()
+    {
+        if (UIControlManager.Instance.IsConfirmTriggered())
+        {
+            var selObj = EventSystem.current?.currentSelectedGameObject;
+            var btn = selObj?.GetComponent<Button>();
+            if (btn != null)
+                btn.onClick.Invoke();
+        }
     }
 
     void OnDestroy()
@@ -35,7 +47,7 @@ public class GameOverMenu : MonoBehaviour
         }
 
         _menuView.RestartButton.onClick.RemoveListener(Restart);
-        _menuView.StageSelectButton.onClick.RemoveListener(OpenStageSelect);
+        _menuView.TitleButton.onClick.RemoveListener(OpenTitle);
         _menuView.QuitButton.onClick.RemoveListener(Quit);
     }
 
@@ -45,15 +57,17 @@ public class GameOverMenu : MonoBehaviour
         TryLoadScene(_restartSceneName);
     }
 
-    public void OpenStageSelect()
+    public void OpenTitle()
     {
-        TryLoadScene(_stageSelectSceneName);
+        TryLoadScene(_titleSceneName);
     }
 
     public void Quit()
     {
-        // ミカより：ゲームオーバー画面からタイトルへ戻す
-        TryLoadScene(_titleSceneName);
+        if (_isTransitioning) return;
+        _isTransitioning = true;
+        PauseManager.ResetPauseState();
+        Application.Quit();
     }
 
     void TryLoadScene(string sceneName)
@@ -98,7 +112,7 @@ public class GameOverMenu : MonoBehaviour
         }
 
         _menuView.RestartButton.onClick.AddListener(Restart);
-        _menuView.StageSelectButton.onClick.AddListener(OpenStageSelect);
+        _menuView.TitleButton.onClick.AddListener(OpenTitle);
         _menuView.QuitButton.onClick.AddListener(Quit);
         SoundManager.Instance?.RegisterUiRoot(_menuView.gameObject);
     }

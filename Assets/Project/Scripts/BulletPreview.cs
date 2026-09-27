@@ -1,5 +1,4 @@
-﻿using Unity.Cinemachine;
-using UnityEngine;
+﻿using UnityEngine;
 
 public class NewMonoBehaviourScript : MonoBehaviour
 {

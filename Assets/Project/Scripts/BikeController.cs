@@ -62,6 +62,12 @@ public class BikeController : MonoBehaviour
     [SerializeField, Rename("車軸")]
     List<AxleSettings> _axles = new List<AxleSettings>();
 
+    [FormerlySerializedAs("handle")]
+    [SerializeField, Rename("ハンドル")]
+    Transform _handle;
+    [SerializeField, Rename("ハンドルの傾き")]
+    float _handleLean = 2f;
+
     [Header("Goal Auto Drive")]
     [FormerlySerializedAs("goalCenterX")]
     [SerializeField, Rename("道の中央のX座標")]
@@ -91,6 +97,7 @@ public class BikeController : MonoBehaviour
 
     readonly List<WheelVisualState> _wheelVisuals = new List<WheelVisualState>();
 
+    Quaternion _handleBaseLocalRotation;
     Quaternion _visualBaseLocalRotation;
     Vector3 _courseForward;
     Vector3 _courseRight;
@@ -114,6 +121,10 @@ public class BikeController : MonoBehaviour
     public bool IsAirborne => HasConfiguredWheel() && !HasGroundedWheel();
     public bool IsGoalReached => _isGoalReached;
 
+    // プレイ中の最高速度を記録する変数と公開用プロパティ
+    private float _maxAchievedSpeedKmh = 0f;
+    public float MaxAchievedSpeedKmh => _maxAchievedSpeedKmh;
+
     // ゴール到達後はプレイヤー入力を無視し、同じ横移動制御で中央へ寄せる。
     public void OnGoalReached()
     {
@@ -129,6 +140,11 @@ public class BikeController : MonoBehaviour
 
     void Awake()
     {
+        if (_handle != null)
+        {
+            _handleBaseLocalRotation = _handle.localRotation;
+        }
+
         if (!GameplayTuningProvider.TryGet(out GameplayTuning gameplayTuning))
         {
             enabled = false;
@@ -203,6 +219,12 @@ public class BikeController : MonoBehaviour
         {
             ResetAfterFall();
         }
+        if (transform.position.z > 99999f)
+        {
+            Vector3 pos = transform.position;
+            pos.z = -99999f;
+            transform.position = pos;
+        }
 
         float fixedDeltaTime = Mathf.Max(Time.fixedDeltaTime, 0.0001f);
         float forwardSpeed = GetForwardSpeedMps();
@@ -219,6 +241,13 @@ public class BikeController : MonoBehaviour
         ApplyLateralHandling(lateralSpeed, fixedDeltaTime);
         ApplyHeadingStability();
         ApplyAirbornePitchStability();
+
+        // 現在の速度(時速)を計算し、最高速度を上回っていたら更新する
+        float currentSpeedKmh = CurrentSpeedMps * 3.6f;
+        if (currentSpeedKmh > _maxAchievedSpeedKmh)
+        {
+            _maxAchievedSpeedKmh = currentSpeedKmh;
+        }
 
         LogDebug($"speed={forwardSpeed * 3.6f:0.0} km/h, lateral={lateralSpeed:0.00} m/s, lateralAccel={_currentLateralAcceleration:0.00} m/s\u00b2");
     }
@@ -262,6 +291,12 @@ public class BikeController : MonoBehaviour
         _visualYaw = Mathf.SmoothDampAngle(_visualYaw, targetYaw, ref _visualYawVelocity, _tuning.VisualSmoothTime);
         _visualPitch = Mathf.SmoothDampAngle(_visualPitch, targetPitch, ref _visualPitchVelocity, _tuning.VisualSmoothTime);
         _frontVisualSteer = Mathf.SmoothDampAngle(_frontVisualSteer, targetFrontSteer, ref _frontVisualSteerVelocity, _tuning.VisualSmoothTime);
+        if (_handle != null)
+        {
+            _handle.localRotation =
+                _handleBaseLocalRotation *
+                Quaternion.Euler(0f, _frontVisualSteer * _handleLean, 0f);
+        }
 
         Quaternion visualReaction = Quaternion.Euler(_visualPitch, _visualYaw, _currentVisualLean);
         if (_bikeTransform != null)

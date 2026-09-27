@@ -248,7 +248,7 @@ public static class GameplayTuningRuntimeSmoke
             Require(death != null, "Game scene has no PlayerDeathPresentationController.");
             Require(bikeBreakApart != null, "Game scene has no BikeBreakApartPresentation.");
             Require(bikeBreakApart.SourcePieceCount >= 2, "Bike breakup source has fewer than two active mesh parts.");
-            Require(death.HasGameOverSprites, "Death presentation is missing one or both Game Over sprites.");
+            Require(death.HasCrashSprite, "Death presentation is missing the CRASH sprite.");
             Require(proximity != null, "Runtime HUD has no EnemyProximitySensor.");
             Require(hitStop != null, "GameManager has no HitStopController.");
             Require(preHit != null, "Enemy prefab has no PreHit component.");
@@ -273,7 +273,7 @@ public static class GameplayTuningRuntimeSmoke
             Require(Mathf.Approximately(tuning.Bike.Exhaust.StartSpeedMps, 1.5f), "Bike exhaust start speed was not migrated to gameplay tuning.");
             Require(Mathf.Approximately(tuning.Bike.Exhaust.FullIntensitySpeedMps, 35f), "Bike exhaust full-intensity speed was not migrated to gameplay tuning.");
             Require(Mathf.Approximately(tuning.Bike.Exhaust.InvincibleEmissionMultiplier, 2f), "Bike exhaust invincible emission multiplier was not migrated to gameplay tuning.");
-            Require(Mathf.Approximately(tuning.Bike.Exhaust.InvincibleThicknessMultiplier, 1.2f), "Bike exhaust invincible thickness multiplier was not migrated to gameplay tuning.");
+            Require(Mathf.Approximately(tuning.Bike.Exhaust.InvincibleThicknessMultiplier, 1.5f), "Bike exhaust invincible thickness multiplier was not migrated to gameplay tuning.");
             Require(Mathf.Approximately(tuning.Bike.Exhaust.InvincibleLengthMultiplier, 1.4f), "Bike exhaust invincible length multiplier was not migrated to gameplay tuning.");
             Require(Mathf.Approximately(shockwave.RequiredSpeedKmh, tuning.Player.Shockwave.RequiredSpeedKmh), "Shockwave threshold does not come from gameplay tuning.");
             Require(Mathf.Approximately(proximity.CautionDistance, tuning.Enemy.Proximity.CautionDistance), "Enemy caution distance does not come from gameplay tuning.");
@@ -307,14 +307,10 @@ public static class GameplayTuningRuntimeSmoke
                 death.TryPlay(DeathCauseType.ZeroSpeed, "GameOver", bike.transform.position),
                 "Death presentation refused to start its Game Over sequence.");
 
-            GameObject gameWordObject = GameObject.Find("GameOverGame");
-            GameObject overWordObject = GameObject.Find("GameOverOver");
-            Image gameWord = gameWordObject != null ? gameWordObject.GetComponent<Image>() : null;
-            Image overWord = overWordObject != null ? overWordObject.GetComponent<Image>() : null;
-
-            Require(gameWord != null && gameWord.sprite != null, "Death presentation did not create the Game word sprite.");
-            Require(overWord != null && overWord.sprite != null, "Death presentation did not create the Over word sprite.");
-            Require(GameObject.Find("GameOverFallbackText") == null, "Death presentation unexpectedly used its text fallback.");
+            GameObject crashObject = GameObject.Find("CrashTitle");
+            Image crashImage = crashObject != null ? crashObject.GetComponent<Image>() : null;
+            Require(crashImage != null && crashImage.sprite != null, "Death presentation did not create the CRASH sprite.");
+            Require(GameObject.Find("CrashFallbackText") == null, "Death presentation unexpectedly used its text fallback.");
             Require(GameObject.Find("DeathReasonText") == null, "Legacy death-reason text is still present.");
         }
 

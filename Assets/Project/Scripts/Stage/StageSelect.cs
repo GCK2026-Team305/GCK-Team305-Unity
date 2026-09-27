@@ -1,17 +1,21 @@
-﻿using UnityEngine;
+using System.Collections;
+using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class StageSelect : MonoBehaviour
 {
-    private FadeStart _fadeInGame = null;
     public const string SelectedStageKey = "SelectedStageScene";
 
     [SerializeField] string gameSceneName = "Game";
     //koko iro
     [SerializeField] Color selectedFrameColor = new Color(1f, 0.82f, 0.2f, 1f);
     [SerializeField] float selectedFramePadding = 4f;
+    [SerializeField] Material lockedStageMaterial;
+    [SerializeField, Min(0f)] float stageLoadFadeDuration = 0.6f;
+
+    bool isTransitioning;
 
     //StageButtonタグの付いたボタンだけに、選択中が分かるように薄い枠表示を追加する
     void Start()
@@ -33,6 +37,14 @@ public class StageSelect : MonoBehaviour
             }
 
             frame.Initialize(selectedFrameColor, selectedFramePadding);
+
+            StageLockedVisual lockedVisual = button.GetComponent<StageLockedVisual>();
+            if (lockedVisual == null)
+            {
+                lockedVisual = button.gameObject.AddComponent<StageLockedVisual>();
+            }
+
+            lockedVisual.Initialize(ResolveStageId(buttonObject.name), lockedStageMaterial);
             firstStageButton ??= button;
         }
 
@@ -41,19 +53,200 @@ public class StageSelect : MonoBehaviour
             EventSystem.current.SetSelectedGameObject(firstStageButton.gameObject);
         }
     }
+
     public void SelectStage(string stageSceneName)
     {
+        if (isTransitioning)
+        {
+            return;
+        }
+
         if (string.IsNullOrEmpty(stageSceneName))
         {
             Debug.LogWarning("Stage scene name is empty.");
             return;
         }
 
+        if (!StageProgressStorage.IsUnlocked(stageSceneName))
+        {
+            SoundManager.Instance?.PlaySe(SoundCueType.UiMiss);
+            Debug.Log($"Stage is locked and cannot be selected: {stageSceneName}");
+            return;
+        }
+
         PlayerPrefs.SetString(SelectedStageKey, stageSceneName);
         PlayerPrefs.Save();
+        SoundManager.Instance?.PlaySe(SoundCueType.UiDecision);
+        StartCoroutine(LoadStageRoutine());
+    }
+
+    void Update()
+    {
+        if (isTransitioning) return;
+        if (UIControlManager.Instance.IsConfirmTriggered())
+        {
+            var selected = EventSystem.current?.currentSelectedGameObject;
+            var button = selected?.GetComponent<Button>();
+            if (button != null)
+            {
+                button.onClick.Invoke();
+            }
+        }
+    }
+
+    IEnumerator LoadStageRoutine()
+    {
+        isTransitioning = true;
+
+        yield return SceneLoadFade.FadeIn(stageLoadFadeDuration);
+
         SceneManager.LoadScene(gameSceneName);
     }
+
+    static string ResolveStageId(string buttonName)
+    {
+        if (string.IsNullOrEmpty(buttonName))
+        {
+            return string.Empty;
+        }
+
+        for (int i = 0; i < buttonName.Length; i++)
+        {
+            if (char.IsDigit(buttonName[i]))
+            {
+                int digitStart = i;
+                int digitEnd = i + 1;
+                while (digitEnd < buttonName.Length && char.IsDigit(buttonName[digitEnd]))
+                {
+                    digitEnd++;
+                }
+
+                return "Stage_" + buttonName.Substring(digitStart, digitEnd - digitStart);
+            }
+        }
+
+        return buttonName;
+    }
 }
+
+public class StageLockedVisual : MonoBehaviour
+{
+    Image targetImage;
+    string stageId;
+    Material defaultMaterial;
+    Material lockedMaterial;
+
+    public void Initialize(string stageId, Material lockedMaterial)
+    {
+        this.stageId = stageId;
+        this.lockedMaterial = lockedMaterial;
+
+        targetImage = GetComponent<Image>();
+        if (targetImage != null)
+        {
+            defaultMaterial = targetImage.material;
+        }
+
+        Refresh();
+    }
+
+    void OnEnable()
+    {
+        if (!string.IsNullOrEmpty(stageId))
+        {
+            Refresh();
+        }
+    }
+
+    public void Refresh()
+    {
+        if (targetImage == null)
+        {
+            return;
+        }
+
+        targetImage.material = StageProgressStorage.IsUnlocked(stageId)
+            ? defaultMaterial
+            : lockedMaterial;
+    }
+}
+
+public static class SceneLoadFade
+{
+    public static IEnumerator FadeIn(float duration)
+    {
+        float fadeDuration = Mathf.Max(0f, duration);
+        FadeStart existingFade = Object.FindFirstObjectByType<FadeStart>(FindObjectsInactive.Include);
+        if (existingFade != null)
+        {
+            existingFade.ShowFadeIn(fadeDuration);
+            if (fadeDuration > 0f)
+            {
+                yield return new WaitForSecondsRealtime(fadeDuration);
+            }
+
+            yield break;
+        }
+
+        CanvasGroup fallbackFade = CreateFallbackFade();
+        float elapsedTime = 0f;
+
+        while (elapsedTime < fadeDuration)
+        {
+            elapsedTime += Time.unscaledDeltaTime;
+            fallbackFade.alpha = Mathf.Clamp01(elapsedTime / fadeDuration);
+            yield return null;
+        }
+
+        fallbackFade.alpha = 1f;
+    }
+
+    static CanvasGroup CreateFallbackFade()
+    {
+        GameObject canvasObject = new GameObject(
+            "SceneLoadFadeCanvas",
+            typeof(RectTransform),
+            typeof(Canvas),
+            typeof(CanvasScaler),
+            typeof(GraphicRaycaster)
+        );
+
+        Canvas canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = short.MaxValue;
+
+        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1280f, 720f);
+
+        GameObject fadeObject = new GameObject(
+            "Fade",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(Image),
+            typeof(CanvasGroup)
+        );
+
+        RectTransform fadeRect = fadeObject.GetComponent<RectTransform>();
+        fadeRect.SetParent(canvasObject.transform, false);
+        fadeRect.anchorMin = Vector2.zero;
+        fadeRect.anchorMax = Vector2.one;
+        fadeRect.offsetMin = Vector2.zero;
+        fadeRect.offsetMax = Vector2.zero;
+
+        Image fadeImage = fadeObject.GetComponent<Image>();
+        fadeImage.color = Color.black;
+        fadeImage.raycastTarget = true;
+
+        CanvasGroup canvasGroup = fadeObject.GetComponent<CanvasGroup>();
+        canvasGroup.alpha = 0f;
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = true;
+
+        return canvasGroup;
+    }
+}
+
 //ボタンが選択中またはマウスホバー中のときに表示する枠を管理する
 public class StageSelectButtonFrame : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerEnterHandler, IPointerExitHandler
 {
@@ -78,6 +271,7 @@ public class StageSelectButtonFrame : MonoBehaviour, ISelectHandler, IDeselectHa
     public void OnDeselect(BaseEventData eventData)
     {
         isSelected = false;
+        isPointerInside = false;
         UpdateFrameVisibility();
     }
 
@@ -225,6 +419,7 @@ public class StageSelectButtonFrame : MonoBehaviour, ISelectHandler, IDeselectHa
         lineImage.color = lineColor;
         lineImage.raycastTarget = false;
     }
+
     //選択中かホバー中のときだけ枠を表示する
     void UpdateFrameVisibility()
     {

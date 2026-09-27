@@ -1,40 +1,40 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// •¡”‚ÌƒXƒe[ƒW‚ÌƒXƒ^ƒ“ƒv•\¦‚ğˆêŠ‡ŠÇ—‚·‚éƒNƒ‰ƒX
-/// iStageSelect‘S‘Ì‚ğŠÇ—‚·‚éƒIƒuƒWƒFƒNƒg‚È‚Ç‚É1‚Â‚¾‚¯ƒAƒ^ƒbƒ`‚µ‚Ü‚·j
+/// è¤‡æ•°ã®ã‚¹ãƒ†ãƒ¼ã‚¸ã®ã‚¹ã‚¿ãƒ³ãƒ—è¡¨ç¤ºã‚’ä¸€æ‹¬ç®¡ç†ã™ã‚‹ã‚¯ãƒ©ã‚¹
+/// ï¼ˆStageSelectå…¨ä½“ã‚’ç®¡ç†ã™ã‚‹ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆãªã©ã«1ã¤ã ã‘ã‚¢ã‚¿ãƒƒãƒã—ã¾ã™ï¼‰
 /// </summary>
 public class StageSelectStampUI : MonoBehaviour
 {
-    // 1‚Â‚ÌƒXƒe[ƒW‚Ìİ’è‚ğ‚Ü‚Æ‚ß‚éu\‘¢‘Ìi‚Ü‚½‚ÍƒNƒ‰ƒXjv
+    // 1ã¤ã®ã‚¹ãƒ†ãƒ¼ã‚¸ã®è¨­å®šã‚’ã¾ã¨ã‚ã‚‹ã€Œæ§‹é€ ä½“ï¼ˆã¾ãŸã¯ã‚¯ãƒ©ã‚¹ï¼‰ã€
     [System.Serializable]
     public struct StageStampSetting
     {
-        [Tooltip("‘ÎÛ‚ÌƒXƒe[ƒWƒV[ƒ“–¼")]
+        [Tooltip("å¯¾è±¡ã®ã‚¹ãƒ†ãƒ¼ã‚¸ã‚·ãƒ¼ãƒ³å")]
         public string TargetStageName;
 
-        [Tooltip("‚±‚ÌƒXƒe[ƒW—p‚ÌƒXƒ^ƒ“ƒvImage”z—ñi3‚Âj")]
+        [Tooltip("ã“ã®ã‚¹ãƒ†ãƒ¼ã‚¸ç”¨ã®ã‚¹ã‚¿ãƒ³ãƒ—Imageé…åˆ—ï¼ˆ3ã¤ï¼‰")]
         public Image[] StampImages;
     }
 
-    [Header("‘SƒXƒe[ƒW‚ÌƒXƒ^ƒ“ƒvİ’è")]
-    [SerializeField, Tooltip("Stage1, Stage2... ‚Æ•¡”“o˜^‚Å‚«‚Ü‚·")]
+    [Header("å…¨ã‚¹ãƒ†ãƒ¼ã‚¸ã®ã‚¹ã‚¿ãƒ³ãƒ—è¨­å®š")]
+    [SerializeField, Tooltip("Stage1, Stage2... ã¨è¤‡æ•°ç™»éŒ²ã§ãã¾ã™")]
     private StageStampSetting[] _stageSettings;
 
-    [Header("ƒXƒ^ƒ“ƒv‚Ì‰æ‘œİ’è")]
+    [Header("ã‚¹ã‚¿ãƒ³ãƒ—ã®ç”»åƒè¨­å®š")]
     [SerializeField] private Sprite _earnedStampSprite;
     [SerializeField] private Sprite _unearnedStampSprite;
-    
-    [Header("ƒXƒ^ƒ“ƒv‚Ì‰ñ“]‘¬“x")]
+
+    [Header("ã‚¹ã‚¿ãƒ³ãƒ—ã®å›è»¢é€Ÿåº¦")]
     [SerializeField] private float _rotationSpeed = -360.0f;
     private void Start()
     {
         UpdateAllStampUI();
     }
     private void Update()
-    { 
-        // ‰ñ“]ˆ—‚ğUpdate“à‚ÉˆÚ“®
+    {
+        // å›è»¢å‡¦ç†ã‚’Updateå†…ã«ç§»å‹•
         foreach (var setting in _stageSettings)
         {
             if (setting.StampImages == null || setting.StampImages.Length == 0) continue;
@@ -51,19 +51,19 @@ public class StageSelectStampUI : MonoBehaviour
         }
     }
     /// <summary>
-    /// “o˜^‚³‚ê‚½‘SƒXƒe[ƒW‚ÌƒXƒ^ƒ“ƒv‚ğ“Ç‚İ‚İAUI‚É”½‰f‚·‚é
+    /// ç™»éŒ²ã•ã‚ŒãŸå…¨ã‚¹ãƒ†ãƒ¼ã‚¸ã®ã‚¹ã‚¿ãƒ³ãƒ—ã‚’èª­ã¿è¾¼ã¿ã€UIã«åæ˜ ã™ã‚‹
     /// </summary>
     private void UpdateAllStampUI()
     {
-        // “o˜^‚³‚ê‚Ä‚¢‚é‘SƒXƒe[ƒW‚Ìİ’è‚ğ‡”Ô‚Éˆ—‚·‚é
+        // ç™»éŒ²ã•ã‚Œã¦ã„ã‚‹å…¨ã‚¹ãƒ†ãƒ¼ã‚¸ã®è¨­å®šã‚’é †ç•ªã«å‡¦ç†ã™ã‚‹
         foreach (var setting in _stageSettings)
         {
             if (setting.StampImages == null || setting.StampImages.Length == 0) continue;
 
-            // PlayerPrefs‚©‚çA‚»‚ÌƒXƒe[ƒW‚ÌƒXƒ^ƒ“ƒv”‚ğ“Ç‚İ‚Ş
+            // PlayerPrefsã‹ã‚‰ã€ãã®ã‚¹ãƒ†ãƒ¼ã‚¸ã®ã‚¹ã‚¿ãƒ³ãƒ—æ•°ã‚’èª­ã¿è¾¼ã‚€
             int earnedStamps = StampDataManager.GetStamp(setting.TargetStageName);
 
-            // 3‚Â‚Ì‰æ‘œ‚É‘Î‚µ‚ÄAŠl“¾”‚É‰‚¶‚ÄƒIƒŒƒ“ƒW‚©ƒOƒŒ[‚ğŠ„‚è“–‚Ä‚é
+            // 3ã¤ã®ç”»åƒã«å¯¾ã—ã¦ã€ç²å¾—æ•°ã«å¿œã˜ã¦ã‚ªãƒ¬ãƒ³ã‚¸ã‹ã‚°ãƒ¬ãƒ¼ã‚’å‰²ã‚Šå½“ã¦ã‚‹
             for (int i = 0; i < setting.StampImages.Length; i++)
             {
                 if (i < earnedStamps)

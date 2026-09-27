@@ -1,0 +1,11 @@
+fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/Project/Prefabs/Enemy_Attack/testBullet.prefab.meta
+guid: 9dbd4458e72e5254fbf97e92c298c11d
+========
+guid: e670f6cdf1a165b4f8333488d557c2a2
+>>>>>>>> 69f6af04c58049e8580296c6631e5857fa0a3960:Assets/Project/Prefabs/Enemy_Attack/CurveBullet.prefab.meta
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

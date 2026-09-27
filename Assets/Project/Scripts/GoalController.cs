@@ -21,7 +21,10 @@ public class GoalController : MonoBehaviour
     bool _hasTransitionedToResult;
     GameplayTuning.GoalSlowMotionSettings _goalSlowMotionSettings;
 
+    bool _isGoal = false;
+
     public bool HasReachedGoal => _hasReachedGoal;
+    public bool IsGoal => _isGoal;
 
     private void Awake()
     {
@@ -44,10 +47,10 @@ public class GoalController : MonoBehaviour
             BikeController bike = other.GetComponent<BikeController>();
             if (bike != null && GameManager.Instance != null)
             {
-                // 秒速(m/s)を時速(km/h)に変換してGameManagerに保存
-                float speedKmh = bike.CurrentSpeedMps * 3.6f;
-                GameManager.Instance.SetClearSpeed(speedKmh);
-                Debug.Log($"ゴール時のスピード: {speedKmh:F1} km/h");
+                // bike.MaxAchievedSpeedKmh を取得して渡す
+                float maxSpeedKmh = bike.MaxAchievedSpeedKmh;
+                GameManager.Instance.SetClearSpeed(maxSpeedKmh);
+                Debug.Log($"プレイ中の最高スピード: {maxSpeedKmh:F1} km/h");
             }
 
             GameManager gameManager = GameManager.Instance;

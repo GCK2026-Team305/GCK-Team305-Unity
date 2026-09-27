@@ -54,7 +54,7 @@ public sealed class PreHit : MonoBehaviour
             StrengthType.High => 1.0f - tuning.HighTimeScale,
             _ => 0.0f
         };
-        Debug.Log(timeScale);
+        // Debug.Log(timeScale);
         float triggerDistance = tuning.TriggerDistanceMeters;
         Vector3 offset = bike.transform.position - transform.position;
         if (offset.sqrMagnitude < triggerDistance * triggerDistance)
@@ -97,6 +97,6 @@ public sealed class PreHit : MonoBehaviour
         };
 
 
-        controller.Play(tuning.MaxDurationSeconds,timeScale);
+        controller.Play(tuning.MaxDurationSeconds, timeScale);
     }
 }

@@ -12,6 +12,15 @@ public class OilSlowZone : MonoBehaviour
 
     private GameplayTuning.OilTuning _tuning;
 
+    // MudEffectManagerを保存しておく変数
+    private MudEffectManager _mudEffectManager;
+
+    private void Start()
+    {
+        // ゲーム開始時に探して保存しておく
+        _mudEffectManager = Object.FindFirstObjectByType<MudEffectManager>();
+    }
+
     private void Awake()
     {
         if (!GameplayTuningProvider.TryGet(
@@ -36,6 +45,9 @@ public class OilSlowZone : MonoBehaviour
 
         SoundManager.Instance?.PlaySeAtPosition(SoundCueType.OilSlowdown, hitPosition);
         PlayHitEffect(hitPosition);
+
+        // 泥エフェクトを表示する
+        _mudEffectManager?.ShowMudEffect();
     }
 
     private void OnTriggerStay(Collider other)
@@ -58,6 +70,8 @@ public class OilSlowZone : MonoBehaviour
 
         SoundManager.Instance?.PlaySeAtPosition(SoundCueType.OilSlowdown, hitPosition);
         PlayHitEffect(hitPosition);
+
+        _mudEffectManager?.ShowMudEffect();
     }
 
     private void OnCollisionStay(Collision collision)
@@ -121,9 +135,22 @@ public class OilSlowZone : MonoBehaviour
     }
 
     private bool TryGetPlayerRigidbody(
-        Collider other,
-        out Rigidbody playerRigidbody)
+    Collider other,
+    out Rigidbody playerRigidbody)
     {
+        playerRigidbody = null;
+
+        // Collider自身と親を確認し、PlayerAura配下なら除外
+        for (Transform current = other.transform;
+             current != null;
+             current = current.parent)
+        {
+            if (current.CompareTag("PlayerAura"))
+            {
+                return false;
+            }
+        }
+
         playerRigidbody =
             other.GetComponentInParent<Rigidbody>();
 

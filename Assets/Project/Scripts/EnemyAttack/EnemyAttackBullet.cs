@@ -1,6 +1,6 @@
-﻿using System;
-using Unity.VisualScripting;
-using UnityEngine;
+﻿using UnityEngine;
+using UnityEngine.SceneManagement;
+using System;
 
 public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
 {
@@ -70,7 +70,11 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
     void Update()
     {
         // ゲームがスタートしていなければ、時間を進めない(撃たない)
-        if (!GameStartManager.IsGameStarted || PauseManager.IsPaused || _goal.HasReachedGoal) return;
+        if (SceneManager.GetActiveScene().name != "BulletInstantiateTest")
+        {
+            if (!GameStartManager.IsGameStarted || PauseManager.IsPaused || _goal.HasReachedGoal) return;
+
+        }
 
         if (_bike == null || tuning == null || gameObject.tag == "Untagged")
         {
@@ -82,7 +86,7 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
         float distance = transform.position.z - bikePos.z;
 
         // バイクとの距離が_attackDistance未満だったらバイクを感知
-        if (distance > tuning.MinAttackDistance && distance < tuning.MaxAttackDistance)
+        if (SceneManager.GetActiveScene().name == "BulletInstantiateTest" || (distance > tuning.MinAttackDistance && distance < tuning.MaxAttackDistance))
         {
             // Debug.Log($"[{gameObject.transform.parent.gameObject.name} > {gameObject.name}] EnemyAttackBullet: Player Detected! ( {(int)distance} meter )");
             float interval = Mathf.Clamp(tuning.IntervalCurve.Evaluate(distance), .01f, 1f);
@@ -114,9 +118,11 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
         else
         {
             _bikeSpeed = _bike.CurrentSpeedMps;
+            // if (SceneManager.GetActiveScene().name == "BulletInstantiateTest")
+
 
             float reachTime = distance / Mathf.Max(0.01f, _bikeSpeed * 3.6f);
-            if (tuning.EnemyReachTime > reachTime && distance > tuning.MinAttackDistance)
+            if (SceneManager.GetActiveScene().name == "BulletInstantiateTest" || (tuning.EnemyReachTime > reachTime && distance > tuning.MinAttackDistance))
             {
 
                 if (time > 7.0f)
@@ -124,7 +130,7 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
                     if (tuning.RandomRollRange - 1 == UnityEngine.Random.Range(1, tuning.RandomRollRange))
                     {
                         Vector3 pos = new Vector3(transform.position.x, offset.y, _bike.transform.position.z + tuning.BulletReachTime * _bikeSpeed);
-                        if(pos.z < _goal.transform.position.z)
+                        if (pos.z < _goal.transform.position.z)
                         {
                             RandomBullet();
                             Instantiate(_shotBullet, pos, Quaternion.Euler(-90.0f, 0.0f, 0.0f));

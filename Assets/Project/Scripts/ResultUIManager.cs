@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -84,6 +85,11 @@ public class ResultUIManager : BaseUIManager
             int defeated = GameManager.Instance.DefeatedEnemyCount;
             int total = GameManager.Instance.TotalEnemyCount;
 
+            // クリア時のみ記録・次ステージ解放
+            StageProgressStorage.MarkCleared(currentSceneName);
+            string nextStage = GetNextStageName(currentSceneName);
+            StageProgressStorage.MarkUnlocked(nextStage);
+
             //if (_scoreText != null) _scoreText.text = $"SCORE:{defeated} / {total}";
 
             UpdateScoreImages(defeated, total);
@@ -139,6 +145,13 @@ public class ResultUIManager : BaseUIManager
         int defeated = GameManager.Instance.DefeatedEnemyCount;
         int total = GameManager.Instance.TotalEnemyCount;
         _resultScoreManager.UpdateStamp(defeated, total);
+        if (UIControlManager.Instance.IsConfirmTriggered())
+        {
+            var selObj = EventSystem.current?.currentSelectedGameObject;
+            var btn = selObj?.GetComponent<Button>();
+            if (btn != null)
+                btn.onClick.Invoke();
+        }
     }
     /// <summary>
     /// シーン遷移に入る際にリザルトUIを非表示にする
@@ -282,6 +295,7 @@ public class ResultUIManager : BaseUIManager
 
         // 現在のステージ名から、次に読み込むステージ名を取得
         string nextStage = GetNextStageName(currentSceneName);
+        StageProgressStorage.MarkUnlocked(nextStage);
 
         // 次のシーンの情報を保存して遷移
         PlayerPrefs.SetString("SelectedStageScene", nextStage);

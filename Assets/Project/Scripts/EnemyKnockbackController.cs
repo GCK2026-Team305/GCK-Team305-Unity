@@ -38,6 +38,7 @@ public class EnemyKnockbackController : MonoBehaviour
     EnemyShockwaveBreakthrough shockwaveBreakthrough;
     EnemyGroupSlowMotionState _groupSlowMotionState;
     bool isKnocked;
+    bool countedAsKnockback;
 
     public bool IsKnocked => isKnocked;
     public bool CanBeTargeted => !isKnocked;
@@ -78,7 +79,21 @@ public class EnemyKnockbackController : MonoBehaviour
             return false;
         }
 
+        EnemyKnockBackCounter counter = EnemyKnockBackCounter.Instance;
+        if (counter == null)
+        {
+            Debug.LogError("EnemyKnockBackController could not find EnemyKnockBackCounter.Instance and was disabled.", this);
+            return false;
+        }
+
+        if (!counter.CanKnockBack())
+        {
+            return false;
+        }
+
         isKnocked = true;
+        counter.CountKnockBack();
+        countedAsKnockback = true;
         Vector3 sourcePosition = source.position;
         Vector3 sourceVelocity = ResolveSourceVelocity(source, sourceSpeedMps);
         float sourceMass = sourcerb.mass;
@@ -98,8 +113,9 @@ public class EnemyKnockbackController : MonoBehaviour
         {
             BuildAndApplyRagdoll(sourcePosition, sourceVelocity, sourceSpeedMps, sourceMass);
         }
-        GetComponent<EnemyMeshChanger>().SwitchMesh();
+
         Destroy(gameObject, cleanupDelay);
+
         return true;
     }
 
@@ -190,13 +206,35 @@ public class EnemyKnockbackController : MonoBehaviour
 
     void BuildAndApplyRagdoll(Vector3 sourcePosition, Vector3 sourceVelocity, float sourceSpeedMps, float sourceMass)
     {
-        RuntimeHumanoidRagdoll.BuildResult ragdoll = RuntimeHumanoidRagdoll.Build(
+        EnemyMeshChanger meshChanger = GetComponent<EnemyMeshChanger>();
+        if (meshChanger != null)
+        {
+            meshChanger.SwitchMesh();
+        }
+
+        Physics.SyncTransforms();
+
+        RuntimeHumanoidRagdoll.BuildResult ragdoll = RuntimeHumanoidRagdoll.BuildFixed(
             transform,
             ragdollTotalMass,
             ragdollBaseRadius,
             ragdollColliderLengthScale,
             knockedColliderExcludeLayers,
             Mathf.Max(20f, torqueImpulse * 4f));
+
+        RagdollFollower limiter =
+        GetComponent<RagdollFollower>();
+
+        if (limiter == null)
+        {
+            limiter = gameObject.AddComponent<RagdollFollower>();
+        }
+
+        // bodies[0] は _boneSettings の先頭である Hips
+        limiter.Configure(
+            ragdoll.Bodies[0],
+            ragdoll.Bodies,
+            extraDistance: 0.1f);
 
         if (ragdoll.Bodies == null || ragdoll.Bodies.Length == 0)
         {
@@ -237,20 +275,29 @@ public class EnemyKnockbackController : MonoBehaviour
             angularBias = Random.onUnitSphere;
         }
 
-        for (int i = 0; i < bodies.Length; i++)
-        {
-            Rigidbody body = bodies[i];
-            if (body == null)
-            {
-                continue;
-            }
+        //// 全ボーンには同じ初速だけを渡す
+        //for (int i = 0; i < bodies.Length; i++)
+        //{
+        //    if (bodies[i] != null)
+        //    {
+        //        bodies[i].linearVelocity = inheritedVelocity;
+        //        bodies[i].angularVelocity = Vector3.zero;
+        //    }
+        //}
 
-            float forceVariance = Random.Range(0.85f, 1.15f);
-            Vector3 angularDirection = (angularBias + Random.onUnitSphere * 0.5f).normalized;
-            body.linearVelocity = inheritedVelocity;
-            body.AddForce(velocityChange * forceVariance, ForceMode.Impulse);
-            body.angularVelocity = angularDirection * torqueImpulse * Random.Range(0.6f, 1.15f);
-        }
+        // 衝撃・回転は Hips の Rigidbody だけに与える
+        Rigidbody hipsBody = bodies[0];
+
+        float forceVariance = Random.Range(0.85f, 1.15f);
+        Vector3 angularDirection =
+            (angularBias + Random.onUnitSphere * 0.5f).normalized;
+
+        hipsBody.AddForce(
+            velocityChange * forceVariance,
+            ForceMode.Impulse);
+
+        hipsBody.angularVelocity =
+            angularDirection * torqueImpulse * Random.Range(0.6f, 1.15f);
     }
 
     void ApplyRootFallback(Vector3 sourcePosition, Vector3 sourceVelocity, float sourceSpeedMps)
@@ -314,7 +361,37 @@ public class EnemyKnockbackController : MonoBehaviour
             return;
         }
 
-        GameplaySlowMotion.Play(slowMotionTimeScale, slowMotionDuration, slowMotionFadeIn, slowMotionFadeOut);
+        float timeScale = slowMotionTimeScale;
+        float duration = slowMotionDuration;
+        // もし最後の群れだったら、スローモーションを派手にする
+        // 最後の群れの場合はスローモーションの演出を派手にし、カメラを切り替える
+        if (_groupSlowMotionState != null && _groupSlowMotionState.IsLastGroup)
+        {
+            timeScale = 0.05f; // スピード
+            duration = 3.0f;   // 継続時間（現実の秒数）
+            // カメラが設定されていればONにし、戻すためのタイマー（コルーチン）をスタートする
+            if (_groupSlowMotionState.ActionCamera != null)
+            {
+                Debug.Log("最後の群れにヒット！カメラをONにします！");
+                _groupSlowMotionState.ActionCamera.SetActive(true);
+                // コルーチンにもカメラを渡す
+                StartCoroutine(DeactivateCameraAfterDelay(duration, _groupSlowMotionState.ActionCamera));
+            }
+            else
+            {
+                Debug.LogWarning("カメラの変数が空っぽです！"); // ← 【追加】もしカメラが渡ってきていない場合のログ
+            }
+        }
+        GameplaySlowMotion.Play(timeScale, duration, slowMotionFadeIn, slowMotionFadeOut);
+    }
+
+    private System.Collections.IEnumerator DeactivateCameraAfterDelay(float delaySeconds, GameObject cameraObj)
+    {
+        yield return new WaitForSecondsRealtime(delaySeconds);
+        if (cameraObj != null)
+        {
+            cameraObj.SetActive(false);
+        }
     }
 
     static Vector3 ResolveSourceVelocity(Transform source, float sourceSpeedMps)
@@ -376,5 +453,23 @@ public class EnemyKnockbackController : MonoBehaviour
         {
             SetTagRecursively(root.GetChild(i), tagName);
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (!countedAsKnockback)
+        {
+
+            return;
+        }
+
+        EnemyKnockBackCounter counter = EnemyKnockBackCounter.Instance;
+
+        if (counter != null)
+        {
+            counter.DecreaseKnockBackCount();
+        }
+
+        countedAsKnockback = false;
     }
 }

@@ -184,21 +184,22 @@ MonoBehaviour:
     _breakthrough:
       _repeatContactDelay: 5
     _hitStop:
-      _enabled: 0
+      _enabled: 1
       _maxDurationSeconds: 0.03
       _triggerDistanceMeters: 3
       _lowSpeed: 0
       _middleSpeed: 200
-      _highSpeed: 300
+      _highSpeed: 680
       _lowTimeScale: 0.5
       _middleTimeScale: 0.7
       _highTimeScale: 1
+      _cameraShakePow: 0.1
     _knockback:
       _ragdollTotalMass: 35
       _ragdollBaseRadius: 0.055
       _ragdollColliderLengthScale: 0.55
       _inheritedVelocityScale: 0.45
-      _horizontalImpulsePerMps: 0.32
+      _horizontalImpulsePerMps: 0.7
       _upwardImpulse: 10
       _sideImpulse: 2
       _torqueImpulse: 6
@@ -337,7 +338,7 @@ MonoBehaviour:
       _isLoop: 1
       _spatialBlend: 0
       _volume: 1
-      _loudnessOffsetDecibels: 20.8
+      _loudnessOffsetDecibels: -5.2
       _pitch: 1
       _maximumDistance: 80
     - _cue: 2
@@ -347,7 +348,7 @@ MonoBehaviour:
       _isLoop: 1
       _spatialBlend: 0
       _volume: 1
-      _loudnessOffsetDecibels: 20.2
+      _loudnessOffsetDecibels: -5.4
       _pitch: 1
       _maximumDistance: 80
     - _cue: 3
@@ -357,7 +358,7 @@ MonoBehaviour:
       _isLoop: 1
       _spatialBlend: 0
       _volume: 1
-      _loudnessOffsetDecibels: 12.3
+      _loudnessOffsetDecibels: -5.4
       _pitch: 1
       _maximumDistance: 80
     - _cue: 4
@@ -367,7 +368,7 @@ MonoBehaviour:
       _isLoop: 1
       _spatialBlend: 0
       _volume: 0.8
-      _loudnessOffsetDecibels: -25.9
+      _loudnessOffsetDecibels: -15.7
       _pitch: 1
       _maximumDistance: 80
     - _cue: 5
@@ -387,7 +388,7 @@ MonoBehaviour:
       _isLoop: 0
       _spatialBlend: 0
       _volume: 0.9
-      _loudnessOffsetDecibels: -12.8
+      _loudnessOffsetDecibels: -9.6
       _pitch: 1
       _maximumDistance: 80
     - _cue: 7
@@ -422,12 +423,12 @@ MonoBehaviour:
       _maximumDistance: 80
     - _cue: 10
       _clip: {fileID: 8300000, guid: 37b784871452d3f4a844405cc4c948d2, type: 3}
-      _bus: 3
+      _bus: 1
       _isRequired: 1
       _isLoop: 1
       _spatialBlend: 0
       _volume: 1
-      _loudnessOffsetDecibels: -1.7
+      _loudnessOffsetDecibels: -10.8
       _pitch: 1
       _maximumDistance: 80
     - _cue: 11
@@ -437,7 +438,7 @@ MonoBehaviour:
       _isLoop: 1
       _spatialBlend: 0.65
       _volume: 0.8
-      _loudnessOffsetDecibels: -2.1
+      _loudnessOffsetDecibels: -12
       _pitch: 1
       _maximumDistance: 70
     - _cue: 12
@@ -447,17 +448,17 @@ MonoBehaviour:
       _isLoop: 0
       _spatialBlend: 0.65
       _volume: 0.95
-      _loudnessOffsetDecibels: -27
+      _loudnessOffsetDecibels: -6.4
       _pitch: 1
       _maximumDistance: 70
     - _cue: 13
       _clip: {fileID: 8300000, guid: 76284f8d997a5854abf48086b44b6f77, type: 3}
-      _bus: 3
+      _bus: 2
       _isRequired: 1
       _isLoop: 0
       _spatialBlend: 0.5
       _volume: 0.85
-      _loudnessOffsetDecibels: -13.3
+      _loudnessOffsetDecibels: -4.7
       _pitch: 1
       _maximumDistance: 60
     - _cue: 14
@@ -477,7 +478,7 @@ MonoBehaviour:
       _isLoop: 1
       _spatialBlend: 0
       _volume: 0.9
-      _loudnessOffsetDecibels: -20.2
+      _loudnessOffsetDecibels: -17.2
       _pitch: 1
       _maximumDistance: 80
     - _cue: 16
@@ -487,7 +488,7 @@ MonoBehaviour:
       _isLoop: 0
       _spatialBlend: 0.75
       _volume: 0.9
-      _loudnessOffsetDecibels: -13.3
+      _loudnessOffsetDecibels: -9.8
       _pitch: 1
       _maximumDistance: 90
     - _cue: 17
@@ -497,8 +498,8 @@ MonoBehaviour:
       _isLoop: 1
       _spatialBlend: 1
       _volume: 0.8
-      _loudnessOffsetDecibels: -25.1
-      _pitch: 1
+      _loudnessOffsetDecibels: -17.2
+      _pitch: 2.14
       _maximumDistance: 100
     - _cue: 18
       _clip: {fileID: 8300000, guid: d22591449fbe7c843806d99b7774e760, type: 3}
@@ -507,7 +508,7 @@ MonoBehaviour:
       _isLoop: 0
       _spatialBlend: 1
       _volume: 1
-      _loudnessOffsetDecibels: -16.4
+      _loudnessOffsetDecibels: -11.3
       _pitch: 1
       _maximumDistance: 140
     - _cue: 19
