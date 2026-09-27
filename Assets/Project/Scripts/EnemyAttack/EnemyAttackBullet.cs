@@ -166,6 +166,7 @@ public class EnemyAttackBullet : MonoBehaviour, ICurceEditable
             if (randomValue < item.Weight)
             {
                 _shotBullet = item.Bullet;
+                return;
             }
             randomValue -= item.Weight;
         }
