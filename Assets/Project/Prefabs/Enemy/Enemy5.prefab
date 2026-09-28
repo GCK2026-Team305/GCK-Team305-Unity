@@ -88,8 +88,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b279419447498343a87748c3c082092, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _bullet: {fileID: 5131511559952221954, guid: 44d4598f31a16b54cbcc944fdd28222e, type: 3}
   offset: {x: 0, y: 0.51, z: 0}
+  _data:
+  - _bullet: {fileID: 5131511559952221954, guid: a1064a8dfde72724abf6088d273caafe, type: 3}
+    _weight: 1
+  - _bullet: {fileID: 5131511559952221954, guid: 9dbd4458e72e5254fbf97e92c298c11d, type: 3}
+    _weight: 2
+  - _bullet: {fileID: 5131511559952221954, guid: 7666e6a5305596c48a6562f34f9aff21, type: 3}
+    _weight: 2
 --- !u!114 &1866259260636620025
 MonoBehaviour:
   m_ObjectHideFlags: 0
