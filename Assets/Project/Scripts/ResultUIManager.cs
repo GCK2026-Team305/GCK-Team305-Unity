@@ -24,6 +24,9 @@ public class ResultUIManager : BaseUIManager
     [SerializeField] private float _delayBetweenItems = 0.3f;
     [SerializeField] private float _startPosX = 1500f;
 
+    // 元の位置を記憶しておくための配列
+    private float[] _originalPosX;
+
     // ※ 親クラスに移動したため _menuButtons と _fadeImage, _fadeDuration は削除済
 
     [Header("次ステージ遷移・演出設定")]
@@ -39,6 +42,9 @@ public class ResultUIManager : BaseUIManager
     // スタンプマネージャーをインスペクターからセットできるように変数を追加
     [Header("スタンプ管理")]
     [SerializeField] private ResultScoreManager _resultScoreManager;
+
+    [Header("スピード画像表示用")]
+    [SerializeField] private ResultSpeedUIManager _resultSpeedUIManager;
 
     [Header("スコア画像表示設定")]
     [SerializeField, Tooltip("0～9の数字スプライト一覧")]
@@ -100,6 +106,11 @@ public class ResultUIManager : BaseUIManager
                 _speedText.text = $"SPEED: {clearSpeed:F1} km/h";
             }
 
+            if (_resultSpeedUIManager != null)
+            {
+                _resultSpeedUIManager.UpdateSpeedDisplay(clearSpeed);
+            }
+
             // 先ほど作成した関数の呼び出し
             if (_resultScoreManager != null)
             {
@@ -128,10 +139,17 @@ public class ResultUIManager : BaseUIManager
         // UI要素を画面外に配置し、順番にスライドインさせるコルーチンを開始
         if (_slideElements != null)
         {
-            foreach (RectTransform rect in _slideElements)
+            // 記憶用の配列を用意する
+            _originalPosX = new float[_slideElements.Length];
+
+            for (int i = 0; i < _slideElements.Length; i++)
             {
+                RectTransform rect = _slideElements[i];
                 if (rect != null)
                 {
+                    // 飛ばす前に、本来のX座標を記憶しておく！
+                    _originalPosX[i] = rect.anchoredPosition.x;
+
                     Vector2 pos = rect.anchoredPosition;
                     pos.x = _startPosX;
                     rect.anchoredPosition = pos;
@@ -187,7 +205,7 @@ public class ResultUIManager : BaseUIManager
             {
                 // ここで親クラス(BaseUIManager)の SlideElementRoutine を呼び出します！
                 Vector2 startPos = new Vector2(_startPosX, _slideElements[i].anchoredPosition.y);
-                Vector2 targetPos = new Vector2(0f, _slideElements[i].anchoredPosition.y);
+                Vector2 targetPos = new Vector2(_originalPosX[i], _slideElements[i].anchoredPosition.y);
 
                 StartCoroutine(SlideElementRoutine(_slideElements[i], startPos, targetPos, _slideDuration));
             }
