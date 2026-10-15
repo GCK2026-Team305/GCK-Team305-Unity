@@ -20,6 +20,23 @@ public sealed class SpeedUI : MonoBehaviour
     [SerializeField] float _maximumSpeedAngle = -130.4f;
     [SerializeField, Min(0f)] float _needleSmoothTime = 0.08f;
 
+    // -------------------------------------------------------------------------
+    // エンジン蒸かし演出用の設定パラメータ
+    // -------------------------------------------------------------------------
+    [Header("Engine Revving Presentation")]
+    [Tooltip("停車・アイドリング時の蒸かし演出強度（0.0〜1.0）")]
+    [SerializeField, Range(0f, 1f)]
+    private float _idleRevvingIntensity = 0.30f;
+    [Tooltip("最高速度到達時の最大蒸かし演出強度（0.0〜1.0）")]
+    [SerializeField, Range(0f, 1f)]
+    private float _maximumRevvingIntensity = 1.00f;
+    // シェーダープロパティ名（マジックナンバー・文字列のハードコードを防止）
+    private const string REVVING_INTENSITY_PROPERTY_NAME = "_RevvingIntensity";
+    // 文字列比較のオーバーヘッドを避けるためのプロパティIDキャッシュ
+    private static readonly int REVVING_INTENSITY_PROPERTY_ID = Shader.PropertyToID(REVVING_INTENSITY_PROPERTY_NAME);
+    // プロジェクト内の元アセット破壊・他UIへの影響を防ぐ個別マテリアル
+    private Material _meterDisplayMaterial;
+
     GameplayTuning.SpeedometerTuning _tuning;
     BikeController _bikeController;
     PlayerShockwaveState _shockwaveState;
@@ -81,6 +98,9 @@ public sealed class SpeedUI : MonoBehaviour
         }
 
         _speedReadoutText.supportRichText = true;
+
+        // メーター専用のマテリアルインスタンスを生成して割り当て
+        InitializeMeterMaterial();
 
         Refresh(true);
     }
@@ -154,6 +174,9 @@ public sealed class SpeedUI : MonoBehaviour
             0f,
             needleAngle
         );
+
+        // 速度に応じた蒸かし演出の強度をシェーダーへ反映
+        UpdateRevvingPresentation(_displayedSpeedKmh);
     }
 
     float ResolveNeedleAngle(float speedKmh)
@@ -261,5 +284,46 @@ public sealed class SpeedUI : MonoBehaviour
         );
         _needleSmoothTime = Mathf.Max(0f, _needleSmoothTime);
         _speedUnitFontSize = Mathf.Max(1, _speedUnitFontSize);
+    }
+
+    /// <summary>
+    /// メーター専用のマテリアルインスタンスを生成し、共有アセットの上書きを防ぎます。
+    /// </summary>
+    private void InitializeMeterMaterial()
+    {
+        // Imageコンポーネントとそのマテリアルが存在する場合のみインスタンス化
+        if (_meterBaseImage != null && _meterBaseImage.material != null)
+        {
+            _meterDisplayMaterial = new Material(_meterBaseImage.material);
+            _meterBaseImage.material = _meterDisplayMaterial;
+        }
+    }
+    /// <summary>
+    /// 現在の速度に基づいて蒸かし演出の強度（0.0〜1.0）を計算し、シェーダーに設定します。
+    /// </summary>
+    /// <param name="currentSpeedKmh">現在の表示時速 (km/h)</param>
+    private void UpdateRevvingPresentation(float currentSpeedKmh)
+    {
+        if (_meterDisplayMaterial == null)
+        {
+            return;
+        }
+        // 最高速度に対する現在の速度比率（0.0〜1.0）を算出
+        float speedRatio = Mathf.Clamp01(currentSpeedKmh / _dialMaximumSpeedKmh);
+        // アイドリング値から最高速値まで線形補間
+        float currentRevvingIntensity = Mathf.Lerp(_idleRevvingIntensity, _maximumRevvingIntensity, speedRatio);
+        // シェーダーのパラメータを更新
+        _meterDisplayMaterial.SetFloat(REVVING_INTENSITY_PROPERTY_ID, currentRevvingIntensity);
+    }
+    /// <summary>
+    /// 動的生成したマテリアルインスタンスを破棄し、メモリリークを防止します。
+    /// </summary>
+    private void OnDestroy()
+    {
+        if (_meterDisplayMaterial != null)
+        {
+            Destroy(_meterDisplayMaterial);
+            _meterDisplayMaterial = null;
+        }
     }
 }
