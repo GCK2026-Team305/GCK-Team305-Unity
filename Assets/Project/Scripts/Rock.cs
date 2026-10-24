@@ -80,7 +80,7 @@ public class Rock : MonoBehaviour
 
         Mesh mesh = _mesh[randomIndex];
 
-        Debug.Log(randomIndex);
+        // Debug.Log(randomIndex);
 
         MeshFilter meshFilter = GetComponent<MeshFilter>();
 
