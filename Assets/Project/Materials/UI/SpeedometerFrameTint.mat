@@ -33,7 +33,7 @@ Material:
     - _ColorMask: 15
     - _HeatDistortionAmplitude: 0.006
     - _HeatDistortionFrequency: 15
-    - _RadialBlurStrength: 0.08
+    - _RadialBlurStrength: 0.03
     - _RevGlowIntensity: 0.8
     - _RevPulseFrequency: 12
     - _RevvingIntensity: 0.5
