@@ -18,6 +18,6 @@ public class RiderAnimController : MonoBehaviour
         float turn = Input.GetAxis("Horizontal");
 
         _animator.SetFloat("Turn", turn);
-        Debug.Log(turn);
+        // Debug.Log(turn);
     }
 }

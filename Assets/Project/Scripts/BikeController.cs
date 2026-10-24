@@ -254,7 +254,7 @@ public class BikeController : MonoBehaviour
 
     void LateUpdate()
     {
-        if (_rb == null)
+        if (_rb == null || Time.deltaTime <= 0f)
         {
             return;
         }

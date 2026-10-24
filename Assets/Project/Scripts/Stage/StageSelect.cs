@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -37,6 +38,13 @@ public class StageSelect : MonoBehaviour
             }
 
             frame.Initialize(selectedFrameColor, selectedFramePadding);
+
+            StageSelectLabelScale labelScale = button.GetComponent<StageSelectLabelScale>();
+
+            if (labelScale == null)
+            {
+                labelScale = button.gameObject.AddComponent<StageSelectLabelScale>();
+            }
 
             StageLockedVisual lockedVisual = button.GetComponent<StageLockedVisual>();
             if (lockedVisual == null)
@@ -83,6 +91,17 @@ public class StageSelect : MonoBehaviour
     void Update()
     {
         if (isTransitioning) return;
+
+        if (SettingsMenuView.Current == null &&
+            UIControlManager.Instance != null &&
+            UIControlManager.Instance.IsMenuTriggered())
+        {
+            SettingsMenuView.Open(null, null);
+            return;
+        }
+
+        if (SettingsMenuView.Current != null) return;
+
         if (UIControlManager.Instance.IsConfirmTriggered())
         {
             var selected = EventSystem.current?.currentSelectedGameObject;
@@ -340,7 +359,7 @@ public class StageSelectButtonFrame : MonoBehaviour, ISelectHandler, IDeselectHa
             oldFrameImage.enabled = false;
         }
 
-        float thickness = 2f;
+        float thickness = 20f;
 
         CreateFrameLine(
             "Top",
@@ -427,5 +446,98 @@ public class StageSelectButtonFrame : MonoBehaviour, ISelectHandler, IDeselectHa
         {
             frameRoot.gameObject.SetActive(isSelected || isPointerInside);
         }
+    }
+}
+
+
+
+public class StageSelectLabelScale : MonoBehaviour,
+    ISelectHandler, IDeselectHandler,
+    IPointerEnterHandler, IPointerExitHandler
+{
+    [Header("呼吸アニメーション")]
+    [SerializeField, Min(1f)] float minScale = 1.1f;
+    [SerializeField, Min(1f)] float maxScale = 1.15f;
+    [SerializeField, Min(0.1f)] float breathingSpeed = 15f;
+
+    RectTransform labelRect;
+    Vector3 originalScale;
+    bool isSelected;
+    bool isPointerInside;
+    float breathingTime;
+
+    void Awake()
+    {
+        Transform label = transform.Find("Label");
+
+        if (label == null)
+        {
+            Debug.LogWarning($"{name}: Label が見つかりません。");
+            enabled = false;
+            return;
+        }
+
+        labelRect = label.GetComponent<RectTransform>();
+
+        if (labelRect != null)
+            originalScale = labelRect.localScale;
+    }
+
+    public void OnSelect(BaseEventData eventData)
+    {
+        isSelected = true;
+        breathingTime = 0f;
+    }
+
+    public void OnDeselect(BaseEventData eventData)
+    {
+        isSelected = false;
+        isPointerInside = false;
+        RestoreScale();
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        isPointerInside = true;
+        breathingTime = 0f;
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        isPointerInside = false;
+
+        if (!isSelected)
+            RestoreScale();
+    }
+
+    void Update()
+    {
+        if (labelRect == null) return;
+
+        if (!isSelected && !isPointerInside)
+        {
+            RestoreScale();
+            return;
+        }
+
+        breathingTime += Time.unscaledDeltaTime * breathingSpeed;
+
+        float t = (Mathf.Sin(breathingTime) + 1f) * 0.5f;
+        float scale = Mathf.Lerp(minScale, maxScale, t);
+
+        labelRect.localScale = originalScale * scale;
+    }
+
+    void OnDisable()
+    {
+        isSelected = false;
+        isPointerInside = false;
+        RestoreScale();
+    }
+
+    void RestoreScale()
+    {
+        if (labelRect != null)
+            labelRect.localScale = originalScale;
     }
 }

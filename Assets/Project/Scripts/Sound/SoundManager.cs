@@ -54,6 +54,10 @@ public sealed class SoundManager : MonoBehaviour
     int _activeBgmSourceIndex;
     float _nextRuntimeScanTime;
     bool _isPaused;
+    bool _mixerReady;
+
+    public float BgmVolume { get; private set; }
+    public float SeVolume { get; private set; }
 
     public SoundCueType? ActiveBgmCue => _activeBgmCue;
     public int BgmSourceCount => _bgmSources != null ? _bgmSources.Length : 0;
@@ -102,14 +106,10 @@ public sealed class SoundManager : MonoBehaviour
         _fallbackAudioListener = gameObject.AddComponent<AudioListener>();
         _fallbackAudioListener.enabled = false;
         CreateSources();
-        SetBgmVolume(PlayerPrefs.GetFloat(
-            BGM_VOLUME_PLAYER_PREFS_KEY,
-            _soundTuning.DefaultBgmVolume
-        ));
-        SetSeVolume(PlayerPrefs.GetFloat(
-            SE_VOLUME_PLAYER_PREFS_KEY,
-            _soundTuning.DefaultSeVolume
-        ));
+        BgmVolume = NormalizeVolume(PlayerPrefs.GetFloat(BGM_VOLUME_PLAYER_PREFS_KEY,
+            _soundTuning.DefaultBgmVolume), _soundTuning.DefaultBgmVolume);
+        SeVolume = NormalizeVolume(PlayerPrefs.GetFloat(SE_VOLUME_PLAYER_PREFS_KEY,
+            _soundTuning.DefaultSeVolume), _soundTuning.DefaultSeVolume);
     }
 
     void OnEnable()
@@ -122,6 +122,8 @@ public sealed class SoundManager : MonoBehaviour
 
     void Start()
     {
+        _mixerReady = true;
+        ApplyVolumeSettings();
         HandleSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
     }
 
@@ -287,24 +289,38 @@ public sealed class SoundManager : MonoBehaviour
 
     public void SetBgmVolume(float volume)
     {
-        float normalizedVolume = Mathf.Clamp01(volume);
-        PlayerPrefs.SetFloat(BGM_VOLUME_PLAYER_PREFS_KEY, normalizedVolume);
-        SetMixerVolume(
-            BGM_VOLUME_PARAMETER,
-            normalizedVolume,
-            _soundTuning != null ? _soundTuning.BgmMakeupGainDecibels : 0f
-        );
+        BgmVolume = NormalizeVolume(volume,
+            _soundTuning != null ? _soundTuning.DefaultBgmVolume : 0.8f);
+        ApplyVolumeSettings();
+        PlayerPrefs.SetFloat(BGM_VOLUME_PLAYER_PREFS_KEY, BgmVolume);
+        PlayerPrefs.Save();
     }
 
     public void SetSeVolume(float volume)
     {
-        float normalizedVolume = Mathf.Clamp01(volume);
-        PlayerPrefs.SetFloat(SE_VOLUME_PLAYER_PREFS_KEY, normalizedVolume);
-        SetMixerVolume(
-            SE_VOLUME_PARAMETER,
-            normalizedVolume,
-            _soundTuning != null ? _soundTuning.SeMakeupGainDecibels : 0f
-        );
+        SeVolume = NormalizeVolume(volume,
+            _soundTuning != null ? _soundTuning.DefaultSeVolume : 0.8f);
+        ApplyVolumeSettings();
+        PlayerPrefs.SetFloat(SE_VOLUME_PLAYER_PREFS_KEY, SeVolume);
+        PlayerPrefs.Save();
+    }
+
+    public void ResetVolumeSettings()
+    {
+        if (_soundTuning == null) return;
+        SetBgmVolume(_soundTuning.DefaultBgmVolume);
+        SetSeVolume(_soundTuning.DefaultSeVolume);
+    }
+
+    void ApplyVolumeSettings()
+    {
+        if (!_mixerReady || _soundTuning == null) return;
+        SetMixerVolume(BGM_VOLUME_PARAMETER, BgmVolume, _soundTuning.BgmMakeupGainDecibels);
+        SetMixerVolume(SE_VOLUME_PARAMETER, SeVolume, _soundTuning.SeMakeupGainDecibels);
+        foreach (AudioSource source in _bgmSources) source.mute = BgmVolume == 0f;
+        _uiSource.mute = SeVolume == 0f;
+        foreach (AudioSource source in _oneShotSources) source.mute = SeVolume == 0f;
+        foreach (LoopSlot slot in _loopSlots) slot.Source.mute = SeVolume == 0f;
     }
 
     public void SetPaused(bool isPaused)
@@ -867,6 +883,13 @@ public sealed class SoundManager : MonoBehaviour
         return cueData == null
             ? 0f
             : Mathf.Pow(10f, cueData.LoudnessOffsetDecibels / 20f);
+    }
+
+    internal static float NormalizeVolume(float volume, float defaultVolume)
+    {
+        return float.IsNaN(volume) || float.IsInfinity(volume) || volume < 0f || volume > 1f
+            ? defaultVolume
+            : volume;
     }
 
     void SetMixerVolume(

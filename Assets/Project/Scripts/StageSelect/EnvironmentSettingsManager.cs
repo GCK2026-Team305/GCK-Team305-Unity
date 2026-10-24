@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
@@ -6,6 +7,7 @@ using UnityEngine.SceneManagement;
 public class EnvironmentSettingsManager : MonoBehaviour
 {
     private const string SelectedStageKey = "SelectedStageScene";
+    public const string VehicleHeadlightName = "Bike Headlight";
 
     [Serializable]
     private class StageEnvironment
@@ -27,6 +29,10 @@ public class EnvironmentSettingsManager : MonoBehaviour
         [SerializeField]
         private Vector3 _sunRotation =
             new Vector3(50f, -30f, 0f);
+
+        [SerializeField, Min(0f)] private float _sunIntensity = 1f;
+        [SerializeField] private Color _sunColor = Color.white;
+        [SerializeField, Min(0f)] private float _headlightIntensity;
 
         [SerializeField]
         private Color _realtimeShadowColor =
@@ -106,6 +112,15 @@ public class EnvironmentSettingsManager : MonoBehaviour
             if (sunLight != null)
             {
                 sunLight.transform.eulerAngles = _sunRotation;
+                sunLight.intensity = _sunIntensity;
+                sunLight.color = _sunColor;
+            }
+
+            foreach (var light in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            {
+                if (light.gameObject.scene.name != "Game" || light.name != VehicleHeadlightName) continue;
+                light.intensity = _headlightIntensity;
+                light.enabled = _headlightIntensity > 0f;
             }
 
             // リアルタイムシャドウ
@@ -124,7 +139,7 @@ public class EnvironmentSettingsManager : MonoBehaviour
             // Environment Reflections
             RenderSettings.defaultReflectionMode =
                 _reflectionSource;
-            RenderSettings.customReflection = _customReflection;
+            RenderSettings.customReflectionTexture = _customReflection;
             RenderSettings.defaultReflectionResolution =
                 _reflectionResolution;
             RenderSettings.reflectionIntensity =
@@ -162,8 +177,15 @@ public class EnvironmentSettingsManager : MonoBehaviour
                 return null;
             }
 
-            GameObject sunObject =
-                GameObject.Find(_sunObjectName);
+            GameObject sunObject = null;
+            foreach (var light in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            {
+                if (light.gameObject.scene.name == _stageSceneName && light.name == _sunObjectName)
+                {
+                    sunObject = light.gameObject;
+                    break;
+                }
+            }
 
             if (sunObject == null)
             {
@@ -196,6 +218,8 @@ public class EnvironmentSettingsManager : MonoBehaviour
     private StageEnvironment[] _stageEnvironments;
 
     private static EnvironmentSettingsManager _instance;
+    private ReflectionProbe _skyReflection;
+    private Coroutine _reflectionUpdate;
 
     private void Awake()
     {
@@ -233,6 +257,7 @@ public class EnvironmentSettingsManager : MonoBehaviour
         if (_instance == this)
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            if (_skyReflection != null) Destroy(_skyReflection.gameObject);
             _instance = null;
         }
     }
@@ -242,7 +267,7 @@ public class EnvironmentSettingsManager : MonoBehaviour
         LoadSceneMode loadMode)
     {
         // 読み込んだシーン名でEnvironmentを検索
-        if (!ApplyEnvironment(scene.name))
+        if (!ApplyEnvironment(scene.name) && scene.name == "Game")
         {
             // Gameシーンなどの場合は保存名を使用
             ApplySavedStageEnvironment();
@@ -294,7 +319,13 @@ public class EnvironmentSettingsManager : MonoBehaviour
                 continue;
             }
 
+            if (!SceneManager.GetSceneByName(stageSceneName).isLoaded) return false;
             stageEnvironment.Apply();
+            if (QualitySettings.realtimeReflectionProbes && RenderSettings.defaultReflectionMode == DefaultReflectionMode.Skybox)
+            {
+                if (_reflectionUpdate != null) StopCoroutine(_reflectionUpdate);
+                _reflectionUpdate = StartCoroutine(UpdateSkyReflection(stageSceneName));
+            }
 
             Debug.Log(
                 $"Environment applied: {stageSceneName}"
@@ -304,5 +335,34 @@ public class EnvironmentSettingsManager : MonoBehaviour
         }
 
         return false;
+    }
+
+    private IEnumerator UpdateSkyReflection(string stageSceneName)
+    {
+        if (_skyReflection == null)
+        {
+            _skyReflection = new GameObject("Stage Sky Reflection").AddComponent<ReflectionProbe>();
+            _skyReflection.mode = ReflectionProbeMode.Realtime;
+            _skyReflection.refreshMode = ReflectionProbeRefreshMode.ViaScripting;
+            _skyReflection.timeSlicingMode = ReflectionProbeTimeSlicingMode.AllFacesAtOnce;
+            _skyReflection.size = Vector3.zero;
+            _skyReflection.transform.position = new Vector3(0, 1.5f, 4);
+            _skyReflection.cullingMask = 1 << LayerMask.NameToLayer("Default");
+            _skyReflection.clearFlags = ReflectionProbeClearFlags.Skybox;
+            _skyReflection.resolution = 256;
+            _skyReflection.nearClipPlane = 0.3f;
+            _skyReflection.farClipPlane = 80f;
+            _skyReflection.hdr = true;
+        }
+        int renderId = _skyReflection.RenderProbe();
+        while (_skyReflection != null && !_skyReflection.IsFinishedRendering(renderId)) yield return null;
+        if (_skyReflection == null || !SceneManager.GetSceneByName(stageSceneName).isLoaded) yield break;
+        if (_skyReflection.realtimeTexture == null)
+        {
+            Debug.LogWarning("Stage sky reflection capture produced no texture.", this);
+            yield break;
+        }
+        RenderSettings.customReflectionTexture = _skyReflection.realtimeTexture;
+        RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
     }
 }

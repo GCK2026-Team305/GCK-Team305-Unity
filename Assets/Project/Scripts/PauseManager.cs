@@ -4,7 +4,7 @@ using EditorAttributes;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
-#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
+#if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem.UI;
 #endif
 using UnityEngine.SceneManagement;
@@ -66,6 +66,7 @@ public class PauseManager : MonoBehaviour
 
     public static void ResetPauseState()
     {
+        if (IsPaused && SettingsMenuView.Current != null) SettingsMenuView.Current.Close();
         IsPaused = false;
         GameplaySlowMotion.ResetTimeScale();
         SoundManager.Instance?.SetPaused(false);
@@ -103,20 +104,20 @@ public class PauseManager : MonoBehaviour
 
     void Update()
     {
-        if (UIControlManager.Instance.IsMenuTriggered())
-        {
-            if (SceneManager.GetActiveScene().name == "StageSelectScene")
-                return;
+        if (SettingsMenuView.Current != null || SettingsMenuView.LastClosedFrame == Time.frameCount) return;
+        if (!(UIControlManager.Instance != null && UIControlManager.Instance.IsMenuTriggered())) return;
 
-            if (IsPaused)
-            {
-                Resume();
-                return;
-            }
-            if (GameStartManager.IsGameStarted)
-            {
-                Pause();
-            }
+        if (SceneManager.GetActiveScene().name == "StageSelectScene")
+            return;
+
+        if (IsPaused)
+        {
+            Resume();
+            return;
+        }
+        if (GameStartManager.IsGameStarted)
+        {
+            Pause();
         }
         if (UIControlManager.Instance.IsConfirmTriggered())
         {
@@ -145,6 +146,7 @@ public class PauseManager : MonoBehaviour
 
     public void Resume()
     {
+        if (SettingsMenuView.Current != null) SettingsMenuView.Current.Close();
         if (!IsPaused)
         {
             return;
@@ -195,6 +197,7 @@ public class PauseManager : MonoBehaviour
         }
 
         _pauseMenuView = Instantiate(pauseMenuPrefab, transform, false);
+        _pauseMenuView.gameObject.AddComponent<SettingsMenuInput>();
         _pauseMenuView.name = "PauseCanvas";
         if (!_pauseMenuView.IsConfigured)
         {
@@ -207,6 +210,7 @@ public class PauseManager : MonoBehaviour
 
         _pauseMenuView.ResumeButton.onClick.AddListener(Resume);
         _pauseMenuView.RetryButton.onClick.AddListener(Retry);
+        _pauseMenuView.OptionButton.onClick.AddListener(OpenSettings);
         _pauseMenuView.ReturnToTitleButton.onClick.AddListener(ReturnToTitle);
         SoundManager.Instance?.RegisterUiRoot(_pauseMenuView.gameObject);
     }
@@ -220,6 +224,18 @@ public class PauseManager : MonoBehaviour
 
         Debug.LogError(message);
         _hasLoggedMissingPauseMenuPrefab = true;
+    }
+
+    public void OpenSettings()
+    {
+        if (!IsPaused || _pauseMenuView == null) return;
+        if (_fadeRoutine != null)
+        {
+            StopCoroutine(_fadeRoutine);
+            _fadeRoutine = null;
+        }
+        _pauseMenuView.CanvasGroup.alpha = 1f;
+        SettingsMenuView.Open(_pauseMenuView.CanvasGroup, _pauseMenuView.OptionButton.gameObject, true);
     }
 
     void ShowMenu()
@@ -262,6 +278,7 @@ public class PauseManager : MonoBehaviour
 
     void HideMenuImmediately()
     {
+        if (IsPaused && SettingsMenuView.Current != null) SettingsMenuView.Current.Close();
         if (_fadeRoutine != null)
         {
             StopCoroutine(_fadeRoutine);
@@ -356,7 +373,7 @@ public class PauseManager : MonoBehaviour
         }
 
         GameObject eventSystemObject = new GameObject("EventSystem", typeof(EventSystem));
-#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
+#if ENABLE_INPUT_SYSTEM
         eventSystemObject.AddComponent<InputSystemUIInputModule>();
 #else
         eventSystemObject.AddComponent<StandaloneInputModule>();

@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -34,9 +34,6 @@ public class PlayerDeathPresentationController : MonoBehaviour
     float _explosionPlaybackSpeed => _tuning.ExplosionPlaybackSpeed;
     Vector3 _explosionLocalOffset => _tuning.ExplosionLocalOffset;
     float _impactPositionWeight => _tuning.ImpactPositionWeight;
-    bool _isExplosionCoreFillEnabled => _tuning.ExplosionCoreFillEnabled;
-    float _explosionCoreFillScale => _tuning.ExplosionCoreFillScale;
-    float _explosionCoreFillDuration => _tuning.ExplosionCoreFillDuration;
     bool _isCameraFocusOnBikeEnabled => _tuning.CameraFocusOnBikeEnabled;
     Vector3 _cameraFollowOffset => _tuning.CameraFollowOffset;
     float _cameraFollowSmooth => _tuning.CameraFollowSmooth;
@@ -140,7 +137,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
         {
             if (_isCameraFocusOnBikeEnabled && cameraTarget != null)
             {
-                StartCoroutine(FollowCameraRoutine(targetCamera, cameraTarget, Mathf.Clamp(_sequenceDuration, MIN_SEQUENCE_DURATION, MAX_SEQUENCE_DURATION)));
+                StartCoroutine(FollowCameraRoutine(targetCamera, cameraTarget, transform.position, Mathf.Clamp(_sequenceDuration, MIN_SEQUENCE_DURATION, MAX_SEQUENCE_DURATION)));
             }
             else
             {
@@ -319,222 +316,7 @@ public class PlayerDeathPresentationController : MonoBehaviour
         GameObject effect = Instantiate(_explosionEffectPrefab, basePosition, Quaternion.identity);
         effect.transform.localScale *= _explosionScale;
         SlowExplosionPlayback(effect);
-        SpawnExplosionCoreFill(basePosition, _explosionScale);
         Destroy(effect, Mathf.Max(_effectLifetime, _sequenceDuration));
-    }
-
-    void SpawnExplosionCoreFill(Vector3 position, float effectScale)
-    {
-        if (!_isExplosionCoreFillEnabled)
-        {
-            return;
-        }
-
-        float scale = Mathf.Max(0.1f, effectScale * _explosionCoreFillScale);
-        float duration = Mathf.Max(0.1f, _explosionCoreFillDuration);
-        GameObject fillRoot = new GameObject("DeathExplosionCoreFill");
-        fillRoot.transform.position = position + Vector3.up * 0.45f;
-
-        ParticleSystem fireFill = CreateExplosionFillParticles(
-            fillRoot.transform,
-            "CoreFireFill",
-            scale,
-            duration,
-            20,
-            new Color(1f, 0.88f, 0.28f, 0.95f),
-            new Color(1f, 0.25f, 0.04f, 0.78f),
-            0.22f,
-            0.35f,
-            0.12f,
-            0.45f,
-            0.85f,
-            1.35f,
-            true);
-
-        ParticleSystem smokeFill = CreateExplosionFillParticles(
-            fillRoot.transform,
-            "CoreSmokeFill",
-            scale,
-            duration * 1.25f,
-            14,
-            new Color(0.16f, 0.13f, 0.11f, 0.72f),
-            new Color(0.38f, 0.31f, 0.24f, 0.56f),
-            0.32f,
-            0.6f,
-            0.06f,
-            0.24f,
-            0.75f,
-            1.5f,
-            false);
-
-        Light flashLight = fillRoot.AddComponent<Light>();
-        flashLight.type = LightType.Point;
-        flashLight.color = new Color(1f, 0.62f, 0.2f);
-        flashLight.range = 2.6f * scale;
-        flashLight.intensity = 4.5f;
-
-        fireFill.Play();
-        smokeFill.Play();
-        StartCoroutine(FadeExplosionLightRoutine(flashLight, duration));
-        Destroy(fillRoot, Mathf.Max(duration * 1.4f, _sequenceDuration));
-    }
-
-    static ParticleSystem CreateExplosionFillParticles(
-        Transform parent,
-        string objectName,
-        float scale,
-        float duration,
-        short burstCount,
-        Color startColorMin,
-        Color startColorMax,
-        float shapeRadius,
-        float startLifetime,
-        float speedMin,
-        float speedMax,
-        float sizeMin,
-        float sizeMax,
-        bool isAdditive)
-    {
-        GameObject particleObject = new GameObject(objectName);
-        particleObject.SetActive(false);
-        particleObject.transform.SetParent(parent, false);
-
-        ParticleSystem particleSystem = particleObject.AddComponent<ParticleSystem>();
-        particleSystem.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-
-        ParticleSystem.MainModule main = particleSystem.main;
-        main.duration = duration;
-        main.loop = false;
-        main.playOnAwake = false;
-        main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = burstCount * 2;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(startLifetime * 0.72f, startLifetime);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(speedMin * scale, speedMax * scale);
-        main.startSize = new ParticleSystem.MinMaxCurve(sizeMin * scale, sizeMax * scale);
-        main.startColor = new ParticleSystem.MinMaxGradient(startColorMin, startColorMax);
-
-        ParticleSystem.EmissionModule emission = particleSystem.emission;
-        emission.rateOverTime = 0f;
-        emission.SetBursts(new[] { new ParticleSystem.Burst(0f, burstCount) });
-
-        ParticleSystem.ShapeModule shape = particleSystem.shape;
-        shape.enabled = true;
-        shape.shapeType = ParticleSystemShapeType.Sphere;
-        shape.radius = shapeRadius * scale;
-        shape.radiusThickness = 0.65f;
-
-        ParticleSystem.SizeOverLifetimeModule sizeOverLifetime = particleSystem.sizeOverLifetime;
-        sizeOverLifetime.enabled = true;
-        sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(
-            1f,
-            new AnimationCurve(
-                new Keyframe(0f, 0.45f),
-                new Keyframe(0.18f, 1f),
-                new Keyframe(1f, 0.62f)));
-
-        ParticleSystem.ColorOverLifetimeModule colorOverLifetime = particleSystem.colorOverLifetime;
-        colorOverLifetime.enabled = true;
-        Gradient colorGradient = new Gradient();
-        colorGradient.SetKeys(
-            new[]
-            {
-                new GradientColorKey(Color.white, 0f),
-                new GradientColorKey(Color.white, 1f)
-            },
-            new[]
-            {
-                new GradientAlphaKey(0f, 0f),
-                new GradientAlphaKey(1f, 0.08f),
-                new GradientAlphaKey(0.65f, 0.55f),
-                new GradientAlphaKey(0f, 1f)
-            });
-        colorOverLifetime.color = colorGradient;
-
-        ParticleSystem.NoiseModule noise = particleSystem.noise;
-        noise.enabled = true;
-        noise.strength = 0.45f;
-        noise.frequency = 1.4f;
-        noise.scrollSpeed = 0.65f;
-
-        ParticleSystemRenderer renderer = particleSystem.GetComponent<ParticleSystemRenderer>();
-        renderer.renderMode = ParticleSystemRenderMode.Billboard;
-        renderer.sortingOrder = isAdditive ? 25 : 20;
-        Material material = CreateRuntimeParticleMaterial(isAdditive);
-        if (material != null)
-        {
-            renderer.material = material;
-        }
-
-        particleObject.SetActive(true);
-        return particleSystem;
-    }
-
-    static Material CreateRuntimeParticleMaterial(bool isAdditive)
-    {
-        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-        if (shader == null)
-        {
-            shader = Shader.Find("Universal Render Pipeline/Unlit");
-        }
-
-        if (shader == null)
-        {
-            shader = Shader.Find("Sprites/Default");
-        }
-
-        if (shader == null)
-        {
-            return null;
-        }
-
-        Material material = new Material(shader);
-        if (material.HasProperty("_SrcBlend"))
-        {
-            material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
-        }
-
-        if (material.HasProperty("_DstBlend"))
-        {
-            material.SetFloat(
-                "_DstBlend",
-                (float)(isAdditive ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha));
-        }
-
-        if (material.HasProperty("_ZWrite"))
-        {
-            material.SetFloat("_ZWrite", 0f);
-        }
-
-        if (material.HasProperty("_Surface"))
-        {
-            material.SetFloat("_Surface", 1f);
-        }
-
-        material.renderQueue = isAdditive ? 3100 : 3000;
-        return material;
-    }
-
-    static IEnumerator FadeExplosionLightRoutine(Light light, float duration)
-    {
-        if (light == null)
-        {
-            yield break;
-        }
-
-        float initialIntensity = light.intensity;
-        float elapsed = 0f;
-        while (light != null && elapsed < duration)
-        {
-            elapsed += Time.deltaTime;
-            float progress = Mathf.Clamp01(elapsed / duration);
-            light.intensity = Mathf.Lerp(initialIntensity, 0f, progress * progress);
-            yield return null;
-        }
-
-        if (light != null)
-        {
-            light.intensity = 0f;
-        }
     }
 
     void SlowExplosionPlayback(GameObject effect)
@@ -603,9 +385,10 @@ public class PlayerDeathPresentationController : MonoBehaviour
         }
     }
 
-    IEnumerator FollowCameraRoutine(Camera targetCamera, Transform focusTarget, float duration)
+    IEnumerator FollowCameraRoutine(Camera targetCamera, Transform focusTarget, Vector3 impactPosition, float duration)
     {
         Transform cameraTransform = targetCamera.transform;
+        cameraTransform.SetParent(null, true);
         Vector3 forward = transform.forward;
         forward.y = 0f;
         if (forward.sqrMagnitude < 0.01f)
@@ -620,7 +403,9 @@ public class PlayerDeathPresentationController : MonoBehaviour
         while (cameraTransform != null && focusTarget != null && elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            Vector3 targetPosition = focusTarget.position + Vector3.up * 0.6f;
+            float followWeight = Mathf.SmoothStep(0f, 1f, elapsed / Mathf.Max(0.01f, _tuning.CameraExplosionFocusDuration));
+            Vector3 targetPosition = Vector3.Lerp(impactPosition + Vector3.up * 1.2f,
+                focusTarget.position + Vector3.up * 0.6f, followWeight);
             Vector3 desiredPosition =
                 targetPosition +
                 right * _cameraFollowOffset.x +
