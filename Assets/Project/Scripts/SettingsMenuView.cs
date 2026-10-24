@@ -61,7 +61,13 @@ public sealed class SettingsMenuView : MonoBehaviour
     void Awake()
     {
         var font = JapaneseHudFont.GetOrCreate();
-        foreach (var label in GetComponentsInChildren<Text>(true)) label.font = font;
+        // foreach (var label in GetComponentsInChildren<Text>(true)) label.font = font;
+
+        foreach (var selectable in GetComponentsInChildren<Selectable>(true))
+        {
+            if (selectable.GetComponent<SettingsFocusScale>() == null)
+                selectable.gameObject.AddComponent<SettingsFocusScale>();
+        }
     }
 
     void OnEnable()
@@ -171,5 +177,93 @@ public sealed class SettingsMenuView : MonoBehaviour
             EventSystem.current?.SetSelectedGameObject(_returnSelection);
         _onClosed?.Invoke();
         _onClosed = null;
+    }
+}
+
+
+public class SettingsFocusScale : MonoBehaviour,
+    ISelectHandler, IDeselectHandler,
+    IPointerEnterHandler, IPointerExitHandler
+{
+    [Header("呼吸アニメーション")]
+    [SerializeField, Min(1f)] float minScale = 1.1f;
+    [SerializeField, Min(1f)] float maxScale = 1.15f;
+    [SerializeField, Min(0.1f)] float breathingSpeed = 15f;
+
+    RectTransform target;
+    Vector3 originalScale;
+    bool isSelected;
+    bool isPointerInside;
+    float breathingTime;
+
+    void Awake()
+    {
+        var slider = GetComponent<Slider>();
+
+        // スライダーはつまみだけ、それ以外は対象自身
+        target = slider != null && slider.handleRect != null
+            ? slider.handleRect
+            : GetComponent<RectTransform>();
+
+        if (target != null)
+            originalScale = target.localScale;
+    }
+
+    public void OnSelect(BaseEventData eventData)
+    {
+        isSelected = true;
+        breathingTime = 0f;
+    }
+
+    public void OnDeselect(BaseEventData eventData)
+    {
+        isSelected = false;
+        isPointerInside = false;
+        RestoreScale();
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        isPointerInside = true;
+        breathingTime = 0f;
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        isPointerInside = false;
+
+        if (!isSelected)
+            RestoreScale();
+    }
+
+    void Update()
+    {
+        if (target == null) return;
+
+        if (!isSelected && !isPointerInside)
+        {
+            RestoreScale();
+            return;
+        }
+
+        breathingTime += Time.unscaledDeltaTime * breathingSpeed;
+
+        float t = (Mathf.Sin(breathingTime) + 1f) * 0.5f;
+        float scale = Mathf.Lerp(minScale, maxScale, t);
+
+        target.localScale = originalScale * scale;
+    }
+
+    void OnDisable()
+    {
+        isSelected = false;
+        isPointerInside = false;
+        RestoreScale();
+    }
+
+    void RestoreScale()
+    {
+        if (target != null)
+            target.localScale = originalScale;
     }
 }

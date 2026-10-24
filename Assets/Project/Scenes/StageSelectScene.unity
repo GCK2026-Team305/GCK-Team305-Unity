@@ -17720,6 +17720,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2606344293624259962, guid: fdc71d560237c844ea6a3cb30e093db6, type: 3}
+      propertyPath: _iaMenu.m_Action.m_SingletonActionBindings.Array.data[0].m_Path
+      value: <Keyboard>/p
+      objectReference: {fileID: 0}
     - target: {fileID: 5426204514431916821, guid: fdc71d560237c844ea6a3cb30e093db6, type: 3}
       propertyPath: m_LocalPosition.x
       value: 823.2223

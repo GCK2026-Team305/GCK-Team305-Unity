@@ -450,20 +450,24 @@ public class StageSelectButtonFrame : MonoBehaviour, ISelectHandler, IDeselectHa
 }
 
 
+
 public class StageSelectLabelScale : MonoBehaviour,
     ISelectHandler, IDeselectHandler,
     IPointerEnterHandler, IPointerExitHandler
 {
-    [SerializeField, Min(1f)] float selectedScale = 1.2f;
+    [Header("呼吸アニメーション")]
+    [SerializeField, Min(1f)] float minScale = 1.1f;
+    [SerializeField, Min(1f)] float maxScale = 1.15f;
+    [SerializeField, Min(0.1f)] float breathingSpeed = 15f;
 
     RectTransform labelRect;
     Vector3 originalScale;
     bool isSelected;
     bool isPointerInside;
+    float breathingTime;
 
     void Awake()
     {
-        // 子にある Label を取得
         Transform label = transform.Find("Label");
 
         if (label == null)
@@ -474,52 +478,66 @@ public class StageSelectLabelScale : MonoBehaviour,
         }
 
         labelRect = label.GetComponent<RectTransform>();
-        originalScale = labelRect.localScale;
+
+        if (labelRect != null)
+            originalScale = labelRect.localScale;
     }
 
     public void OnSelect(BaseEventData eventData)
     {
         isSelected = true;
-        UpdateLabelScale();
+        breathingTime = 0f;
     }
 
     public void OnDeselect(BaseEventData eventData)
     {
         isSelected = false;
         isPointerInside = false;
-        UpdateLabelScale();
+        RestoreScale();
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
         isPointerInside = true;
-
-        if (EventSystem.current != null)
-            EventSystem.current.SetSelectedGameObject(gameObject);
-
-        UpdateLabelScale();
+        breathingTime = 0f;
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         isPointerInside = false;
-        UpdateLabelScale();
+
+        if (!isSelected)
+            RestoreScale();
+    }
+
+    void Update()
+    {
+        if (labelRect == null) return;
+
+        if (!isSelected && !isPointerInside)
+        {
+            RestoreScale();
+            return;
+        }
+
+        breathingTime += Time.unscaledDeltaTime * breathingSpeed;
+
+        float t = (Mathf.Sin(breathingTime) + 1f) * 0.5f;
+        float scale = Mathf.Lerp(minScale, maxScale, t);
+
+        labelRect.localScale = originalScale * scale;
     }
 
     void OnDisable()
     {
         isSelected = false;
         isPointerInside = false;
-
-        if (labelRect != null)
-            labelRect.localScale = originalScale;
+        RestoreScale();
     }
 
-    void UpdateLabelScale()
+    void RestoreScale()
     {
-        if (labelRect == null) return;
-
-        labelRect.localScale =
-            originalScale * (isSelected || isPointerInside ? selectedScale : 1f);
+        if (labelRect != null)
+            labelRect.localScale = originalScale;
     }
 }
