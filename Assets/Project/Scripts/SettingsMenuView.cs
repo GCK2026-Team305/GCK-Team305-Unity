@@ -94,8 +94,41 @@ public sealed class SettingsMenuView : MonoBehaviour
     }
 
     void ChangeQuality(float value) { GraphicsQualitySettings.Instance.SetQuality(Mathf.RoundToInt(value)); Refresh(); }
-    void ChangeBgm(float value) { SoundManager.Instance.SetBgmVolume(value / 20f); Refresh(); }
-    void ChangeSe(float value) { SoundManager.Instance.SetSeVolume(value / 20f); Refresh(); }
+
+    void ChangeBgm(float value)
+    {
+        SoundManager.Instance.SetBgmVolume(SliderToVolume(value));
+        Refresh();
+    }
+
+    void ChangeSe(float value)
+    {
+        SoundManager.Instance.SetSeVolume(SliderToVolume(value));
+
+        if (SoundManager.Instance.SeVolume > 0f)
+            SoundManager.Instance.PlaySe(SoundCueType.UiSelect);
+
+        Refresh();
+    }
+    private static float SliderToVolume(float value)
+    {
+        float slider = Mathf.Clamp01(value / 20f);
+
+        if (slider <= 0.8f)
+            return slider * (0.3f / 0.8f);
+
+        return 0.3f + (slider - 0.8f);
+    }
+
+    private static float VolumeToSlider(float volume)
+    {
+        float v = Mathf.Clamp(volume, 0f, 0.5f);
+
+        if (v <= 0.3f)
+            return v / 0.3f * 0.8f * 20f;
+
+        return (0.8f + (v - 0.3f)) * 20f;
+    }
 
     public void ResetSettings()
     {
@@ -108,12 +141,12 @@ public sealed class SettingsMenuView : MonoBehaviour
     {
         int quality = GraphicsQualitySettings.Instance.Quality;
         _quality.SetValueWithoutNotify(quality);
-        _bgm.SetValueWithoutNotify(Mathf.RoundToInt(SoundManager.Instance.BgmVolume * 20f));
-        _se.SetValueWithoutNotify(Mathf.RoundToInt(SoundManager.Instance.SeVolume * 20f));
+        _bgm.SetValueWithoutNotify(Mathf.RoundToInt(VolumeToSlider(SoundManager.Instance.BgmVolume)));
+        _se.SetValueWithoutNotify(Mathf.RoundToInt(VolumeToSlider(SoundManager.Instance.SeVolume)));
         for (int i = 0; i < _qualityLabels.Length; i++)
             _qualityLabels[i].color = i == quality ? Color.white : new Color(0.66f, 0.54f, 0.43f);
-        _bgmValue.text = SoundManager.Instance.BgmVolume == 0 ? "ミュート" : Mathf.RoundToInt(SoundManager.Instance.BgmVolume * 100f) + "%";
-        _seValue.text = SoundManager.Instance.SeVolume == 0 ? "ミュート" : Mathf.RoundToInt(SoundManager.Instance.SeVolume * 100f) + "%";
+        _bgmValue.text = SoundManager.Instance.BgmVolume == 0 ? "ミュート" : $"{Mathf.RoundToInt(_bgm.value / 20f * 100f)}%";
+        _seValue.text = SoundManager.Instance.SeVolume == 0 ? "ミュート" : $"{Mathf.RoundToInt(_se.value / 20f * 100f)}%";
     }
 
     public void Close()
