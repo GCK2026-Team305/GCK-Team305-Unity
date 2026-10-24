@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 /// <summary>
 /// タイトル画面のUIアニメーション（ロゴのスライドイン、ボタンの点滅）を管理するクラス
@@ -54,21 +55,39 @@ public class TitleUIManager : MonoBehaviour
             SettingsMenuView.Open(null, null);
         }
 
-        // 配列が空でない場合のみ処理を実行
-        if (_buttonCanvasGroups != null && _buttonCanvasGroups.Length > 0)
-        {
-            // alphaの計算は全ボタン共通なので1回だけ行います
-            float alpha = Mathf.PingPong(Time.time * _blinkSpeed, 1.0f);
-            alpha = Mathf.Lerp(0.1f, 1.0f, alpha);
+        if (SettingsMenuView.Current != null) return;
 
-            // ループを回し、配列に登録されたすべてのCanvasGroupにalphaを適用します
-            foreach (CanvasGroup canvasGroup in _buttonCanvasGroups)
-            {
-                if (canvasGroup != null)
-                {
-                    canvasGroup.alpha = alpha;
-                }
-            }
+        if (_buttonCanvasGroups == null ||
+            _buttonCanvasGroups.Length == 0) return;
+
+        // 現在フォーカスされているボタンを取得
+        GameObject selected =
+            EventSystem.current != null
+                ? EventSystem.current.currentSelectedGameObject
+                : null;
+
+        CanvasGroup selectedGroup = null;
+
+        if (selected != null)
+        {
+            selectedGroup = selected.GetComponent<CanvasGroup>();
+
+            if (selectedGroup == null)
+                selectedGroup = selected.GetComponentInParent<CanvasGroup>();
+        }
+
+        // 選択中のボタンだけを点滅させる
+        float alpha = Mathf.Lerp(
+            0.1f,
+            1f,
+            Mathf.PingPong(Time.unscaledTime * _blinkSpeed, 1f)
+        );
+
+        foreach (CanvasGroup group in _buttonCanvasGroups)
+        {
+            if (group == null) continue;
+
+            group.alpha = group == selectedGroup ? alpha : 1f;
         }
     }
 
