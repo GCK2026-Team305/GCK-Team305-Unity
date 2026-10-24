@@ -47,6 +47,13 @@ public class TitleUIManager : MonoBehaviour
         // タイトルの移動が完了していない場合は点滅処理をせず、ここで処理を終了
         if (!_hasTitleSlideFinished) return;
 
+        if (SettingsMenuView.Current == null &&
+        UIControlManager.Instance != null &&
+        UIControlManager.Instance.IsMenuTriggered())
+        {
+            SettingsMenuView.Open(null, null);
+        }
+
         // 配列が空でない場合のみ処理を実行
         if (_buttonCanvasGroups != null && _buttonCanvasGroups.Length > 0)
         {

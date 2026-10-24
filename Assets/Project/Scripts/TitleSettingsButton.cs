@@ -11,5 +11,5 @@ public sealed class TitleSettingsButton : MonoBehaviour
     void OnEnable() => GetComponent<Button>().onClick.AddListener(Open);
     void OnDisable() => GetComponent<Button>().onClick.RemoveListener(Open);
     void Start() => EventSystem.current?.SetSelectedGameObject(_startButton.gameObject);
-    public void Open() => SettingsMenuView.Open(_titleGroup, gameObject, hideOwner: true);
+    public void Open() => SettingsMenuView.Open(_titleGroup, gameObject, hideOwner: false);
 }
