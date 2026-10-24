@@ -351,7 +351,7 @@ public class StageSelectButtonFrame : MonoBehaviour, ISelectHandler, IDeselectHa
             oldFrameImage.enabled = false;
         }
 
-        float thickness = 2f;
+        float thickness = 20f;
 
         CreateFrameLine(
             "Top",

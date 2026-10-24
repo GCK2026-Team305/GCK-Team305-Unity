@@ -9084,7 +9084,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gameSceneName: Game
-  selectedFrameColor: {r: 0.84757376, g: 1, b: 0.023584902, a: 1}
+  selectedFrameColor: {r: 0.75294125, g: 0.33333334, b: 0.12941177, a: 1}
   selectedFramePadding: 2
   lockedStageMaterial: {fileID: 2100000, guid: 407df930bd95b5f478e950e5c71bd57e, type: 2}
   stageLoadFadeDuration: 0.6
