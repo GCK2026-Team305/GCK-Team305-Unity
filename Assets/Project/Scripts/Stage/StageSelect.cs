@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -37,6 +38,13 @@ public class StageSelect : MonoBehaviour
             }
 
             frame.Initialize(selectedFrameColor, selectedFramePadding);
+
+            StageSelectLabelScale labelScale = button.GetComponent<StageSelectLabelScale>();
+
+            if (labelScale == null)
+            {
+                labelScale = button.gameObject.AddComponent<StageSelectLabelScale>();
+            }
 
             StageLockedVisual lockedVisual = button.GetComponent<StageLockedVisual>();
             if (lockedVisual == null)
@@ -438,5 +446,80 @@ public class StageSelectButtonFrame : MonoBehaviour, ISelectHandler, IDeselectHa
         {
             frameRoot.gameObject.SetActive(isSelected || isPointerInside);
         }
+    }
+}
+
+
+public class StageSelectLabelScale : MonoBehaviour,
+    ISelectHandler, IDeselectHandler,
+    IPointerEnterHandler, IPointerExitHandler
+{
+    [SerializeField, Min(1f)] float selectedScale = 1.2f;
+
+    RectTransform labelRect;
+    Vector3 originalScale;
+    bool isSelected;
+    bool isPointerInside;
+
+    void Awake()
+    {
+        // 子にある Label を取得
+        Transform label = transform.Find("Label");
+
+        if (label == null)
+        {
+            Debug.LogWarning($"{name}: Label が見つかりません。");
+            enabled = false;
+            return;
+        }
+
+        labelRect = label.GetComponent<RectTransform>();
+        originalScale = labelRect.localScale;
+    }
+
+    public void OnSelect(BaseEventData eventData)
+    {
+        isSelected = true;
+        UpdateLabelScale();
+    }
+
+    public void OnDeselect(BaseEventData eventData)
+    {
+        isSelected = false;
+        isPointerInside = false;
+        UpdateLabelScale();
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        isPointerInside = true;
+
+        if (EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(gameObject);
+
+        UpdateLabelScale();
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        isPointerInside = false;
+        UpdateLabelScale();
+    }
+
+    void OnDisable()
+    {
+        isSelected = false;
+        isPointerInside = false;
+
+        if (labelRect != null)
+            labelRect.localScale = originalScale;
+    }
+
+    void UpdateLabelScale()
+    {
+        if (labelRect == null) return;
+
+        labelRect.localScale =
+            originalScale * (isSelected || isPointerInside ? selectedScale : 1f);
     }
 }
