@@ -83,6 +83,17 @@ public class StageSelect : MonoBehaviour
     void Update()
     {
         if (isTransitioning) return;
+
+        if (SettingsMenuView.Current == null &&
+            UIControlManager.Instance != null &&
+            UIControlManager.Instance.IsMenuTriggered())
+        {
+            SettingsMenuView.Open(null, null);
+            return;
+        }
+
+        if (SettingsMenuView.Current != null) return;
+
         if (UIControlManager.Instance.IsConfirmTriggered())
         {
             var selected = EventSystem.current?.currentSelectedGameObject;
